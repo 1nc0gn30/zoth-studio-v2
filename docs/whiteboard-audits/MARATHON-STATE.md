@@ -1,0 +1,43 @@
+# 169-Tool Whiteboard Audit Marathon — Operator State
+
+> Read this first on any watchdog self-heal cycle or fresh session. It keeps the
+> marathon moving without re-discovery. Updated after every locked tool.
+
+## Where we are
+
+- **Locked:** `#001` → `#072` (72/169, every row `PASS`, avg ≈ 9.66/10).
+- **Next:** `#073` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- **Ledger:** `docs/whiteboard-audits/INDEX.md` (master). Public mirror: `~/NullAITech/zoth-whiteboard-audits` (`audits.json` + Netlify). Drift must stay `0` (`curl -s http://127.0.0.1:8799/health` → `agy_health`).
+
+## Per-tool drill (do not skip steps)
+
+1. Verify `/health` (`sync_drift: 0`), `INDEX.md` row count, `roster-169.md` next item.
+2. Scope repo under `~/NullAITech/<id>`; read server entrypoint + tests + Studio wiring.
+3. Baseline L1–L5 **read-only** (curl GETs only; never touch standing PIDs).
+4. Remediate P0/P1/P2 in repo; prove on an **ephemeral port** (`:1809x`), never on the canonical port.
+5. `pytest` green; headless screenshots triple-viewport, inspected via read_file; console zero-errors.
+6. Write `docs/whiteboard-audits/0NN-<slug>.md`; add INDEX row (weighted composite = mean of L1–L5, 1 decimal).
+7. `bash ~/NullAITech/zoth-whiteboard-audits/scripts/sync-and-deploy.sh`; confirm drift 0.
+8. Commit tool repo + `zoth-studio-v2`; push (note: `1nc0gn30/*` pushes may 403 — record, don't fight).
+9. Update THIS file: move Next → Locked, set new Next.
+
+## Standing guardrails (hard)
+
+- NEVER stop/kill/restart: OBS (`/usr/bin/obs`), `:8094` neuro-memory-daemon, `:8799` stream, `:8188` nous-hermes, `:11434` ollama, `zoth-studio.service`. Ephemeral proof servers only.
+- Live `:8117/:8119/:8120/:8126/:8148` etc. are systemd-spawned or on-demand — read-only probes only; Studio auto-respawns its children (verify PPID before touching anything).
+- `server.py` arg style varies: some take `--host/--port`, some read `HOST`/`PORT` env — check before spawning ephemerals.
+- Never `pgrep`-kill by pattern in a shell whose own cmdline matches (self-kill). Resolve PIDs via `ss -ltnp` instead.
+- CSP lesson (learned #065–#072): never ship `default-src 'self'` alone on a real page — console-check every tool, allowlist audited first-party needs only.
+- `X-Frame-Options` is banned: it cannot express an allowlist and breaks the Studio `:3000` embed (incl. random-port gate instances). Use CSP `frame-ancestors` with `:3000` + loopback wildcards.
+- Bare `::1` Host edge: helpers must `ip_address()`-check before splitting on `:` (fixed going forward from #070).
+- Pre-push hook (`zoth-ci-gate`) runs full `npm test` — a green focused run can still gate-fail; always let the hook run on push.
+- `dist/` is gitignored (sync to `/opt/zoth-studio/dist` after Studio builds); `public/data/audits.json` + Netlify deploy is the sync step, not git.
+- Orphan branches (`chore/hermes-24h-sovereign-parity` on #066/#069) stay local — flag, never merge or push upstream branches.
+- `1nc0gn30/*` tool repos 403 on `NullAITech` credential for some pushes (#062–#067 pattern: commit local, record, move on). `NullAITech/zoth-studio-v2` pushes fine.
+
+## Per-tool house style
+
+- Scores: honest v1 baseline, v2 target ≥9.6 every level; verdict PASS only if all levels green.
+- Reports: `### 2.x` verification matrix with observed values (never paraphrased intent); F-table with file refs; safety log with PIDs.
+- Screenshots to `/tmp/whiteboard-audit-0NN-v2/`; INDEX row format mirrors neighbors exactly.
+- When a fix breaks the Studio iframe or gate (XFO #065, CSP fonts #066–#072), fix forward and document the iteration — the suite catching it IS the proof.

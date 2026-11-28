@@ -107,6 +107,7 @@ const SAMPLE_ROUTES = [
   '/tools/payload-entropy-studio',
   '/tools/pixel-cast',
   '/tools/pod-margin-sentinel',
+  '/tools/polyglot-framework-exporter',
   '/workstations/mission-control',
   '/tools/mission-control',
   '/workstations/models',
