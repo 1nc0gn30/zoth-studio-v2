@@ -406,6 +406,25 @@
       "local_url": "http://127.0.0.1:8089"
     },
     {
+      "id": "vaelor-network",
+      "name": "Vaelor Network",
+      "description": "Sovereign Layer-1 account-lattice DAG node: zero-fee Ed25519 micro-blocks, proof-of-useful-work minting, protected escrows, and merchant invoicing.",
+      "category": "Crypto & Ledger",
+      "github": "https://github.com/1nc0gn30/vaelor-network",
+      "published": true,
+      "studio_url": "https://zoth.nullai.tech/tools/vaelor-network/",
+      "version": "1.0.0",
+      "pull": "git clone https://github.com/1nc0gn30/vaelor-network.git && cd vaelor-network && node server.js",
+      "execution_type": "local_cli",
+      "runtimes": [
+        "node",
+        "cli",
+        "zero-egress"
+      ],
+      "port": 8140,
+      "local_url": "http://127.0.0.1:8140"
+    },
+    {
       "id": "subsweep-lead-scanner",
       "name": "SubSweep Lead Scanner",
       "description": "100% in-browser OSINT reconnaissance, passive DNS discovery, tech stack fingerprinting, OSINT radar brand media, and executive lead intelligence with zero cloud egress.",

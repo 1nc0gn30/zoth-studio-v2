@@ -12,8 +12,8 @@ export const siteConfig = {
   name: 'Zoth Studio',
   legalName: 'Neal Frazier Tech • NullAI Platform',
   url: 'https://zoth.nullai.tech',
-  tagline: '85 Free Open-Access Sovereign Tools, Pantheon Matrix & Local AI Studio',
-  description: `Zoth Studio v2 is a local-first, zero-egress AI engineering studio unifying 85 free open-access developer, security, AEO, and AI tools (44 in-browser/WebGPU + 41 local CLI/daemon across 84 public GitHub repositories), ${workstations.length} Studio workstations, ZothOS v3.4.0 (23 daemons, Debian 13 KDE Plasma 6), ZothOS-Lite v1.2 (Amnesic Monotone Live USB/ISO, 56 curated models across 8 providers, toram), and Zoth Civilization v3.0 (23 Pantheon Agents, 22-Key Sanctuary, DeepSeek Flash × Hermes BYOK).`,
+  tagline: '86 Free Open-Access Sovereign Tools, Pantheon Matrix & Local AI Studio',
+  description: `Zoth Studio v2 is a local-first, zero-egress AI engineering studio unifying 86 free open-access developer, security, AEO, and AI tools (43 in-browser/WebGPU + 43 local CLI/daemon across 85 public GitHub repositories), ${workstations.length} Studio workstations, ZothOS v3.4.0 (23 daemons, Debian 13 KDE Plasma 6), ZothOS-Lite v1.2 (Amnesic Monotone Live USB/ISO, 56 curated models across 8 providers, toram), and Zoth Civilization v3.0 (23 Pantheon Agents, 22-Key Sanctuary, DeepSeek Flash × Hermes BYOK).`,
   author: 'Neal Frazier Tech (@1nc0gn30) • NullAI Platform',
   twitterHandle: '@1nc0gn30',
   githubUrl: 'https://github.com/NullAITech/zoth-studio-v2',
@@ -24,7 +24,7 @@ export const siteConfig = {
   keywords: [
     'sovereign AI agents',
     'zero-egress development studio',
-    '85 open-access developer tools',
+    '86 open-access developer tools',
     'ZothOS v3.4.0',
     'ZothOS-Lite v1.2',
     'Zoth Civilization v3.0',
@@ -36,9 +36,9 @@ export const siteConfig = {
   ],
   routes: {
     '/': {
-      title: 'Zoth Studio // 85 Sovereign Open-Access Tools, Pantheon Matrix & Local AI Studio',
+      title: 'Zoth Studio // 86 Sovereign Open-Access Tools, Pantheon Matrix & Local AI Studio',
       description: `Local-first, zero-egress AI engineering studio unifying ${microTools.length} free open-access tools, ${workstations.length} workstations, ZothOS v3.4.0, ZothOS-Lite v1.2, and Zoth Civilization v3.0.`,
-      keywords: 'Zoth Studio, 85 open-access tools, ZothOS v3.4.0, ZothOS-Lite v1.2, Zoth Civilization v3.0, NullAI, 1nc0gn30',
+      keywords: 'Zoth Studio, 86 open-access tools, ZothOS v3.4.0, ZothOS-Lite v1.2, Zoth Civilization v3.0, NullAI, 1nc0gn30',
       type: 'website',
     },
     '/adytum': {
@@ -61,14 +61,14 @@ export const siteConfig = {
     },
     '/arsenal': {
       title: `The Sovereign Arsenal // ${microTools.length} Free Open-Access Tools, 84 GitHub Repos & ${workstations.length} Workstations`,
-      description: `Unified master directory of ${microTools.length} free open-access developer, security, AEO & AI tools (44 in-browser/WebGPU + 41 local CLI/daemon across 84 public GitHub repositories) and ${workstations.length} Studio workstations.`,
-      keywords: 'sovereign arsenal, 85 open-access tools, 84 GitHub repositories, 45 Studio workstations, developer cockpits, ZothOS, Zoth Studio',
+      description: `Unified master directory of ${microTools.length} free open-access developer, security, AEO & AI tools (43 in-browser/WebGPU + 43 local CLI/daemon across 85 public GitHub repositories) and ${workstations.length} Studio workstations.`,
+      keywords: 'sovereign arsenal, 86 open-access tools, 85 GitHub repositories, 45 Studio workstations, developer cockpits, ZothOS, Zoth Studio',
       type: 'article',
     },
     '/tools': {
       title: `Sovereign Tool Repositories // ${microTools.length} Free Open-Access Tools (44 In-Browser + 41 CLI)`,
-      description: `Explore ${microTools.length} free open-access, schema-validated developer tools (44 in-browser/WebGPU + 41 local CLI/daemon across 84 public GitHub repositories) and interactive God-Mode workstations.`,
-      keywords: 'developer tools, zoth webgen, 85 open-access tools, 84 public repos, offline-capable tools',
+      description: `Explore ${microTools.length} free open-access, schema-validated developer tools (43 in-browser/WebGPU + 43 local CLI/daemon across 85 public GitHub repositories) and interactive God-Mode workstations.`,
+      keywords: 'developer tools, zoth webgen, 86 open-access tools, 85 public repos, offline-capable tools',
       type: 'article',
     },
     '/workstations': {
@@ -133,7 +133,7 @@ export const siteConfig = {
     },
     '/ax': {
       title: 'Agent Experience (AX) // Machine-Readable Entity Profile & Capabilities',
-      description: 'Structured entity profile, canonical 85-tool JSON registry, and /.well-known MCP/Agent discovery endpoints engineered for autonomous AI search and coding agents.',
+      description: 'Structured entity profile, canonical 86-tool JSON registry, and /.well-known MCP/Agent discovery endpoints engineered for autonomous AI search and coding agents.',
       keywords: 'Agent Experience, AX profile, llms.txt, ai.txt, /.well-known/mcp.json, /.well-known/agent.json, Schema.org JSON-LD, AI agent directory',
       type: 'article',
     },
@@ -356,7 +356,7 @@ export function generateSchemaGraph(path = '/') {
       'name': `Are all ${microTools.length} Zoth Studio tools, ZothOS v3.4.0, and ZothOS-Lite v1.2 100% free and open-access?`,
       'acceptedAnswer': {
         '@type': 'Answer',
-        'text': `Yes. All ${microTools.length} Zoth Studio tools (44 in-browser/WebGPU + 41 local CLI/daemon across 84 public GitHub repositories), ${workstations.length} Studio workstations, ZothOS v3.4.0 (https://zothos.nullai.tech), ZothOS-Lite v1.2 (https://zothos-lite.nullai.tech), Zoth Civilization v3.0 (https://zoth-civilization.netlify.app), ZothNet (https://zothnet.nullai.tech), and FieldKit (https://nullai.tech/fieldkit) are 100% free and unlocked by default with zero paywalls, zero license modals, and optional Buy Us a Coffee or Solana community tips.`
+        'text': `Yes. All ${microTools.length} Zoth Studio tools (43 in-browser/WebGPU + 43 local CLI/daemon across 85 public GitHub repositories), ${workstations.length} Studio workstations, ZothOS v3.4.0 (https://zothos.nullai.tech), ZothOS-Lite v1.2 (https://zothos-lite.nullai.tech), Zoth Civilization v3.0 (https://zoth-civilization.netlify.app), ZothNet (https://zothnet.nullai.tech), and FieldKit (https://nullai.tech/fieldkit) are 100% free and unlocked by default with zero paywalls, zero license modals, and optional Buy Us a Coffee or Solana community tips.`
       }
     },
     {
@@ -437,7 +437,7 @@ export function generateSchemaGraph(path = '/') {
     {
       '@type': ['WebApplication', 'SoftwareApplication'],
       '@id': `${siteConfig.url}/#application`,
-      'name': `${siteConfig.name} v2 • 85 Free Open-Access Sovereign Tools`,
+      'name': `${siteConfig.name} v2 • 86 Free Open-Access Sovereign Tools`,
       'url': siteConfig.url,
       'applicationCategory': 'DeveloperApplication',
       'operatingSystem': 'ZothOS v3.4.0, ZothOS-Lite v1.2, All Modern Browsers, Linux, macOS, Windows',
@@ -731,7 +731,7 @@ export function generateSchemaGraph(path = '/') {
           'name': 'Which machine-readable AX endpoints does Zoth Studio v2 expose?',
           'acceptedAnswer': {
             '@type': 'Answer',
-            'text': 'Zoth Studio publishes /llms.txt, /llms-full.txt, /ai.txt, /.well-known/mcp.json, /.well-known/agent.json, /.well-known/ai-plugin.json, /robots.txt, /sitemap.xml, /api/tools.json (85 tools), and /api/index.json with zero authentication barriers.'
+            'text': 'Zoth Studio publishes /llms.txt, /llms-full.txt, /ai.txt, /.well-known/mcp.json, /.well-known/agent.json, /.well-known/ai-plugin.json, /robots.txt, /sitemap.xml, /api/tools.json (86 tools), and /api/index.json with zero authentication barriers.'
           }
         },
         {

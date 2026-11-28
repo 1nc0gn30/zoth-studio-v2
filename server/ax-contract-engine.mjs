@@ -23,14 +23,14 @@ export const FRONTIER_CRAWLERS = [
 export const DEFAULT_AX_COMPILER_CONFIG = {
   siteName: 'Zoth Studio v2',
   canonicalUrl: 'https://zoth.nullai.tech',
-  tagline: 'Local-first, zero-egress AI engineering studio unifying 85 free open-access tools and 45 Studio workstations.',
+  tagline: 'Local-first, zero-egress AI engineering studio unifying 86 free open-access tools and 45 Studio workstations.',
   creatorName: 'Neal Frazier Tech • NullAI Platform',
   creatorHandle: '@1nc0gn30',
   creatorUrl: 'https://nullai.tech',
   contactEmail: 'contact@nullai.tech',
   githubUrl: 'https://github.com/NullAITech/zoth-studio-v2',
   version: '2.3.0',
-  toolCount: 85,
+  toolCount: 86,
   workstationCount: 45,
   crawlerPolicy: 'allow-all',
   openAccess: true,
@@ -623,7 +623,7 @@ export function compileAxBundle(inputConfig = {}) {
   const contactEmail = String(cfg.contactEmail || 'contact@nullai.tech').trim();
   const githubUrl = String(cfg.githubUrl || 'https://github.com/NullAITech/zoth-studio-v2').trim();
   const version = String(cfg.version || '2.3.0').trim();
-  const toolCount = Math.max(0, Number(cfg.toolCount ?? 85) || 0);
+  const toolCount = Math.max(0, Number(cfg.toolCount ?? 86) || 0);
   const workstationCount = Math.max(0, Number(cfg.workstationCount ?? 45) || 0);
   const crawlerPolicy = String(cfg.crawlerPolicy || 'allow-all');
   const openAccess = cfg.openAccess !== false;

@@ -123,11 +123,11 @@ test('normalizeFleetData and filterFleetServices classify and filter LIVE/DARK/c
   assert.equal(filterFleetServices(fleet.services, { query: '8094' })[0].port, 8094);
 });
 
-test('Command Palette indexes all 85 tools, 45 workstations, and operator actions with fuzzy matching', () => {
-  assert.equal(microTools.length, 85);
+test('Command Palette indexes all 86 tools, 45 workstations, and operator actions with fuzzy matching', () => {
+  assert.equal(microTools.length, 86);
   assert.equal(workstations.length, 45);
   const entries = buildCommandPaletteEntries(microTools, workstations, DEFAULT_OPERATOR_ACTIONS);
-  assert.equal(entries.length, 85 + 45 + DEFAULT_OPERATOR_ACTIONS.length);
+  assert.equal(entries.length, 86 + 45 + DEFAULT_OPERATOR_ACTIONS.length);
 
   const exactCockpit = matchCommandPalette(entries, 'cockpit', { kind: 'workstation' });
   assert.ok(exactCockpit.length > 0);

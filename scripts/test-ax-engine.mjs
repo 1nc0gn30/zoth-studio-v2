@@ -114,9 +114,9 @@ test('validateJsonLdGraph requires @context, SoftwareApplication/WebApplication,
   assert.equal(good.score, 100);
 });
 
-test('Live public/ AX manifests match ground truth (85 tools / 45 workstations) with zero drift', () => {
+test('Live public/ AX manifests match ground truth (86 tools / 45 workstations) with zero drift', () => {
   const counts = { tools: microTools.length, workstations: workstations.length };
-  assert.equal(counts.tools, 85);
+  assert.equal(counts.tools, 86);
   assert.equal(counts.workstations, 45);
 
   const checks = [
@@ -140,12 +140,12 @@ test('Live public/ AX manifests match ground truth (85 tools / 45 workstations) 
 
   // Verify ai-plugin.json, api/index.json, api/services.json
   const aiPlugin = JSON.parse(fs.readFileSync(path.join(root, 'public/.well-known/ai-plugin.json'), 'utf8'));
-  assert.match(aiPlugin.name_for_human, /85/);
-  assert.match(aiPlugin.name_for_model, /85/);
+  assert.match(aiPlugin.name_for_human, /86/);
+  assert.match(aiPlugin.name_for_model, /86/);
   assert.doesNotMatch(aiPlugin.name_for_model, /44_tool/);
 
   const apiIndex = JSON.parse(fs.readFileSync(path.join(root, 'public/api/index.json'), 'utf8'));
-  assert.equal(apiIndex.counts.tools, 85);
+  assert.equal(apiIndex.counts.tools, 86);
   assert.equal(apiIndex.counts.workstations, 45);
   assert.equal(apiIndex.openAccess, true);
 

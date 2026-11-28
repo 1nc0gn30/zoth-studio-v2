@@ -1,6 +1,6 @@
 # Zoth Studio v2 — Full Knowledge Graph & Technical Specification
 
-> Complete technical corpus for Zoth Studio v2 (85 free open-access tools and 45 Studio workstations), ZothOS v3.4.0, ZothOS-Lite v1.2, Zoth Civilization v3.0, and the Agent Experience (AX) machine contract protocol engineered by Neal Frazier Tech (@1nc0gn30 • NullAI Platform).
+> Complete technical corpus for Zoth Studio v2 (86 free open-access tools and 45 Studio workstations), ZothOS v3.4.0, ZothOS-Lite v1.2, Zoth Civilization v3.0, and the Agent Experience (AX) machine contract protocol engineered by Neal Frazier Tech (@1nc0gn30 • NullAI Platform).
 
 Canonical URL: https://zoth.nullai.tech/llms-full.txt
 License: Sovereign Developer License / Apache 2.0 & MIT
@@ -122,9 +122,9 @@ Zoth Studio v2 exposes **45 workstations** organized across Build, Security, Swa
 23. `math-pillars`: Six Mathematical Pillars Academy — formal mathematical foundations and proofs.
 (Plus 22 additional integrated enclave & tool workstations — **45 workstations** total; see `/workstations`.)
 
-## Section 6: 85 Open-Access Tools Directory (Highlights)
+## Section 6: 86 Open-Access Tools Directory (Highlights)
 
-Zoth Studio v2 ships **85 free open-access tools** (`44` in-browser/WebGPU + `41` local CLI/daemon across `84` public GitHub repositories). The authoritative machine-readable ledger is published at [Tools Registry API](https://zoth.nullai.tech/api/tools.json):
+Zoth Studio v2 ships **86 free open-access tools** (`43` in-browser/WebGPU + `43` local CLI/daemon across `85` public GitHub repositories). The authoritative machine-readable ledger is published at [Tools Registry API](https://zoth.nullai.tech/api/tools.json):
 
 1. `adytum-alchemist-ai-workflow`: 22-key hermetic planning rite, BOTA study workbench, and 15-rule spec gatekeeper (`:8135`).
 2. `aeo-graph-engine`: Answer Engine Optimization knowledge graph builder and Schema.org entity linker.
@@ -149,9 +149,10 @@ Zoth Studio v2 ships **85 free open-access tools** (`44` in-browser/WebGPU + `41
 21. `polyglot-framework-exporter`: In-browser exporter from React/JSX to HTML/CSS, Vue, Svelte, and Solid.js.
 22. `robots-txt-auditor`: Robots.txt and frontier-crawler auditor.
 23. `sovereign-agent-bridge`: Zero-dependency Python stdlib loopback signal bridge with HKDF-SHA256 / HMAC-SHA256 envelopes (`:8102`).
-24. `webmcp-protocol-inspector`: In-browser W3C WebMCP & MCP JSON-RPC inspector and tool schema firewall.
-25. `zoth-memory-vault`: Chronicle Vault — Hermes + AGY continuity recall and prompt playbook workstation (`:8161`).
-(Full 85-tool machine catalog at https://zoth.nullai.tech/api/tools.json.)
+24. `vaelor-network`: Vaelor (VLR) Layer-1 account-lattice DAG node — zero-fee Ed25519 micro-blocks, PoUW minting, and protected escrows (`:8140`).
+25. `webmcp-protocol-inspector`: In-browser W3C WebMCP & MCP JSON-RPC inspector and tool schema firewall.
+26. `zoth-memory-vault`: Chronicle Vault — Hermes + AGY continuity recall and prompt playbook workstation (`:8161`).
+(Full 86-tool machine catalog at https://zoth.nullai.tech/api/tools.json.)
 
 ## Section 7: Local Enclave Ports & Daemon Services
 
@@ -168,13 +169,13 @@ When running the full Zoth Studio repository locally, daemons bind strictly to l
 
 ## Section 8: 100% Open-Access Policy, Discovery APIs & Ecosystem
 
-- **Policy**: All **85 free open-access tools** and **45 workstations** are unlocked by default with zero paywalls, zero blur locks, and zero license modals.
+- **Policy**: All **86 free open-access tools** and **45 workstations** are unlocked by default with zero paywalls, zero blur locks, and zero license modals.
 - **Buy Us a Coffee (Optional Support)**: https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X
 - **Solana Tip Address**: `GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK`
 
 Zero-Auth Machine-Readable APIs:
 - [Master API Discovery Index](https://zoth.nullai.tech/api/index.json)
-- [85-Tool Studio Catalog API](https://zoth.nullai.tech/api/tools.json)
+- [86-Tool Studio Catalog API](https://zoth.nullai.tech/api/tools.json)
 - [Structured FAQ Knowledge Base API](https://zoth.nullai.tech/api/faq.json)
 - [Schema.org @graph Entity Network API](https://zoth.nullai.tech/api/graph.json)
 - [A2A Agent Card](https://zoth.nullai.tech/.well-known/agent.json)
