@@ -106,6 +106,7 @@ const SAMPLE_ROUTES = [
   '/tools/osint-scout-skill',
   '/tools/payload-entropy-studio',
   '/tools/pixel-cast',
+  '/tools/pod-margin-sentinel',
   '/workstations/mission-control',
   '/tools/mission-control',
   '/workstations/models',

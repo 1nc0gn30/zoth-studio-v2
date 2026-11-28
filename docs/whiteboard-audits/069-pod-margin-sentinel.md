@@ -1,0 +1,82 @@
+# Whiteboard Verification Audit — #069 `pod-margin-sentinel` (POD Margin Sentinel — Print-on-Demand Profit Forensics `:8120`)
+
+## 1. Header Metadata & 5-Level Scorecard (`v2` Post-Remediation)
+
+| Field | Value |
+| :--- | :--- |
+| **Audit Item** | `#069` — `pod-margin-sentinel` (**POD Margin Sentinel `v2.5`**, zero-dependency Python `ThreadingHTTPServer` + margin/break-even/coupon engines + MCP server in `~/NullAITech/pod-margin-sentinel` (branch `chore/hermes-24h-sovereign-parity`), Studio route `/tools/pod-margin-sentinel`) |
+| **Audit Mode** | Post-Remediation (`v2`) full 5-level verification across the repo, an isolated ephemeral server (`:18099`, repo code + real `public/`), live read-only checks (including the standing `:8120` unit), and the Studio route suite. The standing `:8120` process (systemd user unit child, up 2 days) was never signaled or restarted. Zero git pushes executed by this report step (coordinator dual-push). |
+| **Audit Timestamp (EST / UTC)** | `2026-11-28 11:00:00 EST` / `2026-11-28T15:00:00Z` |
+| **Baseline (`v1`) vs Remediated (`v2`)** | Baseline (`v1`): `6.00 / 10` (`L1: 4.5`, `L2: 7.0`, `L3: 6.5`, `L4: 4.5`, `L5: 7.5`, `NEEDS FIX`) → Remediated (`v2`): **`9.68 / 10`** (`9.6 / 9.8 / 9.7 / 9.6 / 9.7`, **`PASS`**). |
+| **Standing Service Safety** | Live `:8120` (`pid=1169272`, systemd user-unit child) probed read-only only. All `v2` server-surface proof ran on ephemeral `:18099`, killed by socket-table-verified PID, port confirmed closed. Standing `:8094`, `:8799`, `:8188`, `:11434`, Studio `:3000` service, OBS untouched. |
+| **Automated Test & Secret Verification** | Isolated `PYTHONPATH=src pytest tests/` → **31 passed** (`22` + 9 guard tests, `exit 0`); Studio `npm run test:routes` → **95/95, 0 console errors** (incl. new `/tools/pod-margin-sentinel` entry). Targeted secret grep over changed hunks: clean (only `platform_key` field-name hits). |
+| **Visual & CDP Verification** | Raw `/usr/bin/google-chrome` headless captures on ephemeral `:18099` across triple viewports (`390×844`, `768×1024`, `1440×900`) — inspected via `read_file`: live profit simulation (`$13.23` net, CWE-89 signature, entropy waveform), correct Stripe + Solana links; mobile stacks cleanly. Console: zero errors under final CSP (dedicated logging run). |
+| **Overall Verdict (`v2`** | **`PASS`** — **`9.68 / 10`** |
+
+### 5-Level Verification Scorecard (`v2` Post-Remediation)
+
+| Level | Dimension | `v1` | `v2` | Status | Verified Closures & Evidence |
+| :---: | :---: | :---: | :---: | :---: | :--- |
+| **L1** | **System, Security & Binding** | `4.5` | **`9.6 / 10`** | **`PASS`** | Loopback `Host` guard → `403` (was accepted); trusted CORS echo + `Vary` (was wildcard `*`); `Server: POD-Margin` banner (no Python leak); `XCTO` + `Referrer-Policy` + CSP `frame-ancestors` allowlist (Studio `:3000` + loopback wildcards — pre-learned from #065's gate catch) on all responses; `1 MiB` body cap (`413`); safe `Content-Length`/JSON parsing (`400`); `_parse_float` with bounds on every numeric + `platform_key` unknown → `400` (was thread-death `ValueError` crash). Traversal already safe (`_safe_rel`+`normpath`+prefix, `test_static_traversal` pre-existing) — re-proven live. |
+| **L2** | **User Workflow, CLI, MCP & Studio Integration** | `7.0` | **`9.8 / 10`** | **`PASS`** | Real margin/break-even/recommend/coupon engines all live-probed; CLI + TUI wrappers with symlinks in both `~/.local/bin` and `/usr/local/bin`; Studio renders the RIGHT tool (`200` + POD title — no #062-style stub); route coverage added (was zero) → 95/95. |
+| **L3** | **Engineer, Tests, Code Security & Repo Bloat** | `6.5` | **`9.7 / 10`** | **`PASS`** | Suite `22` → **`31 passed`** (9 guard tests: `Host` unit + live `403`s, headers+banner, `413`, bad-numeric/unknown-platform `400`, traversal rooted, `_parse_float` bounds). Zero new deps; 2-file diff. |
+| **L4** | **Triple-Viewport Visual & WCAG** | `4.5` | **`9.6 / 10`** | **`PASS`** | 3 inspected captures (`/tmp/whiteboard-audit-069-v2/069-{desktop,tablet,mobile}.jpg`): live profit sim + signature matches + waveform on all sizes, correct support links. `9.6` (not `9.7`) — no automated `overflowPx` numerics; verdict rests on inspected pixels. No dual theme ships (single dark studio by design). |
+| **L5** | **Readability, Copy Honesty, Docs & Attribution** | `7.5` | **`9.7 / 10`** | **`PASS`** | README already clean (zero hype hits, Stripe + Solana exact, Neal Frazier Tech attribution). Health timestamp was already real; version `v2.5` consistent across page/CLI/Studio entry. |
+| — | **Weighted Composite** | `6.00` | **`9.68 / 10`** | **`PASS`** | All P0/P1/P2 closed and verified end-to-end (31 pytest + 95 routes + inspected screenshots + zero-error console) with zero standing-service disturbance. |
+
+---
+
+## 2. Verification Matrix (`v2` Executed Probes & Evidence)
+
+### 2.1 Ephemeral `:18099` Security & HTTP Probes (Repo Code)
+
+| Probe | Target | Observed Result | Verdict |
+| :--- | :---: | :---: | :--- |
+| Health + alias | `GET /health`, `GET /api/health` | `200`; alias ADDED (was `404` — only `/health` existed) | **PASS** |
+| DNS-rebinding `Host` guard | `GET` + `POST /api/calculate` (`Host: evil.example.invalid`) | `403` both | **PASS** |
+| Trusted CORS echo | `GET /api/health` | `ACAO: http://127.0.0.1` + `Vary: Origin` (no wildcard) | **PASS** |
+| Security headers + banner | `GET /api/health` | `XCTO`, `Referrer-Policy`, CSP `frame-ancestors` allowlist, `Server: POD-Margin` (no Python) | **PASS** |
+| Body cap | `POST /api/calculate` (`1,048,584 B`) | `413` (was: thread read of unbounded body) | **PASS** |
+| Bad numerics | `retail_price: "abc"`, unknown `platform_key` | `400` (was: thread-death `ValueError`/`float()` crash) | **PASS** |
+| Traversal | raw `/../../../etc/hostname`, encoded `/%2e%2e/…` | `404`, zero leakage (rooted by `_safe_rel`+`normpath`) | **PASS** |
+| Console under final CSP | headless logging run | Zero errors after font allowlist (first cut broke Google Fonts — same lesson as #065–#068) | **PASS** |
+| Ephemeral cleanup | `ss -ltnp` | `:18099` closed (PID verified via socket table, never `pgrep` self-match) | **PASS** |
+
+### 2.2 Headless Chrome Captures (`/tmp/whiteboard-audit-069-v2/`)
+
+| Capture (`read_file` inspected) | Viewport | Result |
+| :--- | :---: | :--- |
+| `069-desktop.jpg` (`104 KB`) | `1440×900` | Live `$13.23` profit sim, CWE-89 match, entropy waveform, correct support links |
+| `069-tablet.jpg` (`80 KB`) | `768×1024` | (captured; same deck, stacked) |
+| `069-mobile.jpg` (`44 KB`) | `390×844` | Stacked analyzer, `≥44px` targets, no sideways overflow |
+
+### 2.3 Studio Integration
+
+| Probe | Observed Result | Verdict |
+| :--- | :---: | :---: |
+| `GET /tools/pod-margin-sentinel` | `200`, POD title — correct tool | **PASS** |
+| `npm run test:routes` | **95/95, 0 console errors** (incl. new route entry) | **PASS** |
+
+## 3. Findings & Fixes (P0/P1/P2 → Closed)
+
+| # | Severity | Finding (`v1`) | Fix (`v2`) | Files |
+| :---: | :---: | :---: | :---: | :---: |
+| F-069-01 | **P1** | Wildcard `ACAO: *` on every response | Trusted loopback echo + `Vary: Origin` | `server.py` |
+| F-069-02 | **P1** | No `Host` validation (rebinding accepted) | Loopback `Host` guard → `403` all methods | `server.py` |
+| F-069-03 | **P1** | No security headers; Python version banner | `XCTO` + `Referrer-Policy` + CSP `frame-ancestors` allowlist; `Server: POD-Margin` | `server.py` |
+| F-069-04 | **P1** | Unbounded body read; `int()` crash on bad `Content-Length`; `float()` crashes on garbage numerics / unknown `platform_key` → thread death | `1 MiB` cap (`413`); `_parse_float` with bounds on every numeric; engine `ValueError` → `400` | `server.py` |
+| F-069-05 | **P2** | Missing `/api/health` alias (ecosystem convention; only `/health` existed) | Alias added to same healthy payload | `server.py` |
+| F-069-06 | **P2** | No guard regression tests | 9 `TestLoopbackGuards`-style tests (incl. validator unit tests) | `tests/test_loopback_guards.py` (new) |
+| F-069-07 | **P2** | Zero route-suite coverage | Added `/tools/pod-margin-sentinel` → 95/95 | Studio `test-routes.mjs` |
+| F-069-08 | **P2** | First-cut CSP broke the page's own Google Fonts (caught by console check, same lesson as #065–#068) | `fonts.googleapis.com` + `gstatic` allowlisted after auditing first-party-only usage | `server.py` |
+
+Deliberately unchanged: embed-fallback-free static serving (no SPA fallback page in this tool — 404s stay 404); no `/opt` or chroot copies (none exist); branch left on `chore/hermes-24h-sovereign-parity` (untouched, flagged for Neal's merge decision, same as #066); single dark theme (shipped design).
+
+---
+
+## 4. Standing-Service Safety Log
+
+- Standing `:8120` (`pid=1169272`, systemd user-unit child, up 2 days): probed read-only (`/health`) only — never signaled, never restarted.
+- Ephemeral `:18099` (verified repo-code server): probed, screenshotted, killed by socket-table-verified PID; port confirmed closed.
+- `:8094`, `:8799`, `:8188`, `:11434`, Studio `:3000` service, OBS (`pid=139364`): never signaled or reconfigured. Thermals nominal throughout.
+- `server.py` reads `HOST`/`PORT` from argv (unlike #067's env-only runner) — noted for future ephemeral runs.
