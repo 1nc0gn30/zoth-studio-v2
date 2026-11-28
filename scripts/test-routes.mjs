@@ -102,6 +102,7 @@ const SAMPLE_ROUTES = [
   '/tools/cyber-turtle-studio',
   '/tools/datamosh-glitch-studio',
   '/tools/deepsearch-research-agent',
+  '/tools/omnipost-social-engine',
   '/workstations/mission-control',
   '/tools/mission-control',
   '/workstations/models',
