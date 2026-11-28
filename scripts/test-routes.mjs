@@ -119,6 +119,7 @@ const SAMPLE_ROUTES = [
   '/tools/sovereign-agent-bridge',
   '/tools/storefront-catalog',
   '/tools/subsweep-lead-scanner',
+  '/tools/ufo-sacred-geometry',
   '/workstations/mission-control',
   '/tools/mission-control',
   '/workstations/models',
