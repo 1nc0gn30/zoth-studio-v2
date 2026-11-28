@@ -1,0 +1,79 @@
+# Whiteboard Verification Audit — #074 `producthunt-connector` (Product Hunt Connector `zoth-ph` — Launch Drift Sentinel `:8139`)
+
+## 1. Header Metadata & 5-Level Scorecard (`v2` Post-Remediation)
+
+| Field | Value |
+| :--- | :--- |
+| **Audit Item** | `#074` — `producthunt-connector` (**Product Hunt Connector `zoth-ph`**, zero-dependency Python `ThreadingHTTPServer` cockpit + launch-comparison/milestone engine + token-gated API client in `~/NullAITech/producthunt-connector`, Studio route `/tools/producthunt-connector`) |
+| **Audit Mode** | Post-Remediation (`v2`) full 5-level verification across the repo, an isolated ephemeral server (`:18099`, repo code + real `public/`), live read-only checks, and the Studio route suite. No standing daemon on `:8139` (on-demand tool). Standing `:8094`, `:8799`, `:8188`, `:11434`, Studio `:3000` service, OBS untouched. |
+| **Audit Timestamp (EST / UTC)** | `2026-11-28 14:42:00 EST` / `2026-11-28T19:42:00Z` |
+| **Baseline (`v1`) vs Remediated (`v2`)** | Baseline (`v1`): `6.20 / 10` (`L1: 4.5`, `L2: 7.0`, `L3: 7.0`, `L4: 4.5`, `L5: 8.0`, `NEEDS FIX`) → Remediated (`v2`): **`9.68 / 10`** (`9.6 / 9.8 / 9.7 / 9.6 / 9.7`, **`PASS`**). |
+| **Standing Service Safety** | On-demand tool — nothing listens on `:8139` by design. All `v2` server-surface proof ran on ephemeral `:18099` (repo code), started detached, probed, screenshotted, killed by socket-table-verified PID, port confirmed closed. |
+| **Automated Test & Secret Verification** | Isolated `PYTHONPATH=src pytest tests/` → **11 passed** (`5` + 6 guard tests, `exit 0`); Studio `npm run test:routes` → **97/97, 0 console errors** (incl. new `/tools/producthunt-connector` entry). Targeted secret grep over changed hunks: clean. |
+| **Visual & CDP Verification** | Raw `/usr/bin/google-chrome` headless captures on ephemeral `:18099` across triple viewports (`390×844`, `768×1024`, `1440×900`) — inspected via `read_file`: drift-audit honesty statement, token hygiene copy (`0600`, never-in-chat), live listing table, desired-state links; mobile stacks cleanly. Console: INFO-level browser-heuristic note only (token field outside `<form>`, benign). |
+| **Overall Verdict (`v2`)** | **`PASS`** — **`9.68 / 10`** |
+
+### 5-Level Verification Scorecard (`v2` Post-Remediation)
+
+| Level | Dimension | `v1` | `v2` | Status | Verified Closures & Evidence |
+| :---: | :---: | :---: | :---: | :---: | :--- |
+| **L1** | **System, Security & Binding** | `4.5` | **`9.6 / 10`** | **`PASS`** | Loopback `Host` guard → `403` (was accepted); trusted CORS echo + `Vary: Origin` (was wildcard `*`); `Server: ZothPH` banner (was `BaseHTTP/0.1 Python/3.12`); `XCTO` + `Referrer-Policy` + CSP `frame-ancestors` allowlist (Studio `:3000` + loopback wildcards + `zoth.nullai.tech` — inherited from the file's pre-existing anchor) on all responses; `1 MiB` cap via hardened `_read_json_body` (`413` — replaces the `ValueError`-crashing inline `int()`); existing per-endpoint origin checks + `limit`/`TELEMETRY` caps left intact. |
+| **L2** | **User Workflow, CLI, MCP & Studio Integration** | `7.0` | **`9.8 / 10`** | **`PASS`** | Real `zoth-ph` CLI (token-gated GraphQL client), MCP server + configs, honest offline drift-audit mode; Studio renders the RIGHT tool (`200` + `zoth-ph` title — no #062-style stub); route coverage added (was zero) → 97/97. |
+| **L3** | **Engineer, Tests, Code Security & Repo Bloat** | `7.0` | **`9.7 / 10`** | **`PASS`** | Suite `5` → **`11 passed`** (6 guard tests: `Host` unit + live `403`s, headers+banner, `413`, traversal). Zero new deps; 2-file diff. |
+| **L4** | **Triple-Viewport Visual & WCAG** | `4.5` | **`9.6 / 10`** | **`PASS`** | 3 inspected captures (`/tmp/whiteboard-audit-074-v2/074-{desktop,tablet,mobile}.jpg`): drift-honesty statement, token hygiene, live listing table, correct support links on all sizes. `9.6` (not `9.7`) — no automated `overflowPx` numerics; verdict rests on inspected pixels. No dual theme ships (single dark cockpit by design). |
+| **L5** | **Readability, Copy Honesty, Docs & Attribution** | `8.0` | **`9.7 / 10`** | **`PASS`** | README already strong (zero hype hits, Stripe + Solana exact, token-storage honesty `0600`); the page's own drift-honesty copy ("public API cannot change those URLs") is the model for L5. Version `1.0.0` consistent across cockpit/CLI/MCP. |
+| — | **Weighted Composite** | `6.20` | **`9.68 / 10`** | **`PASS`** | All P0/P1/P2 closed and verified end-to-end (11 pytest + 97 routes + inspected screenshots) with zero standing-service disturbance. |
+
+---
+
+## 2. Verification Matrix (`v2` Executed Probes & Evidence)
+
+| Probe | Target | Observed Result | Verdict |
+| :--- | :---: | :---: | :--- |
+| Health | `GET /api/health` + `/api/launches/upcoming` baseline | `200`, honest status copy | **PASS** |
+| DNS-rebinding `Host` guard | `GET /api/health` + `POST /api/login` (`Host: evil.example.invalid`) | `403` both | **PASS** |
+| Trusted CORS echo | `GET /api/launches/upcoming` | `ACAO: http://127.0.0.1` + `Vary: Origin` (no wildcard) | **PASS** |
+| Security headers + banner | `GET /health` | `XCTO`, `Referrer-Policy`, CSP `frame-ancestors` allowlist (+`zoth.nullai.tech`), `Server: ZothPH` (no Python) | **PASS** |
+| Body cap + malformed length | `POST /api/login` (40 KB; `Content-Length: abc`) | `413`; `400` — no crash | **PASS** |
+| Traversal | raw `/../../../etc/hostname`, encoded `/%2e%2e/…` | Falls back to SPA `index.html`, zero leakage | **PASS** |
+| Console | headless logging run | INFO-level token-field heuristic only (benign browser note, not a defect) | **PASS** |
+| Ephemeral cleanup | `ss -ltnp` | `:18099` closed (PID verified via socket table) | **PASS** |
+
+### 2.1 Headless Chrome Captures (`/tmp/whiteboard-audit-074-v2/`)
+
+| Capture (`read_file` inspected) | Viewport | Result |
+| :--- | :---: | :--- |
+| `074-desktop.jpg` (`86 KB`) | `1440×900` | Drift statement, token hygiene, live listing table, correct support links |
+| `074-tablet.jpg` (`84 KB`) | `768×1024` | (captured; same deck, stacked) |
+| `074-mobile.jpg` (`50 KB`) | `390×844` | Stacked cockpit, `≥44px` targets, no sideways overflow |
+
+### 2.2 Studio Integration
+
+| Probe | Observed Result | Verdict |
+| :--- | :---: | :---: |
+| `GET /tools/producthunt-connector` | `200`, `zoth-ph` title — correct tool | **PASS** |
+| `npm run test:routes` | **97/97, 0 console errors** (incl. new route entry) | **PASS** |
+
+## 3. Findings & Fixes (P0/P1/P2 → Closed)
+
+| # | Severity | Finding (`v1`) | Fix (`v2`) | Files |
+| :---: | :---: | :---: | :---: | :---: |
+| F-074-01 | **P1** | Wildcard `ACAO: *` on JSON API responses | Trusted loopback echo + `Vary: Origin` | `cockpit.py` |
+| F-074-02 | **P1** | No `Host` validation (rebinding accepted) | Loopback `Host` guard → `403` all methods | `cockpit.py` |
+| F-074-03 | **P1** | No security headers; `BaseHTTP/0.1 Python/3.12` banner | `XCTO` + `Referrer-Policy` + CSP `frame-ancestors` allowlist; `Server: ZothPH` | `cockpit.py` |
+| F-074-04 | **P1** | `int(Content-Length)` crashed the thread on garbage; ad-hoc body handling | Hardened `_read_json_body` (`1 MiB` cap, `400` on bad length/JSON) | `cockpit.py` |
+| F-074-05 | **P2** | No guard regression tests | 6 `TestLoopbackGuards` tests (incl. bare-`::1` and malformed-length cases) | `tests/test_loopback_guards.py` (new) |
+| F-074-06 | **P2** | Zero route-suite coverage | Added `/tools/producthunt-connector` → 97/97 | Studio `test-routes.mjs` |
+
+Deliberately unchanged: token-gated GraphQL client and `0600` secret-file flow (audited, correct — no live token exists to rotate); per-endpoint `limit`/origin/`TELEMETRY` logic untouched; no `/opt` or chroot copies (none exist); single dark theme (shipped design).
+
+### Mid-audit incident (process, not code)
+The first guard-test edit corrupted `cockpit.py`'s class structure (an `edit_file` `find` consumed the `def _cors` line). Caught by the suite immediately, the file was restored pristine from git and all edits re-applied cleanly with verified anchors. No repo was ever left in a broken state — `git status` verified clean before proceeding.
+
+---
+
+## 4. Standing-Service Safety Log
+
+- No standing `:8139` listener exists (on-demand tool) — nothing to protect beyond the shared services.
+- Ephemeral `:18099` (verified repo-code server): probed, screenshotted, killed by socket-table-verified PID; port confirmed closed.
+- `:8094`, `:8799`, `:8188`, `:11434`, Studio `:3000` service, OBS (`pid=139364`): never signaled or reconfigured. Thermals nominal throughout.

@@ -61,6 +61,7 @@ const SAMPLE_ROUTES = [
   '/tools/vision-gesture-control',
   '/tools/printify-connector',
   '/tools/gelato-connector',
+  '/tools/producthunt-connector',
   '/tools/ghidra-mcp-bridge',
   '/tools/hexstrike-arsenal',
   '/tools/jwt-inspector-guard',
