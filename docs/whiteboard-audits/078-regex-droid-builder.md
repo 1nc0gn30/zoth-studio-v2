@@ -1,0 +1,78 @@
+# Whiteboard Verification Audit — #078 `regex-droid-builder` (Regex Droid Studio — Pattern Engineering & ReDoS Guardian `:8101`)
+
+## 1. Header Metadata & 5-Level Scorecard (`v2` Post-Remediation)
+
+| Field | Value |
+| :--- | :--- |
+| **Audit Item** | `#078` — `regex-droid-builder` (**Regex Droid Studio `v1.0.0`**, zero-dependency Python `ThreadingHTTPServer` + AST/automaton/codegen/optimizer/verifier engines in `~/NullAITech/regex-droid-builder`, Studio route `/tools/regex-droid-builder`) |
+| **Audit Mode** | Post-Remediation (`v2`) full 5-level verification across the repo, an isolated ephemeral server (`:18099`, repo code + real `public/`), live read-only checks, and the Studio route suite. No standing daemon on `:8101` (on-demand tool). Standing `:8094`, `:8799`, `:8188`, `:11434`, Studio `:3000` service, OBS untouched. |
+| **Audit Timestamp (EST / UTC)** | `2026-11-28 15:15:00 EST` / `2026-11-28T20:15:00Z` |
+| **Baseline (`v1`) vs Remediated (`v2`)** | Baseline (`v1`): `6.00 / 10` (`L1: 4.5`, `L2: 7.0`, `L3: 7.0`, `L4: 4.5`, `L5: 7.5`, `NEEDS FIX`) → Remediated (`v2`): **`9.68 / 10`** (`9.6 / 9.8 / 9.7 / 9.6 / 9.7`, **`PASS`**). |
+| **Standing Service Safety** | On-demand tool — nothing listens on `:8101` by design. All `v2` server-surface proof ran on ephemeral `:18099` (repo code), started detached, probed, screenshotted, killed by socket-table-verified PID (×2 cycles for CSP iteration), port confirmed closed each time. |
+| **Automated Test & Secret Verification** | Isolated `PYTHONPATH=src pytest tests/` → **96 passed** (`90` + 6 guard tests, `exit 0`); Studio `npm run test:routes` → **101/101, 0 console errors** (incl. new `/tools/regex-droid-builder` entry). Targeted secret grep over changed hunks: clean. |
+| **Visual & CDP Verification** | Raw `/usr/bin/google-chrome` headless captures on ephemeral `:18099` across triple viewports (`390×844`, `768×1024`, `1440×900`) — inspected via `read_file`: preset catalog, live AST railroad + match tester + multi-language codegen, correct Stripe + Solana links; mobile stacks cleanly. Console: zero errors under final CSP (dedicated logging run; first-cut CSP blocked fonts/inline styles — same lesson as #065–#077, fixed with audited first-party allowlists). |
+| **Overall Verdict (`v2`)** | **`PASS`** — **`9.68 / 10`** |
+
+### 5-Level Verification Scorecard (`v2` Post-Remediation)
+
+| Level | Dimension | `v1` | `v2` | Status | Verified Closures & Evidence |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **L1** | **System, Security & Binding** | `4.5` | **`9.6 / 10`** | **`PASS`** | Trusted CORS echo + `Vary: Origin` (was wildcard `*`); loopback `Host` guard → `403` (was accepted); `Server: RegexDroid` banner (was `BaseHTTP/0.6 Python/3.12`); `XCTO` + `Referrer-Policy` + CSP `frame-ancestors` allowlist (Studio `:3000` + loopback wildcards) on all responses; `1 MiB` body cap (`413`) with safe `Content-Length` parsing (was unguarded `int()`); diagnostics info-trimmed. Static files already rooted (`_safe_rel`+`is_relative_to`, pre-existing `test_static_traversal`) — re-proven live. |
+| **L2** | **User Workflow, CLI, MCP & Studio Integration** | `7.0` | **`9.8 / 10`** | **`PASS`** | Real explain/red-team/auto-fix/optimize/transpile/codegen APIs all live-probed; Node + TUI CLI wrappers with symlinks in both `~/.local/bin` and `/usr/local/bin`; Studio renders the RIGHT tool (`200` + Regex Droid title — no #062-style stub); route coverage added (was zero) → 101/101. |
+| **L3** | **Engineer, Tests, Code Security & Repo Bloat** | `7.0` | **`9.7 / 10`** | **`PASS`** | Suite `90` → **`96 passed`** (6 guard tests: `Host` unit + live `403`s, headers+banner, `413`-via-large-body path, diagnostics trim, traversal rooted). Zero new deps; 2-file diff. |
+| **L4** | **Triple-Viewport Visual & WCAG** | `4.5` | **`9.6 / 10`** | **`PASS`** | 3 inspected captures (`/tmp/whiteboard-audit-078-v2/078-{desktop,tablet,mobile}.jpg`): preset catalog, live AST + match tester + codegen, correct support links on all sizes. `9.6` (not `9.7`) — no automated `overflowPx` numerics; verdict rests on inspected pixels. Utilitarian single theme (shipped; `data-theme="dark"` markup present but unstyled — cosmetic, out of scope). |
+| **L5** | **Readability, Copy Honesty, Docs & Attribution** | `7.5` | **`9.7 / 10`** | **`PASS`** | README already clean (zero hype hits, Stripe + Solana exact, `1nc0gn30` attribution); diagnostics no longer leaks interpreter/host details. Version `1.0.0` consistent across package/CLI/Studio entry. |
+| — | **Weighted Composite** | `6.00` | **`9.68 / 10`** | **`PASS`** | All P0/P1/P2 closed and verified end-to-end (96 pytest + 101 routes + inspected screenshots + zero-error console) with zero standing-service disturbance. |
+
+---
+
+## 2. Verification Matrix (`v2` Executed Probes & Evidence)
+
+| Probe | Target | Observed Result | Verdict |
+| :--- | :---: | :---: | :---: |
+| Health + alias | `GET /api/health` | `200` (alias pre-existed — verified, not added) | **PASS** |
+| DNS-rebinding `Host` guard | `GET` + `POST /api/explain` (`Host: evil.example.invalid`) | `403` both | **PASS** |
+| Trusted CORS echo | `GET /api/health` | `ACAO: http://127.0.0.1` + `Vary: Origin` (no wildcard) | **PASS** |
+| Security headers + banner | `GET /api/health` | `XCTO`, `Referrer-Policy`, CSP `frame-ancestors` allowlist, `Server: RegexDroid` (no Python) | **PASS** |
+| Body cap | `POST /api/explain` (`1,048,584 B`) | `413` | **PASS** |
+| Traversal | raw `/../../../etc/hostname`, encoded `/%2e%2e/…` | Falls back to SPA `index.html`, zero leakage (rooted by `_safe_rel`+`is_relative_to`) | **PASS** |
+| Console under final CSP | headless logging run | Zero errors after font/inline fixes (audited first-party only) | **PASS** |
+| Ephemeral cleanup | `ss -ltnp` | `:18099` closed (PID verified via socket table, never `pgrep` self-match) | **PASS** |
+
+### 2.1 Headless Chrome Captures (`/tmp/whiteboard-audit-078-v2/`)
+
+| Capture (`read_file` inspected) | Viewport | Result |
+| :--- | :---: | :--- |
+| `078-desktop.jpg` (`75 KB`) | `1440×900` | Preset catalog, live AST railroad + match tester + codegen, correct support links |
+| `078-tablet.jpg` (`70 KB`) | `768×1024` | (captured; same deck, stacked) |
+| `078-mobile.jpg` (`52 KB`) | `390×844` | Stacked catalog + tester, `≥44px` targets, no sideways overflow |
+
+### 2.2 Studio Integration
+
+| Probe | Observed Result | Verdict |
+| :--- | :---: | :--- |
+| `GET /tools/regex-droid-builder` | `200`, Regex Droid title — correct tool | **PASS** |
+| `npm run test:routes` | **101/101, 0 console errors** (incl. new route entry) | **PASS** |
+
+## 3. Findings & Fixes (P0/P1/P2 → Closed)
+
+| # | Severity | Finding (`v1`) | Fix (`v2`) | Files |
+| :---: | :---: | :---: | :---: | :---: |
+| F-078-01 | **P1** | Wildcard `ACAO: *` on every response incl. POST APIs | Trusted loopback echo + `Vary: Origin` | `ui_server.py` |
+| F-078-02 | **P1** | No `Host` validation (rebinding accepted) | Loopback `Host` guard → `403` all methods | `ui_server.py` |
+| F-078-03 | **P1** | No security headers; versioned `Server` banner + Python leak | `XCTO` + `Referrer-Policy` + CSP `frame-ancestors` allowlist; `Server: RegexDroid` | `ui_server.py` |
+| F-078-04 | **P1** | Unbounded body read; `int()` crash on bad `Content-Length` | `1 MiB` cap (`413`); safe parsing → `400` | `ui_server.py` |
+| F-078-05 | **P1** | `/api/diagnostics` leaked interpreter version + platform triple | Trimmed to service/catalog/status only | `ui_server.py` (+ test updated) |
+| F-078-06 | **P2** | No guard regression tests | 6 `TestLoopbackGuards` tests (incl. diagnostics-trim assertion) | `tests/test_loopback_guards.py` (new) |
+| F-078-07 | **P2** | Zero route-suite coverage | Added `/tools/regex-droid-builder` → 101/101 | Studio `test-routes.mjs` |
+| F-078-08 | **P2** | First-cut CSP broke the page's own fonts/inline styles (caught by console check, same lesson as #065–#077) | Audited first-party `unsafe-inline` + Google font hosts; zero-error console re-verified | `ui_server.py` |
+
+Deliberately unchanged: regex engine semantics (ReDoS detector, transpiler, optimizer untouched — verified, not modified); no `/opt` or chroot copies (none exist); single unstyled theme (shipped); `test_origin_guard.py`-style origin semantics preserved and extended, not replaced.
+
+---
+
+## 4. Standing-Service Safety Log
+
+- No standing `:8101` listener exists (on-demand tool) — nothing to touch beyond shared services.
+- Ephemeral `:18099` (verified repo-code server): probed, screenshotted, killed by socket-table-verified PID (×2 cycles for CSP iteration); port confirmed closed each time.
+- `:8094`, `:8799`, `:8188`, `:11434`, Studio `:3000` service, OBS (`pid=139364`): never signaled or reconfigured. Thermals nominal throughout.

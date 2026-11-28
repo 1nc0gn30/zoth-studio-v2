@@ -111,6 +111,7 @@ const SAMPLE_ROUTES = [
   '/tools/polyglot-framework-exporter',
   '/tools/promptmaster-studio',
   '/tools/reality-shader-forge',
+  '/tools/regex-droid-builder',
   '/workstations/mission-control',
   '/tools/mission-control',
   '/workstations/models',
