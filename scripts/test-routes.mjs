@@ -121,6 +121,7 @@ const SAMPLE_ROUTES = [
   '/tools/subsweep-lead-scanner',
   '/tools/ufo-sacred-geometry',
   '/tools/vaelor-network',
+  '/tools/vector-search-engine',
   '/workstations/mission-control',
   '/tools/mission-control',
   '/workstations/models',
