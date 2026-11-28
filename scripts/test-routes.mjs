@@ -130,6 +130,7 @@ const SAMPLE_ROUTES = [
   '/tools/netlify-ax',
   '/workstations/netrunner-memory',
   '/tools/netrunner-memory',
+  '/workstations/vision-link',
   '/tools/pwa-manifest-builder',
   '/workstations/notes-reviewer',
   '/tools/notes-reviewer',

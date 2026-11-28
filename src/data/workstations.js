@@ -133,7 +133,7 @@ export const workstations = [
   {
     id: "vision-link",
     name: "Zoth Vision Link Multimodal Inspector",
-    path: "/studio/vision-link.html",
+    path: "/workstations/vision-link",
     band: "Spatial",
     type: "cockpit",
     description: "Spatial image diagnostics, layout segmentation, and camera gesture visualizer.",
