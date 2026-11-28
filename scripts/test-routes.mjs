@@ -113,6 +113,7 @@ const SAMPLE_ROUTES = [
   '/tools/reality-shader-forge',
   '/tools/regex-droid-builder',
   '/tools/robots-txt-auditor',
+  '/tools/schema-illustrator-studio',
   '/workstations/mission-control',
   '/tools/mission-control',
   '/workstations/models',
