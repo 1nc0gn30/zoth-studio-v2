@@ -122,6 +122,7 @@ const SAMPLE_ROUTES = [
   '/tools/ufo-sacred-geometry',
   '/tools/vaelor-network',
   '/tools/vector-search-engine',
+  '/tools/wcag-contrast-guard',
   '/workstations/mission-control',
   '/tools/mission-control',
   '/workstations/models',
