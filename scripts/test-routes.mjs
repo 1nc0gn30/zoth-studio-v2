@@ -123,6 +123,7 @@ const SAMPLE_ROUTES = [
   '/tools/vaelor-network',
   '/tools/vector-search-engine',
   '/tools/wcag-contrast-guard',
+  '/tools/web-security-guard',
   '/workstations/mission-control',
   '/tools/mission-control',
   '/workstations/models',
