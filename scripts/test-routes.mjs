@@ -114,6 +114,7 @@ const SAMPLE_ROUTES = [
   '/tools/regex-droid-builder',
   '/tools/robots-txt-auditor',
   '/tools/schema-illustrator-studio',
+  '/tools/shodan-surface-sentinel',
   '/workstations/mission-control',
   '/tools/mission-control',
   '/workstations/models',
