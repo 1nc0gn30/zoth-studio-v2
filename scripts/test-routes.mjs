@@ -109,6 +109,7 @@ const SAMPLE_ROUTES = [
   '/tools/pixel-cast',
   '/tools/pod-margin-sentinel',
   '/tools/polyglot-framework-exporter',
+  '/tools/promptmaster-studio',
   '/workstations/mission-control',
   '/tools/mission-control',
   '/workstations/models',
