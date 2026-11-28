@@ -118,6 +118,7 @@ const SAMPLE_ROUTES = [
   '/tools/shopify-connector',
   '/tools/sovereign-agent-bridge',
   '/tools/storefront-catalog',
+  '/tools/subsweep-lead-scanner',
   '/workstations/mission-control',
   '/tools/mission-control',
   '/workstations/models',
