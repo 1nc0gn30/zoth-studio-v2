@@ -117,6 +117,7 @@ const SAMPLE_ROUTES = [
   '/tools/shodan-surface-sentinel',
   '/tools/shopify-connector',
   '/tools/sovereign-agent-bridge',
+  '/tools/storefront-catalog',
   '/workstations/mission-control',
   '/tools/mission-control',
   '/workstations/models',
