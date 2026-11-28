@@ -115,6 +115,7 @@ const SAMPLE_ROUTES = [
   '/tools/robots-txt-auditor',
   '/tools/schema-illustrator-studio',
   '/tools/shodan-surface-sentinel',
+  '/tools/shopify-connector',
   '/workstations/mission-control',
   '/tools/mission-control',
   '/workstations/models',
