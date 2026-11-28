@@ -155,7 +155,7 @@
       "executionType": "browser",
       "version": "2.3.0",
       "route": "/workstations/web3-hub",
-      "path": "/studio/web3-hub.html",
+      "path": "/workstations/web3-hub",
       "pullCommand": "zoth open web3-hub",
       "description": "On-chain state auditor, decentralized ledger bridge, and Solana agent wallet monitor.",
       "url": "https://zoth.nullai.tech/workstations/web3-hub"

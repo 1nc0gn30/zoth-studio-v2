@@ -133,6 +133,7 @@ const SAMPLE_ROUTES = [
   '/workstations/netrunner-memory',
   '/tools/netrunner-memory',
   '/workstations/vision-link',
+  '/workstations/web3-hub',
   '/tools/pwa-manifest-builder',
   '/workstations/notes-reviewer',
   '/tools/notes-reviewer',

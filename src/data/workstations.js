@@ -142,7 +142,7 @@ export const workstations = [
   {
     id: "web3-hub",
     name: "Web3 Sovereign Bridge & Solana Swarm Tracker",
-    path: "/studio/web3-hub.html",
+    path: "/workstations/web3-hub",
     band: "Security",
     type: "cockpit",
     description: "On-chain state auditor, decentralized ledger bridge, and Solana agent wallet monitor.",
