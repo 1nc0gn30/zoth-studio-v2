@@ -112,6 +112,7 @@ const SAMPLE_ROUTES = [
   '/tools/promptmaster-studio',
   '/tools/reality-shader-forge',
   '/tools/regex-droid-builder',
+  '/tools/robots-txt-auditor',
   '/workstations/mission-control',
   '/tools/mission-control',
   '/workstations/models',

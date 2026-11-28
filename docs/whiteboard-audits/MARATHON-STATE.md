@@ -5,8 +5,8 @@
 
 ## Where we are
 
-- **Locked:** `#001` → `#078` (78/169, every row `PASS`, avg ≈ 9.66/10).
-- **Next:** `#079` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- **Locked:** `#001` → `#079` (79/169, every row `PASS`, avg ≈ 9.66/10).
+- **Next:** `#080` (then onward in `data/roster-169.md` order, strictly one tool at a time).
 - **Ledger:** `docs/whiteboard-audits/INDEX.md` (master). Public mirror: `~/NullAITech/zoth-whiteboard-audits` (`audits.json` + Netlify). Drift must stay `0` (`curl -s http://127.0.0.1:8799/health` → `agy_health`).
 
 ## Per-tool drill (do not skip steps)
