@@ -110,6 +110,7 @@ const SAMPLE_ROUTES = [
   '/tools/pod-margin-sentinel',
   '/tools/polyglot-framework-exporter',
   '/tools/promptmaster-studio',
+  '/tools/reality-shader-forge',
   '/workstations/mission-control',
   '/tools/mission-control',
   '/workstations/models',
