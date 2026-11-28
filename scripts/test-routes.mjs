@@ -105,6 +105,7 @@ const SAMPLE_ROUTES = [
   '/tools/omnipost-social-engine',
   '/tools/osint-scout-skill',
   '/tools/payload-entropy-studio',
+  '/tools/pixel-cast',
   '/workstations/mission-control',
   '/tools/mission-control',
   '/workstations/models',
