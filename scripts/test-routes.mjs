@@ -103,6 +103,7 @@ const SAMPLE_ROUTES = [
   '/tools/datamosh-glitch-studio',
   '/tools/deepsearch-research-agent',
   '/tools/omnipost-social-engine',
+  '/tools/osint-scout-skill',
   '/workstations/mission-control',
   '/tools/mission-control',
   '/workstations/models',
