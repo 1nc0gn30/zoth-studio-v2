@@ -70,6 +70,7 @@
 | F-065-05 | **P2** | No guard regression tests; stale `ACAO == "*"` test | 5 `TestLoopbackGuards` tests; updated CORS test | `tests/test_ui_server.py` |
 | F-065-06 | **P2** | Route suite had zero omnipost coverage | Added `/tools/omnipost-social-engine` — caught live framing defect same run | `scripts/test-routes.mjs` (Studio) |
 | F-065-07 | **P1** (integration) | First-cut `XFO: SAMEORIGIN` broke Studio's own `:3000` iframe embed | `XFO` → CSP `frame-ancestors` allowlist; first-party inline style/script allowed after audit | `ui_server.py` |
+| F-065-08 | **P2** (integration) | Exact-port `frame-ancestors` (`:3000` only) broke Studio's gate harness, which tests on a random port | Loopback port wildcards (`127.0.0.1:*`, `localhost:*`) added — still loopback-only; caught by the pre-push CI gate, fixed, re-verified | `ui_server.py` |
 
 Deliberately unchanged: npm/py version split (no canonical evidence); no `/opt` or chroot copies (none exist); single dark theme (shipped design).
 
