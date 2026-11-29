@@ -5,7 +5,7 @@
 
 ## Where we are
 
-- **Locked:** `#001` → `#157` (157/169, every row `PASS`, avg ≈ 9.65/10).
+- **Locked:** `#001` → `#158` (158/169, every row `PASS`, avg ≈ 9.65/10).
 - **Blocked pushes (recorded, not fought), cont.:** `zoth-memory-vault` audit
   commit `70e3fb7` (origin `NullAITech/zoth-memory-vault` 403 — token lacks
   that org; same for `zoth-os-website` `nullai` remote and `fieldkit`
@@ -70,7 +70,10 @@
   `#144` `zoth-relay-mobile` LOCKED 9.6/10 (P0 nosniff fleet baseline,
   P0 XFO→frame-ancestors for :3000 embed, camera 413 cap, 17/17;
   live unit untouched, fix lands on restart; deployed fork, no repo).
-- **Next:** `#158` `zoth-ui-kit` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- **Next:** `#159` `zoth-usb-bridge` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- `#158` `zoth-ui-kit` LOCKED 9.5/10 (P1 fleet headers + CORS on demo
+  server, no-listing, parsed routes; library sinks all escaped; P1
+  Netlify CSP; 4/4 tests, :18099 screenshots 0 errors; no repo).
 - `#157` `zoth-thermal-guard` LOCKED 9.3/10 (P1 fail-safe sensors, P2
   per-sensor ceilings + dead PCH regex fixed, 5/5 tests; live unit
   untouched, verified clamping; pushed `0ae6af9c`).
