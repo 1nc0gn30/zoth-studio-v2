@@ -5,7 +5,7 @@
 
 ## Where we are
 
-- **Locked:** `#001` → `#151` (151/169, every row `PASS`, avg ≈ 9.66/10).
+- **Locked:** `#001` → `#152` (152/169, every row `PASS`, avg ≈ 9.66/10).
 - **Blocked pushes (recorded, not fought), cont.:** `zoth-memory-vault` audit
   commit `70e3fb7` (origin `NullAITech/zoth-memory-vault` 403 — token lacks
   that org; same for `zoth-os-website` `nullai` remote and `fieldkit`
@@ -70,7 +70,11 @@
   `#144` `zoth-relay-mobile` LOCKED 9.6/10 (P0 nosniff fleet baseline,
   P0 XFO→frame-ancestors for :3000 embed, camera 413 cap, 17/17;
   live unit untouched, fix lands on restart; deployed fork, no repo).
-- **Next:** `#152` `zoth-studio-v2` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- **Next:** `#153` `zoth-swarm-multiplexer` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- `#152` `zoth-studio-v2` LOCKED 9.6/10 (P2 79-repo copy fix + pin,
+  143/143 + 2/2 tests, live :3000 screenshots 0 errors; server logic
+  already hardened, zero server changes; pushed `944f6ce`, gate PASS
+  after report-path redactions).
 - `#151` `zoth-studio-og` LOCKED 9.4/10 (P1 dead-mount default +
   fleet headers on dev TLS server, P2 no-listing + TLS check, 4/4
   tests, TLS :18099 proof + screenshot; upstream ARCHIVED — commit

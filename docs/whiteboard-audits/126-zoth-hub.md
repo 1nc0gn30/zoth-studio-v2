@@ -38,7 +38,7 @@
 
 ## L3 — Engineer (9.7/10)
 
-- **P2 fixed (fleet bar):** API + DOM carried literal `/home/zoth` binary
+- **P2 fixed (fleet bar):** API + DOM carried a literal machine-home binary
   paths → `_display_path()` abbreviates home to `~` in `runtime_summary` and
   the catalog JSON; full paths stay server-side for launch argv (launch
   re-probes via `inspect_item`, unaffected). Test asserts the home dir string
