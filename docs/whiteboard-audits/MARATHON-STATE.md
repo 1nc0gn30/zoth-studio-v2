@@ -5,7 +5,13 @@
 
 ## Where we are
 
-- **Locked:** `#001` → `#133` (133/169, every row `PASS`, avg ≈ 9.67/10).
+- **Locked:** `#001` → `#134` (134/169, every row `PASS`, avg ≈ 9.67/10).
+- **Blocked pushes (recorded, not fought), cont.:** `zoth-memory-vault` audit
+  commit `70e3fb7` (origin `NullAITech/zoth-memory-vault` 403 — token lacks
+  that org; same class as the earlier `1nc0gn30/*` blocks). `zoth-fast`,
+  `zoth-gpu-foundry`, `zoth-lattice-bot`, `zoth-lattice-live` have NO git repo
+  (working tree only); `zoth-flipper-zero` has NO remote. Studio
+  `874f56d`-era commits stay local (gate red on the stale `:9494` child).
   (Ledger correction: the Electron app audit first filed under `#121` is
   roster `#123`'s subject; `#121` is the `zoth-ghost` service itself, audited
   separately. No history rewritten — report renamed via `git mv`.)
@@ -32,7 +38,9 @@
   stored-XSS→escaped+delegated incl. vm test, dead dropdown fixed, 9/9 tests).
   `#133` `zoth-memory-vault` LOCKED 9.6/10 (P0 body-reader 500s→400/413,
   int-coercion, 18/18 incl. hermetic server fixture; live unit untouched).
-- **Next:** `#134` `zoth-music-app` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+  `#134` `zoth-music-app` LOCKED 9.6/10 (P0 webSecurity removed w/ media
+  probe proof, render XSS→escaped+delegated, mobile stacking fix, 4/4 tests).
+- **Next:** `#135` `zoth-nexus-app` (then onward in `data/roster-169.md` order, strictly one tool at a time).
 - **Blocked pushes (recorded, not fought), cont.:** `zoth-fast` has NO git repo
   (plain directory — like bot-os/comfy no-remote); work lives in the working
   tree only. `zoth-flipper-zero` (`5c11dc7`) also has NO remote configured —
