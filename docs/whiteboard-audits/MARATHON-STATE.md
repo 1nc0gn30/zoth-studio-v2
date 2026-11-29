@@ -5,8 +5,11 @@
 
 ## Where we are
 
-- **Locked:** `#001` → `#122` (122/169, every row `PASS`, avg ≈ 9.68/10).
-- **Next:** `#123` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- **Locked:** `#001` → `#123` (123/169, every row `PASS`, avg ≈ 9.68/10).
+  (Ledger correction: the Electron app audit first filed under `#121` is
+  roster `#123`'s subject; `#121` is the `zoth-ghost` service itself, audited
+  separately. No history rewritten — report renamed via `git mv`.)
+- **Next:** `#124` (then onward in `data/roster-169.md` order, strictly one tool at a time).
 - **Blocked pushes (recorded, not fought), cont.:** `zoth-fast` has NO git repo
   (plain directory — like bot-os/comfy no-remote); work lives in the working
   tree only. `zoth-flipper-zero` (`5c11dc7`) also has NO remote configured —
