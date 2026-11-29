@@ -170,7 +170,7 @@ export default function ToolsPage() {
               }}
             >
               Every Zoth tool is 100% free and unlocked — spanning <strong>56 in-browser/WebGPU utilities</strong> and{' '}
-              <strong>29 local CLI/daemon packages</strong> across <strong>82 public GitHub repositories</strong>. Launch any tool directly in-browser, clone its standalone repository, pull the unified{' '}
+              <strong>29 local CLI/daemon packages</strong> across <strong>79 public GitHub repositories</strong>. Launch any tool directly in-browser, clone its standalone repository, pull the unified{' '}
               <Box
                 component="a"
                 href="https://github.com/NullAITech/zoth-studio-v2"

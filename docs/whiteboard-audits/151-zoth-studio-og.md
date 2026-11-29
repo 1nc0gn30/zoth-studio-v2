@@ -15,8 +15,8 @@
 - Loopback-only bind preserved (`ZOTH_BIND_HOST`, default 127.0.0.1);
   single-threaded `TCPServer` kept (legacy dev helper, documented).
 - **P1 fixed:** server pointed at a dead machine-specific mount
-  (`/media/neo/...`, absent here — it could not start at all) → now
-  defaults to the repo's own `public/` with `ZOTH_SERVE_DIR` override.
+  (an absent `/media/<host-id>/…` path — it could not start at all) →
+  now defaults to the repo's own `public/` with `ZOTH_SERVE_DIR` override.
 - **P1 fixed:** no fleet headers → `end_headers` now emits `nosniff` +
   `no-referrer` + CSP `frame-ancestors` allowlist (XFO absent per fleet
   rule); COOP/COEP kept. Proven live over real TLS on `:18099`.

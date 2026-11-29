@@ -118,7 +118,7 @@ const ECOSYSTEM_BRIDGES = [
     secondaryRoute: '/ui-kit',
     secondaryLabel: '@zoth/ui Kit',
     summary:
-      '56 in-browser/WebGPU utilities and 29 local CLI/daemon packages across 82 public GitHub repositories, paired with 43 Studio workstations — 100% unlocked.',
+      '56 in-browser/WebGPU utilities and 29 local CLI/daemon packages across 79 public GitHub repositories, paired with 43 Studio workstations — 100% unlocked.',
   },
 ];
 
@@ -540,7 +540,7 @@ export default function HomePage() {
                     {[
                       [
                         `${microTools.length} Free Open-Access Tools`,
-                        '56 in-browser/WebGPU utilities + 29 local CLI/daemon packages across 82 public GitHub repositories.',
+                        '56 in-browser/WebGPU utilities + 29 local CLI/daemon packages across 79 public GitHub repositories.',
                       ],
                       [
                         'ZothOS v3.4.0 & Lite v1.2',
