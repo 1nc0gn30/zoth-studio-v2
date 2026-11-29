@@ -128,6 +128,7 @@ const SAMPLE_ROUTES = [
   '/tools/yara-sigma-forge',
   '/tools/zela-glasses-guide',
   '/tools/zoth-ascii-magic',
+  '/tools/zoth-bolt',
   '/workstations/mission-control',
   '/tools/mission-control',
   '/workstations/models',
