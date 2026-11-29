@@ -5,7 +5,7 @@
 
 ## Where we are
 
-- **Locked:** `#001` → `#162` (162/169, every row `PASS`, avg ≈ 9.65/10).
+- **Locked:** `#001` → `#163` (163/169, every row `PASS`, avg ≈ 9.65/10).
 - **Blocked pushes (recorded, not fought), cont.:** `zoth-memory-vault` audit
   commit `70e3fb7` (origin `NullAITech/zoth-memory-vault` 403 — token lacks
   that org; same for `zoth-os-website` `nullai` remote and `fieldkit`
@@ -70,7 +70,11 @@
   `#144` `zoth-relay-mobile` LOCKED 9.6/10 (P0 nosniff fleet baseline,
   P0 XFO→frame-ancestors for :3000 embed, camera 413 cap, 17/17;
   live unit untouched, fix lands on restart; deployed fork, no repo).
-- **Next:** `#163` `zoth-webgen` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- **Next:** `#164` `zoth-x-connector` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- `#163` `zoth-webgen` LOCKED 9.5/10 (P0 CORS+POST gate, P1 fleet +
+  zip/traversal/output fixes, P0 32 handlers → delegation, 45/45
+  tests, :18099 screenshots 0 errors; push BLOCKED non-fast-forward,
+  local `eee1dc4`).
 - `#162` `zoth-web3-app` LOCKED 9.5/10 (P0 webSecurity + correct EVM
   derivation + base58 zero fix, P1 0600 keys, P0 28 handlers →
   delegation; 5/5 tests; :18099 screenshots 0 errors; pushed `1fce0e33`).

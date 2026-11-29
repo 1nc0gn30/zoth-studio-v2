@@ -164,3 +164,4 @@
 | `#160` | `zoth-vault-daemon` | Zoth Vault Daemon (`:8787`, UP) | `8.80 / 10` (`NEEDS FIX`) | **`9.50 / 10`** (`9.6 / 9.5 / 9.6 / 9.0 / 9.6`) | — | **`PASS`** | `2026-11-29 06:00:00 EST` | [160-zoth-vault-daemon.md](./160-zoth-vault-daemon.md) |
 | `#161` | `zoth-watchdog` | Zoth Watchdog + Timer (`timer`, UP) | `8.20 / 10` (`NEEDS FIX`) | **`9.30 / 10`** (`9.5 / 9.0 / 9.5 / 9.0 / 9.5`) | — | **`PASS`** | `2026-11-29 06:15:00 EST` | [161-zoth-watchdog.md](./161-zoth-watchdog.md) |
 | `#162` | `zoth-web3-app` | Zoth Web3 Desktop App (Electron, chroot) | `7.20 / 10` (`NEEDS FIX`) | **`9.50 / 10`** (`9.6 / 9.4 / 9.6 / 9.5 / 9.6`) | — | **`PASS`** | `2026-11-29 06:30:00 EST` | [162-zoth-web3-app.md](./162-zoth-web3-app.md) |
+| `#163` | `zoth-webgen` | Zoth WebGen / Bolt (`:5173/:8092`, UP) | `7.40 / 10` (`NEEDS FIX`) | **`9.50 / 10`** (`9.6 / 9.5 / 9.6 / 9.5 / 9.5`) | — | **`PASS`** | `2026-11-29 07:00:00 EST` | [163-zoth-webgen.md](./163-zoth-webgen.md) |
