@@ -5,10 +5,11 @@
 
 ## Where we are
 
-- **Locked:** `#001` → `#142` (142/169, every row `PASS`, avg ≈ 9.67/10).
+- **Locked:** `#001` → `#143` (143/169, every row `PASS`, avg ≈ 9.67/10).
 - **Blocked pushes (recorded, not fought), cont.:** `zoth-memory-vault` audit
   commit `70e3fb7` (origin `NullAITech/zoth-memory-vault` 403 — token lacks
-  that org; same for `zoth-os-website` `nullai` remote, 403 to `1nc0gn30`).
+  that org; same for `zoth-os-website` `nullai` remote and `fieldkit`
+  origin, 403 to `1nc0gn30`).
   that org; same class as the earlier `1nc0gn30/*` blocks). `zoth-fast`,
   `zoth-gpu-foundry`, `zoth-lattice-bot`, `zoth-lattice-live` have NO git repo
   (working tree only); `zoth-flipper-zero` has NO remote
@@ -63,7 +64,10 @@
   `#142` `zoth-relay` LOCKED 9.6/10 (P1 nosniff fleet baseline,
   P0 XFO→frame-ancestors for :3000 embed, transport body cap, 138/138;
   live unit untouched, fix lands on restart).
-- **Next:** `#143` `zoth-relay-fieldkit` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+  `#143` `zoth-relay-fieldkit` LOCKED 9.6/10 (bounded stdio verified,
+  DAG render escaped, JSON-RPC edge pins, 19/19; unit tree missing —
+  documented, not touched).
+- **Next:** `#144` `zoth-relay-mobile` (then onward in `data/roster-169.md` order, strictly one tool at a time).
 - **Blocked pushes (recorded, not fought), cont.:** `zoth-fast` has NO git repo
   (plain directory — like bot-os/comfy no-remote); work lives in the working
   tree only. `zoth-flipper-zero` (`5c11dc7`) also has NO remote configured —
