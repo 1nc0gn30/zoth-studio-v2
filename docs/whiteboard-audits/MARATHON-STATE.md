@@ -5,7 +5,7 @@
 
 ## Where we are
 
-- **Locked:** `#001` → `#131` (131/169, every row `PASS`, avg ≈ 9.67/10).
+- **Locked:** `#001` → `#132` (132/169, every row `PASS`, avg ≈ 9.67/10).
   (Ledger correction: the Electron app audit first filed under `#121` is
   roster `#123`'s subject; `#121` is the `zoth-ghost` service itself, audited
   separately. No history rewritten — report renamed via `git mv`.)
@@ -28,7 +28,9 @@
   exited-success, 141KB kernel-complete log, 12/12 live checks; probe in /tmp).
   `#131` `zoth-math-pillar` LOCKED 9.6/10 (P0 webSecurity+proto-pollution+export
   traversal+dead telemetry fixed, 8 node + 17 pytest; symlink /opt, no remote).
-- **Next:** `#132` `zoth-mcp-app` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+  `#132` `zoth-mcp-app` LOCKED 9.6/10 (P0 shell-injection×3→execFile argv,
+  stored-XSS→escaped+delegated incl. vm test, dead dropdown fixed, 9/9 tests).
+- **Next:** `#133` `zoth-memory-vault` (then onward in `data/roster-169.md` order, strictly one tool at a time).
 - **Blocked pushes (recorded, not fought), cont.:** `zoth-fast` has NO git repo
   (plain directory — like bot-os/comfy no-remote); work lives in the working
   tree only. `zoth-flipper-zero` (`5c11dc7`) also has NO remote configured —
