@@ -5,7 +5,7 @@
 
 ## Where we are
 
-- **Locked:** `#001` → `#154` (154/169, every row `PASS`, avg ≈ 9.65/10).
+- **Locked:** `#001` → `#155` (155/169, every row `PASS`, avg ≈ 9.65/10).
 - **Blocked pushes (recorded, not fought), cont.:** `zoth-memory-vault` audit
   commit `70e3fb7` (origin `NullAITech/zoth-memory-vault` 403 — token lacks
   that org; same for `zoth-os-website` `nullai` remote and `fieldkit`
@@ -70,7 +70,10 @@
   `#144` `zoth-relay-mobile` LOCKED 9.6/10 (P0 nosniff fleet baseline,
   P0 XFO→frame-ancestors for :3000 embed, camera 413 cap, 17/17;
   live unit untouched, fix lands on restart; deployed fork, no repo).
-- **Next:** `#155` `zoth-termux` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- **Next:** `#156` `zoth-theme-forge` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- `#155` `zoth-termux` LOCKED 9.2/10 (measured benchmark, real-interface
+  docs, 5/5 overlay tests; Android app out of scope; commit `db159c8`
+  LOCAL ONLY — upstream remote, owner needs a fork).
 - `#154` `zoth-tailscale` LOCKED 9.3/10 (full serve/funnel exposure
   map; P1 stale-bind finding on :8188 backend with owner restart
   command recorded, unit untouched; 3/3 pins; pushed `a8f369fd`).
