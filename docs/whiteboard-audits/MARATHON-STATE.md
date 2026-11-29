@@ -5,7 +5,7 @@
 
 ## Where we are
 
-- **Locked:** `#001` → `#159` (159/169, every row `PASS`, avg ≈ 9.65/10).
+- **Locked:** `#001` → `#160` (160/169, every row `PASS`, avg ≈ 9.65/10).
 - **Blocked pushes (recorded, not fought), cont.:** `zoth-memory-vault` audit
   commit `70e3fb7` (origin `NullAITech/zoth-memory-vault` 403 — token lacks
   that org; same for `zoth-os-website` `nullai` remote and `fieldkit`
@@ -70,7 +70,11 @@
   `#144` `zoth-relay-mobile` LOCKED 9.6/10 (P0 nosniff fleet baseline,
   P0 XFO→frame-ancestors for :3000 embed, camera 413 cap, 17/17;
   live unit untouched, fix lands on restart; deployed fork, no repo).
-- **Next:** `#160` `zoth-vault-daemon` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- **Next:** `#161` `zoth-watchdog` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- `#160` `zoth-vault-daemon` LOCKED 9.5/10 (P1 CSP replaces XFO + 1MiB
+  body cap, 12/12 cargo tests incl. 4 binary-level integration on
+  :18099; live binary untouched, restart deploys fix; local `80684b2d8`,
+  upstream archived).
 - `#159` `zoth-usb-bridge` LOCKED 9.6/10 (P0 loopback CORS + POST gate,
   P1 fleet headers + drain, P2 malicious-peripheral XSS + execCmd
   wiring, 8/8 tests, live-hardware screenshots; local `c32a599`, no
