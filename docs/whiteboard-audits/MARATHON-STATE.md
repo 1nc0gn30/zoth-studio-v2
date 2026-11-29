@@ -5,7 +5,7 @@
 
 ## Where we are
 
-- **Locked:** `#001` → `#144` (144/169, every row `PASS`, avg ≈ 9.67/10).
+- **Locked:** `#001` → `#145` (145/169, every row `PASS`, avg ≈ 9.67/10).
 - **Blocked pushes (recorded, not fought), cont.:** `zoth-memory-vault` audit
   commit `70e3fb7` (origin `NullAITech/zoth-memory-vault` 403 — token lacks
   that org; same for `zoth-os-website` `nullai` remote and `fieldkit`
@@ -70,7 +70,11 @@
   `#144` `zoth-relay-mobile` LOCKED 9.6/10 (P0 nosniff fleet baseline,
   P0 XFO→frame-ancestors for :3000 embed, camera 413 cap, 17/17;
   live unit untouched, fix lands on restart; deployed fork, no repo).
-- **Next:** `#145` `zoth-scene-foundry` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- **Next:** `#146` `zoth-sentinel` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- `#145` `zoth-scene-foundry` LOCKED 9.6/10 (P1 CSP frame-ancestors
+  added, P0 9× inline onclick → data-action delegation, 7/7 tests;
+  ephemeral :18099 proof, 6 screenshots 0 console errors; pushed to
+  `1nc0gn30/zoth-scene-foundry`).
 - **Blocked pushes (recorded, not fought), cont.:** `zoth-fast` has NO git repo
   (plain directory — like bot-os/comfy no-remote); work lives in the working
   tree only. `zoth-flipper-zero` (`5c11dc7`) also has NO remote configured —
