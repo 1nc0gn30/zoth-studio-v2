@@ -5,13 +5,16 @@
 
 ## Where we are
 
-- **Locked:** `#001` → `#124` (124/169, every row `PASS`, avg ≈ 9.68/10).
+- **Locked:** `#001` → `#125` (125/169, every row `PASS`, avg ≈ 9.68/10).
   (Ledger correction: the Electron app audit first filed under `#121` is
   roster `#123`'s subject; `#121` is the `zoth-ghost` service itself, audited
   separately. No history rewritten — report renamed via `git mv`.)
   `#124` `zoth-gold-glow` LOCKED 9.6/10 (P0 webSecurity:false removed,
   renderer zero-network over glow-cursor IPC, hex-validated recolor, 16/16 tests).
-- **Next:** `#125` `zoth-gpu-foundry` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+  `#125` `zoth-gpu-foundry` LOCKED 9.6/10 (loopback bind, loopback-only CORS,
+  no listings, tagged Qwen fallback, README --help parity, 18/18 pytest;
+  NO git repo — working tree only, owner must attach a repo).
+- **Next:** `#126` `zoth-hub` (then onward in `data/roster-169.md` order, strictly one tool at a time).
 - **Blocked pushes (recorded, not fought), cont.:** `zoth-fast` has NO git repo
   (plain directory — like bot-os/comfy no-remote); work lives in the working
   tree only. `zoth-flipper-zero` (`5c11dc7`) also has NO remote configured —
