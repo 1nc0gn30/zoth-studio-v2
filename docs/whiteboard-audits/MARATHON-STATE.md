@@ -5,8 +5,13 @@
 
 ## Where we are
 
-- **Locked:** `#001` → `#104` (104/169, every row `PASS`, avg ≈ 9.68/10).
-- **Next:** `#105` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- **Locked:** `#001` → `#105` (105/169, every row `PASS`, avg ≈ 9.68/10).
+- **Next:** `#106` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- **Blocked push:** `zoth-bolt` audit commit `1f16c9a` is local-only: `origin`
+  (`1nc0gn30/zoth-webgen`) is 10 commits ahead with 32 conflicting files
+  (sovereign fork vs upstream). Merge needs an owner sync decision — do NOT
+  auto-resolve. Recovery: `cd ~/NullAITech/zoth-bolt && git fetch origin &&
+  git merge origin/main` (resolve), then `git push origin main`.
 - **Ledger:** `docs/whiteboard-audits/INDEX.md` (master). Public mirror: `~/NullAITech/zoth-whiteboard-audits` (`audits.json` + Netlify). Drift must stay `0` (`curl -s http://127.0.0.1:8799/health` → `agy_health`).
 
 ## Per-tool drill (do not skip steps)
