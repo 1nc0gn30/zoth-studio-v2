@@ -48,8 +48,10 @@
   **zero violations/errors** after the fix.
 - `npm run test:routes`: **ALL 123 TESTED ROUTES PASSED** (now includes
   `/tools/zoth-bounty`).
-- Secret scan: clean. No live `:9494` occupant existed or was touched; the
-  stray first-start on `:9494` (my own probe) was killed immediately.
+- Secret scan: clean. The `:3000` studio dev server manages its own `:9494`
+  bounty child (spawned 20:45, PPID-verified) — standing infrastructure, never
+  touched by the audit; all probes went to ephemeral `:18099`. The stray
+  first-start on `:9494` (my own probe) was killed immediately.
 
 ## Scores
 | Level | Score | Note |
