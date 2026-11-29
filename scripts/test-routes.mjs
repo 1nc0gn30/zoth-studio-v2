@@ -125,6 +125,7 @@ const SAMPLE_ROUTES = [
   '/tools/wcag-contrast-guard',
   '/tools/web-security-guard',
   '/tools/webmcp-protocol-inspector',
+  '/tools/yara-sigma-forge',
   '/workstations/mission-control',
   '/tools/mission-control',
   '/workstations/models',
