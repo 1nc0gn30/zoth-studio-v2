@@ -133,6 +133,7 @@ const SAMPLE_ROUTES = [
   '/tools/zoth-bot-os',
   '/tools/zoth-bounty',
   '/tools/zoth-civilization',
+  '/tools/zoth-egregore',
   '/workstations/mission-control',
   '/tools/mission-control',
   '/workstations/models',
