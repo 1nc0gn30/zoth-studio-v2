@@ -5,8 +5,8 @@
 
 ## Where we are
 
-- **Locked:** `#001` → `#114` (114/169, every row `PASS`, avg ≈ 9.68/10).
-- **Next:** `#115` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- **Locked:** `#001` → `#115` (115/169, every row `PASS`, avg ≈ 9.68/10).
+- **Next:** `#116` (then onward in `data/roster-169.md` order, strictly one tool at a time).
 - **Blocked pushes (recorded, not fought):** `zoth-bolt` audit commit `1f16c9a`
   (origin `1nc0gn30/zoth-webgen` 10 ahead, 32 conflicting files — needs owner
   merge decision; recovery: fetch + merge + push); `zoth-bot-os` (`3e71489`)
