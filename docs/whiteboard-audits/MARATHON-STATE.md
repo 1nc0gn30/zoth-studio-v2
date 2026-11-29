@@ -9,7 +9,8 @@
 - **Next:** `#121` (then onward in `data/roster-169.md` order, strictly one tool at a time).
 - **Blocked pushes (recorded, not fought), cont.:** `zoth-fast` has NO git repo
   (plain directory — like bot-os/comfy no-remote); work lives in the working
-  tree only.
+  tree only. `zoth-flipper-zero` (`5c11dc7`) also has NO remote configured —
+  owner must create/attach it.
 - **2026-11-29 owner decision:** leave the stale `:9494` bounty child alone;
   do NOT bypass the gate. Studio commits stay local until the child refreshes
   on its own. Public ledger (INDEX + Netlify) keeps moving via deploy.
