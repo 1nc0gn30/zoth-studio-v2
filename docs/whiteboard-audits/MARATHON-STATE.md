@@ -5,8 +5,8 @@
 
 ## Where we are
 
-- **Locked:** `#001` → `#105` (105/169, every row `PASS`, avg ≈ 9.68/10).
-- **Next:** `#106` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- **Locked:** `#001` → `#109` (109/169, every row `PASS`, avg ≈ 9.68/10).
+- **Next:** `#110` (then onward in `data/roster-169.md` order, strictly one tool at a time).
 - **Blocked push:** `zoth-bolt` audit commit `1f16c9a` is local-only: `origin`
   (`1nc0gn30/zoth-webgen`) is 10 commits ahead with 32 conflicting files
   (sovereign fork vs upstream). Merge needs an owner sync decision — do NOT
