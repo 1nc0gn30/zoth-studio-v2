@@ -5,7 +5,7 @@
 
 ## Where we are
 
-- **Locked:** `#001` → `#134` (134/169, every row `PASS`, avg ≈ 9.67/10).
+- **Locked:** `#001` → `#135` (135/169, every row `PASS`, avg ≈ 9.67/10).
 - **Blocked pushes (recorded, not fought), cont.:** `zoth-memory-vault` audit
   commit `70e3fb7` (origin `NullAITech/zoth-memory-vault` 403 — token lacks
   that org; same class as the earlier `1nc0gn30/*` blocks). `zoth-fast`,
@@ -40,7 +40,9 @@
   int-coercion, 18/18 incl. hermetic server fixture; live unit untouched).
   `#134` `zoth-music-app` LOCKED 9.6/10 (P0 webSecurity removed w/ media
   probe proof, render XSS→escaped+delegated, mobile stacking fix, 4/4 tests).
-- **Next:** `#135` `zoth-nexus-app` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+  `#135` `zoth-nexus-app` LOCKED 9.6/10 (P0 webSecurity removed, shell-guard
+  verified, render XSS→escaped+delegated incl. vm test, wrap fixes, 8/8).
+- **Next:** `#136` `zoth-npm` (then onward in `data/roster-169.md` order, strictly one tool at a time).
 - **Blocked pushes (recorded, not fought), cont.:** `zoth-fast` has NO git repo
   (plain directory — like bot-os/comfy no-remote); work lives in the working
   tree only. `zoth-flipper-zero` (`5c11dc7`) also has NO remote configured —
