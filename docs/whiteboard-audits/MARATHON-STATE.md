@@ -5,7 +5,7 @@
 
 ## Where we are
 
-- **Locked:** `#001` → `#148` (148/169, every row `PASS`, avg ≈ 9.67/10).
+- **Locked:** `#001` → `#149` (149/169, every row `PASS`, avg ≈ 9.67/10).
 - **Blocked pushes (recorded, not fought), cont.:** `zoth-memory-vault` audit
   commit `70e3fb7` (origin `NullAITech/zoth-memory-vault` 403 — token lacks
   that org; same for `zoth-os-website` `nullai` remote and `fieldkit`
@@ -70,7 +70,11 @@
   `#144` `zoth-relay-mobile` LOCKED 9.6/10 (P0 nosniff fleet baseline,
   P0 XFO→frame-ancestors for :3000 embed, camera 413 cap, 17/17;
   live unit untouched, fix lands on restart; deployed fork, no repo).
-- **Next:** `#149` `zoth-signal-bridge` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- **Next:** `#150` `zoth-simplex-bridge` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- `#149` `zoth-signal-bridge` LOCKED 9.5/10 (P0 sender allowlist gate,
+  P0 loopback CORS, P1 fleet headers + 413/400s, 5/5 tests + 33
+  pre-existing green; live unit untouched, pre-fix code until restart;
+  push BLOCKED 403 to NullAITech org, commit `4245031` local).
 - `#148` `zoth-session-selector` LOCKED 9.5/10 (P2 Session-fallback in
   newly tracked hardened copy, 7/7 routing-matrix tests; live 12-line
   boot file audited read-only, deliberately untouched; pushed
