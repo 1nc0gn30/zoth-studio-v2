@@ -124,6 +124,7 @@ const SAMPLE_ROUTES = [
   '/tools/vector-search-engine',
   '/tools/wcag-contrast-guard',
   '/tools/web-security-guard',
+  '/tools/webmcp-protocol-inspector',
   '/workstations/mission-control',
   '/tools/mission-control',
   '/workstations/models',
