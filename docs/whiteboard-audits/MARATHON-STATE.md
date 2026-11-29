@@ -5,7 +5,7 @@
 
 ## Where we are
 
-- **Locked:** `#001` → `#164` (164/169, every row `PASS`, avg ≈ 9.65/10).
+- **Locked:** `#001` → `#165` (165/169, every row `PASS`, avg ≈ 9.65/10).
 - **Blocked pushes (recorded, not fought), cont.:** `zoth-memory-vault` audit
   commit `70e3fb7` (origin `NullAITech/zoth-memory-vault` 403 — token lacks
   that org; same for `zoth-os-website` `nullai` remote and `fieldkit`
@@ -70,7 +70,10 @@
   `#144` `zoth-relay-mobile` LOCKED 9.6/10 (P0 nosniff fleet baseline,
   P0 XFO→frame-ancestors for :3000 embed, camera 413 cap, 17/17;
   live unit untouched, fix lands on restart; deployed fork, no repo).
-- **Next:** `#165` `zoth-yara-forge` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- **Next:** `#166` `zothnet` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- `#165` `zoth-yara-forge` LOCKED 9.5/10 (P1 Netlify CSP, P0 3× inline
+  handlers → delegation, 10/10 tests, :18099 screenshots 0 errors;
+  working tree only, no repo).
 - `#164` `zoth-x-connector` LOCKED 9.5/10 (P0 CORS+POST gate on X-posting
   routes, P1 fleet headers, P2 400/500 mapping + tweet timeout + URL
   escape, 14/14 tests, :18099 screenshots 0 errors; pushed `09ed10d`).
