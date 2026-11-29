@@ -5,8 +5,8 @@
 
 ## Where we are
 
-- **Locked:** `#001` → `#120` (120/169, every row `PASS`, avg ≈ 9.68/10).
-- **Next:** `#121` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- **Locked:** `#001` → `#121` (121/169, every row `PASS`, avg ≈ 9.68/10).
+- **Next:** `#122` (then onward in `data/roster-169.md` order, strictly one tool at a time).
 - **Blocked pushes (recorded, not fought), cont.:** `zoth-fast` has NO git repo
   (plain directory — like bot-os/comfy no-remote); work lives in the working
   tree only. `zoth-flipper-zero` (`5c11dc7`) also has NO remote configured —
