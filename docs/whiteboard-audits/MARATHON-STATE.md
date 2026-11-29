@@ -5,7 +5,7 @@
 
 ## Where we are
 
-- **Locked:** `#001` → `#127` (127/169, every row `PASS`, avg ≈ 9.67/10).
+- **Locked:** `#001` → `#128` (128/169, every row `PASS`, avg ≈ 9.67/10).
   (Ledger correction: the Electron app audit first filed under `#121` is
   roster `#123`'s subject; `#121` is the `zoth-ghost` service itself, audited
   separately. No history rewritten — report renamed via `git mv`.)
@@ -19,7 +19,10 @@
   `#127` `zoth-hud` LOCKED 9.6/10 (P0 shell-injection→execFile argv,
   inline-onclick XSS→delegated+escaped incl. vm render test, live ollama badge,
   14/14 tests).
-- **Next:** `#128` `zoth-lattice-bot` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+  `#128` `zoth-lattice-bot` LOCKED 9.6/10 (loopback default+--host,
+  bounded-drain-then-413, agent allowlist, POST clear parity, 23/23 pytest;
+  NO git repo — working tree only).
+- **Next:** `#129` `zoth-lattice-live` (then onward in `data/roster-169.md` order, strictly one tool at a time).
 - **Blocked pushes (recorded, not fought), cont.:** `zoth-fast` has NO git repo
   (plain directory — like bot-os/comfy no-remote); work lives in the working
   tree only. `zoth-flipper-zero` (`5c11dc7`) also has NO remote configured —
