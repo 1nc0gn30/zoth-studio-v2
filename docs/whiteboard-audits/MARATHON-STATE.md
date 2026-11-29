@@ -5,21 +5,17 @@
 
 ## Where we are
 
-- **Locked:** `#001` → `#110` (110/169, every row `PASS`, avg ≈ 9.68/10).
-- **Next:** `#111` (then onward in `data/roster-169.md` order, strictly one tool at a time).
+- **Locked:** `#001` → `#111` (111/169, every row `PASS`, avg ≈ 9.68/10).
+- **Next:** `#112` (then onward in `data/roster-169.md` order, strictly one tool at a time).
 - **Blocked pushes (recorded, not fought):** `zoth-bolt` audit commit `1f16c9a`
   (origin `1nc0gn30/zoth-webgen` 10 ahead, 32 conflicting files — needs owner
-  merge decision); `zoth-bot-os` audit commit `3e71489` (repo has NO remote —
-  owner must attach one); `zoth-studio-v2` audit commits `e72e577` (104) and
-  later (gate blocks on `/tools/zoth-bounty` 1 console err: its iframe hits
-  `:9494`, whose studio-managed child serves pre-fix CSP — that child is a
-  standing unit, not to be touched; refresh needs owner action or its own
-  restart). Public ledger (INDEX + Netlify) keeps moving via deploy regardless.
-- **Blocked push:** `zoth-bolt` audit commit `1f16c9a` is local-only: `origin`
-  (`1nc0gn30/zoth-webgen`) is 10 commits ahead with 32 conflicting files
-  (sovereign fork vs upstream). Merge needs an owner sync decision — do NOT
-  auto-resolve. Recovery: `cd ~/NullAITech/zoth-bolt && git fetch origin &&
-  git merge origin/main` (resolve), then `git push origin main`.
+  merge decision; recovery: fetch + merge + push); `zoth-bot-os` (`3e71489`)
+  and `zoth-comfy-foundry` (`bc36559`) have NO git remote — owner must
+  create/attach repos; `zoth-studio-v2` audit commits `e72e577`+ (gate blocks
+  on `/tools/zoth-bounty` 1 console err: its iframe hits `:9494`, whose
+  studio-managed child serves pre-fix CSP — that child is a standing unit,
+  not to be touched; refresh needs owner action or its own restart). Public
+  ledger (INDEX + Netlify) keeps moving via deploy regardless.
 - **Ledger:** `docs/whiteboard-audits/INDEX.md` (master). Public mirror: `~/NullAITech/zoth-whiteboard-audits` (`audits.json` + Netlify). Drift must stay `0` (`curl -s http://127.0.0.1:8799/health` → `agy_health`).
 
 ## Per-tool drill (do not skip steps)
