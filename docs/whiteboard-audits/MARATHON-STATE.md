@@ -5,7 +5,7 @@
 
 ## Where we are
 
-- **Locked:** `#001` → `#168` (168/169, every row `PASS`, avg ≈ 9.65/10).
+- **Locked:** `#001` → `#169` — **MARATHON COMPLETE: 169/169, every row `PASS`, avg ≈ 9.65/10.** No next tool; see close-out below.
 - **Blocked pushes (recorded, not fought), cont.:** `zoth-memory-vault` audit
   commit `70e3fb7` (origin `NullAITech/zoth-memory-vault` 403 — token lacks
   that org; same for `zoth-os-website` `nullai` remote and `fieldkit`
@@ -70,7 +70,11 @@
   `#144` `zoth-relay-mobile` LOCKED 9.6/10 (P0 nosniff fleet baseline,
   P0 XFO→frame-ancestors for :3000 embed, camera 413 cap, 17/17;
   live unit untouched, fix lands on restart; deployed fork, no repo).
-- **Next:** `#169` `zothos-lite` (final tool — then full-marathon verification).
+- **Next:** none — marathon complete. Standing order fulfilled.
+- `#169` `zothos-lite` LOCKED 9.6/10 (P0 CORS+POST gate, P1 fleet
+  headers + body caps, P2 generic 500 + UI escaping, 11/11 unit + 3/3
+  fleet checks + full 67/67 harness incl. triple-viewport zero-error
+  screenshots; pushed `2bac7d9` to `1nc0gn30/zothos-lite`).
 - `#168` `zothnet-website` LOCKED 9.5/10 (P1 Netlify CSP, P0 15 inline
   handlers → delegation, P2 user-input sink escaped, 9/9 tests,
   :18099 screenshots 0 errors; working tree only, no repo).

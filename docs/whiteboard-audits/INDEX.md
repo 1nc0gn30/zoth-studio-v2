@@ -170,3 +170,4 @@
 | `#166` | `zothnet` | ZothNet Sovereign Mesh (`:9900`, on-demand, no remote) | `7.20 / 10` (`NEEDS FIX`) | **`9.50 / 10`** (`9.6 / 9.5 / 9.6 / 9.5 / 9.5`) | — | **`PASS`** | `2026-11-29 07:45:00 EST` | [166-zothnet.md](./166-zothnet.md) |
 | `#167` | `zothnet-android` | ZothNet Android Client (mobile repo, no remote) | `7.60 / 10` (`NEEDS FIX`) | **`9.40 / 10`** (`9.5 / 9.5 / 9.5 / 9.0 / 9.5`) | — | **`PASS`** | `2026-11-29 08:00:00 EST` | [167-zothnet-android.md](./167-zothnet-android.md) |
 | `#168` | `zothnet-website` | ZothNet Website (static site, no repo) | `8.20 / 10` (`NEEDS FIX`) | **`9.50 / 10`** (`9.5 / 9.5 / 9.5 / 9.6 / 9.4`) | — | **`PASS`** | `2026-11-29 08:15:00 EST` | [168-zothnet-website.md](./168-zothnet-website.md) |
+| `#169` | `zothos-lite` | ZothOS-Lite v1.2 (FINAL, 169/169) | `8.20 / 10` (`NEEDS FIX`) | **`9.60 / 10`** (`9.6 / 9.5 / 9.6 / 9.5 / 9.6`) | — | **`PASS`** | `2026-11-29 08:30:00 EST` | [169-zothos-lite.md](./169-zothos-lite.md) |
