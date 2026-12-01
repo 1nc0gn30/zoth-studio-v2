@@ -297,3 +297,24 @@ post-marathon feature; no locked score, verdict, or evidence row was modified.
 - **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
   mobile, zero console errors); Studio v2 `dist/` rebuilt; showcase `data/tools.json`
   regenerated via `scripts/build-showcase-data.py` (`169` rows).
+
+
+## Post-Marathon Enhancement (`v2.3.0` — Matrix Report Export, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `Copy Report` + `Download .md` buttons on the Claim Matrix tab.
+  Copy reads the live report textarea `.value` (the pre-existing generic
+  `data-copy` handler only sees `textContent`, i.e. empty for textareas);
+  Download saves a sanitized `demo-doc.md`-style filename derived from the
+  analyzed title. All rendering stays `textContent`-only with zero new
+  network calls and zero secret handling.
+- **Tests**: `tests/test_matrix_export.py` (`4` tests) pins button placement,
+  live-value reads, filename sanitization, and the no-egress/no-secret
+  contract; `268` pytest pass with version assertions following `__version__`.
+- **Verification**: `268/268` pytest pass; staging triple-viewport screenshots
+  (`390×844`, `768×1024`, `1440×900`) inspected with a live 2-claim grade-B
+  analysis plus both new buttons, plus CDP gate showing `overflowPx: 0`,
+  `0` console errors, `0` non-loopback requests; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
