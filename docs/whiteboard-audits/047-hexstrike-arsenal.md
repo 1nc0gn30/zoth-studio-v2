@@ -217,3 +217,24 @@ All **20 screenshots** and **2 brand assets** (`assets/icon.png`, `public/og-ban
 | CLI/TUI 4-way SHA-256 parity | Identical `00ef1d7b...` across repo `bin/hexstrike-arsenal`, `~/.local/bin/{hexstrike-arsenal,hexstrike}`, `/usr/local/bin/{hexstrike-arsenal,hexstrike}`, `~/NullAITech/bin/hexstrike-arsenal`, and chroot; identical `5164fb8f...` across all 4 `hexstrike-arsenal-tui` locations. |
 | Visual screenshot inspection (`read_file`) | Inspected 20 rendered `.jpg` captures (`standalone_{light,dark}` mobile/tablet/desktop, `studio_tool_{light,dark}` mobile/tablet/desktop, `studio_showcase_{light,dark}` desktop, `godmode/iframe_{light,dark}_fixed.jpg`, `godmode/react_deck_{light,dark}.jpg`) + `assets/icon.png` + `public/og-image.png`: distinct Light/Dark themes (`sha256` verified), `overflowPx: 0`, `errors: []`, `externalReqs: []`, `0` dark slabs in Light Mode. |
 
+
+## 7. Post-Marathon Enhancement (`v3.3.0` — Loopback-Portable API Base + Self-Hosted Fonts, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: all 19 hardcoded `http://localhost:8000` API/SSE URLs in
+  `ui/src/pages/TerminalPage.jsx` now route through a same-origin `apiUrl()`
+  helper (with `window.__HEXSTRIKE_API_BASE__` override), so the built UI works
+  on whatever loopback port serves it. The Google Fonts CDN `@import` was
+  replaced with 7 self-hosted `latin` woff2 files + local `@font-face` rules —
+  zero external egress with byte-identical typography.
+- **Tests**: `npx eslint` shows zero new findings (24 pre-existing, identical
+  before/after); full Python suite passes; UI verified live against a backend
+  on a non-default port (`:8897`) with `0` console errors.
+- **Verification**: triple-viewport CDP gate (`390×844`, `820×1180`, `1440×900`)
+  shows `overflowPx: 0`, `0` console errors, `0` non-loopback requests with
+  screenshots inspected; the remaining `overflowTop` hits are the pre-existing
+  fixed-layout terminal canvas nodes (present identically before this change,
+  which touches no layout); showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
