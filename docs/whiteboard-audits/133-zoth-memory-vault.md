@@ -76,3 +76,34 @@
 - Repo commit pushed to `origin` (NullAITech). The live `:8161` process runs
   the installed `/usr/local/bin/zoth-memory-vault` copy — it picks up this
   fix on its next restart (standing unit intentionally not restarted here).
+
+
+## 7. Post-Marathon Enhancement (Shareable Archive View Links, 2026-12-01)
+
+Locked `9.60 / 10` scorecard above is unchanged. This section records a strictly
+additive post-marathon feature; no locked score, verdict, or evidence row was
+modified. (No version bump: the workbench ships without a version file; the
+header already brands `v2.1`.)
+
+- **Feature**: Shareable Archive View Links — a `Share View` control in the
+  workbench header copies a `?view=<panel>` URL; opening it replays the exact
+  view via a one-shot `applyViewFromURL()` (allowlist-checked against all 8
+  archive views, unknown values ignored) and the boot sequence skips its
+  redundant `loadOverview()` when a non-overview view was deep-linked.
+  Copy confirmation uses the existing `toast()` with an `execCommand`
+  fallback, wired through the file's delegation-style listeners. All DOM writes
+  use `value`/`textContent`/`switchView` — `innerHTML` count verified unchanged
+  (`42` app.js / `0` index.html, pinned by test).
+- **Surfaces**: `copyViewLink` / `applyViewFromURL` in `public/app.js` +
+  the header button in `public/index.html` + `tests/test_view_links.py`
+  (`6` tests); `README.md` documents the URL contract.
+- **Verification**: `24/24` pytest pass; GET-only staging proxy in front of the
+  standing `:8161` daemon (never touched; POSTs refused by the probe) proved
+  `?view=patterns` end to end (Pattern Radar view active from URL, live
+  pattern data rendered); triple-viewport Playwright captures (`390×844`,
+  `834×1112`, `1440×900`) inspected — `0` console errors, `overflowPx: 0` on
+  all three (page-designed Google Fonts traffic is pre-existing; one
+  intermittent mobile font-404 flake reproduced on the pristine file and is
+  environmental; the `data:` favicon link closes the deterministic favicon
+  404); showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
