@@ -207,3 +207,25 @@ Full raw JSON saved in `/tmp/whiteboard-audit-043/cdp_report.json` (plus true da
 - **ZothOS Packaging & Secret Hygiene**: `zoth-os` `pytest` -> **`12 passed in 5.89s`**; `zoth-os/tools/scan-secrets.sh` -> **`no leaks found`** (`588.53 MB` scanned); `zoth-studio-v2/tools/scan-secrets.sh` -> **`no leaks found`** (`72.86 MB` scanned); `public/` = `140K`; `/opt/ghidra-mcp-bridge` & chroot = `408K`; 6-way CLI, 6-way TUI, and 3-way `.desktop` `sha256sum` verified byte-identical.
 - **Visual & WCAG Verification (`read_file`)**: Inspected regenerated `banner.png` (`1200×630`), `icon.png` (`512×512`), and 14 triple-viewport × dual-theme Chrome CDP screenshots across standalone `:8131`, Studio `:3000` Live Shell, and Studio God-Mode Deck (`wcagFail=0`, `darkSlabs=0`, `overflowPx=0`, `consoleErrors=0`, `externalReqs=0`).
 - **Port Lifecycle**: **`PORT_8131_IDLE_CONFIRMED`**.
+
+## 6. Post-Marathon Enhancement (`v3.7.0` — Binary Inspection Report + Download, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `export_inspection_markdown` in `analyzer.py` renders any sections
+  inspection as a paste-ready Markdown report (header facts, per-section entropy
+  table with packed flags, overall verdict; pipes/newlines neutralized, cells
+  capped), served by new `GET /api/report?program=` (same guard pattern as
+  `/api/sections`: 403/400/404 mapped). The Sections tab ships an
+  `Audit Report (.md)` Blob-download button with an honest in-place error line.
+- **Tests**: `4` new tests pin report completeness, table integrity under hostile
+  input, invalid-input rejection, and the live endpoint (`200` + `400` paths);
+  version pins advanced to `3.7.0`; CLI wrappers SHA-identical across repo,
+  `~/.local/bin`, and chroot (`/opt` + `/usr/local/bin` copies need a sudo/sandbox-allowed sync, reported).
+- **Verification**: `30` Python tests pass; triple-viewport CDP gate (`390x844`,
+  `820x1180`, `1440x900`) shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests with the report button rendered and inspected; the
+  end-to-end download (`ghidra-inspection-report.md`) verified live against a
+  temporary backend running the new code; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
