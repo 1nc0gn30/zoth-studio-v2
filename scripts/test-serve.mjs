@@ -41,7 +41,7 @@ try {
   r = await req('/api/studio/agent/triad');
   check('Agent triad no 500 & no /home/ leak', r.status !== 500 && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status}`);
   r = await req('/api/tools.json');
-  check('Static /api/tools.json 200 JSON (85 tools)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"tool_count":\s*85/.test(r.body), `${r.status}`);
+  check('Static /api/tools.json 200 JSON (86 tools)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"tool_count":\s*86/.test(r.body), `${r.status}`);
   r = await req('/api/index.json');
   check('Static /api/index.json 200 JSON', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"openAccess":\s*true/.test(r.body), `${r.status}`);
   r = await req('/api/workstations.json');
@@ -77,7 +77,7 @@ try {
   r = await req('/api/studio/cockpit', { headers: { Host: 'evil.example.invalid' } });
   check('Cockpit GET DNS-rebinding blocked (403)', r.status === 403 && /Untrusted host blocked/.test(r.body), `${r.status} ${r.body.slice(0, 80)}`);
   r = await req('/api/studio/cyberpunk-hud');
-  check('Cyberpunk HUD API GET 200 JSON (LIVE_HOST_TELEMETRY, 0 /home/ leaks)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"mode":"LIVE_HOST_TELEMETRY"/.test(r.body) && /"version":"2.3.0"/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status} ${r.body.slice(0, 140)}`);
+  check('Cyberpunk HUD API GET 200 JSON (LIVE_HOST_TELEMETRY, 0 /home/ leaks)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"mode":"LIVE_HOST_TELEMETRY"/.test(r.body) && /"version":"2.4.0"/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status} ${r.body.slice(0, 140)}`);
   r = await req('/api/studio/cyberpunk-hud', { method: 'HEAD' });
   check('Cyberpunk HUD API HEAD 200 JSON headers', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')), `${r.status}`);
   r = await req('/api/studio/cyberpunk-hud', { headers: { Host: 'evil.example.invalid' } });

@@ -11,7 +11,7 @@
  *  - Sanitized JSON, Markdown, and formula-injection-neutralized CSV diagnostic snapshot exporters
  */
 
-export const CYBERPUNK_HUD_SCHEMA_VERSION = '2.3.0';
+export const CYBERPUNK_HUD_SCHEMA_VERSION = '2.4.0';
 
 const HOME_URI_RE = /file:\/\/\/(?:home|Users)\/[A-Za-z0-9._-]+\/?/gi;
 const HOME_PATH_RE = /\/(?:home|Users)\/[A-Za-z0-9._-]+(?=\/|$|[\s"'`,;:)\]}])/g;
@@ -25,7 +25,7 @@ export const ENTROPY_SAMPLE_PACKETS = Object.freeze([
     description: 'Typical structured JSON telemetry packet (~4.2–4.8 bits/byte).',
     payload: JSON.stringify(
       {
-        version: '2.3.0',
+        version: '2.4.0',
         mode: 'LIVE_HOST_TELEMETRY',
         host: { cpuPct: 24.5, loadavg: [1.42, 1.18, 0.96], ramUsedPct: 48.2, maxTempC: 54.0 },
         fleet: { total: 88, live: 33, dark: 55, p50Ms: 2.4, p95Ms: 11.8 },
@@ -885,4 +885,96 @@ export function exportHudCsv(snapshot = {}) {
   }
 
   return rows.join('\n');
+}
+
+// ============================================================================
+// 7. SNAPSHOT DIFF (baseline vs current refresh)
+// ============================================================================
+
+const HUD_DIFF_METRICS = Object.freeze([
+  { key: 'cpuPct', label: 'CPU load', unit: '%', better: 'lower', get: (s) => s?.host?.cpu?.pct },
+  { key: 'memUsedPct', label: 'Memory used', unit: '%', better: 'lower', get: (s) => s?.host?.memory?.usedPct },
+  { key: 'diskUsedPct', label: 'Disk used', unit: '%', better: 'lower', get: (s) => s?.host?.disk?.usedPct },
+  { key: 'maxTempC', label: 'Max temp', unit: '°C', better: 'lower', get: (s) => s?.host?.thermal?.maxTempC },
+  { key: 'gpuTempC', label: 'GPU temp', unit: '°C', better: 'lower', get: (s) => s?.host?.gpu?.tempC },
+  { key: 'daemonsOnline', label: 'Daemons online', unit: '', better: 'higher', get: (s) => s?.daemons?.onlineCount },
+  { key: 'fleetLive', label: 'Fleet live', unit: '', better: 'higher', get: (s) => s?.fleet?.live },
+  { key: 'fleetDark', label: 'Fleet dark', unit: '', better: 'lower', get: (s) => s?.fleet?.dark },
+  { key: 'latP50', label: 'Latency p50', unit: 'ms', better: 'lower', get: (s) => s?.fleet?.latencyStats?.p50 },
+  { key: 'latP95', label: 'Latency p95', unit: 'ms', better: 'lower', get: (s) => s?.fleet?.latencyStats?.p95 },
+  { key: 'latMax', label: 'Latency max', unit: 'ms', better: 'lower', get: (s) => s?.fleet?.latencyStats?.max },
+  { key: 'entropy', label: 'Frame entropy', unit: 'b/B', better: 'info', get: (s) => s?.entropy?.entropyBitsPerByte },
+]);
+
+function hudDiffNum(v) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+export function diffHudSnapshots(before = {}, after = {}) {
+  const live = (s) => s && typeof s === 'object' && s.mode === 'LIVE_HOST_TELEMETRY' && s.host && s.daemons && s.fleet;
+  if (!live(before) || !live(after)) {
+    return { isValid: false, error: 'diffHudSnapshots requires two LIVE_HOST_TELEMETRY snapshots' };
+  }
+  const deltas = [];
+  for (const m of HUD_DIFF_METRICS) {
+    const b = hudDiffNum(m.get(before));
+    const a = hudDiffNum(m.get(after));
+    if (b === null || a === null) continue;
+    const delta = Math.round((a - b) * 100) / 100;
+    const direction = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
+    const verdict =
+      m.better === 'info' || direction === 'flat'
+        ? m.better === 'info'
+          ? 'info'
+          : 'same'
+        : (direction === 'up') === (m.better === 'higher')
+          ? 'better'
+          : 'worse';
+    deltas.push({ metric: m.key, label: m.label, unit: m.unit, before: b, after: a, delta, direction, verdict });
+  }
+  const wasUp = new Map((before.fleet.ports || []).map((p) => [p.port, p.up === true]));
+  const portsUp = [];
+  const portsDown = [];
+  for (const p of after.fleet.ports || []) {
+    const prev = wasUp.get(p.port);
+    if (p.up === true && prev !== true) portsUp.push(p.port);
+    if (p.up !== true && prev === true) portsDown.push(p.port);
+  }
+  const summary = { better: 0, worse: 0, same: 0, info: 0 };
+  for (const d of deltas) summary[d.verdict] += 1;
+  return {
+    isValid: true,
+    checkedAt: { before: before.checkedAt || null, after: after.checkedAt || null },
+    deltas,
+    portsUp,
+    portsDown,
+    summary,
+  };
+}
+
+export function formatHudDiff(diff) {
+  if (!diff || typeof diff !== 'object' || !diff.isValid) {
+    return `# Cyberpunk HUD Snapshot Diff\n\nNo comparable baseline pinned${
+      diff && diff.error ? ` (${diff.error})` : ''
+    }. Pin a baseline, refresh, then compare.`;
+  }
+  const lines = ['# Cyberpunk HUD Snapshot Diff', ''];
+  lines.push(`Baseline: ${diff.checkedAt.before || 'n/a'} → Current: ${diff.checkedAt.after || 'n/a'}`);
+  lines.push('');
+  lines.push('| Metric | Before | After | Δ | Verdict |');
+  lines.push('| --- | --- | --- | --- | --- |');
+  for (const d of diff.deltas) {
+    const sign = d.delta > 0 ? '+' : '';
+    lines.push(`| ${d.label} | ${d.before}${d.unit} | ${d.after}${d.unit} | ${sign}${d.delta}${d.unit} | ${d.verdict.toUpperCase()} |`);
+  }
+  lines.push('');
+  lines.push(`Ports newly live: ${diff.portsUp.length ? diff.portsUp.join(', ') : 'none'}`);
+  lines.push(`Ports gone dark: ${diff.portsDown.length ? diff.portsDown.join(', ') : 'none'}`);
+  lines.push('');
+  lines.push(
+    `Summary: ${diff.summary.better} better · ${diff.summary.worse} worse · ${diff.summary.same} same · ${diff.summary.info} info.`
+  );
+  lines.push('');
+  return lines.join('\n');
 }

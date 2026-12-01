@@ -17,6 +17,8 @@ import {
   exportHudJson,
   exportHudMarkdown,
   exportHudCsv,
+  diffHudSnapshots,
+  formatHudDiff,
 } from '../src/utils/cyberpunkHudEngine.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -26,7 +28,7 @@ test('src/utils/cyberpunkHudEngine.js and server/cyberpunk-hud-engine.mjs are by
   const clientBytes = fs.readFileSync(path.join(rootDir, 'src/utils/cyberpunkHudEngine.js'));
   const serverBytes = fs.readFileSync(path.join(rootDir, 'server/cyberpunk-hud-engine.mjs'));
   assert.equal(Buffer.compare(clientBytes, serverBytes), 0, 'Client and server cyberpunkHudEngine must be byte-identical');
-  assert.equal(CYBERPUNK_HUD_SCHEMA_VERSION, '2.3.0');
+  assert.equal(CYBERPUNK_HUD_SCHEMA_VERSION, '2.4.0');
 });
 
 test('computeShannonEntropy produces exact Shannon bounds (0.0, 1.0, 8.0 bits/byte)', () => {
@@ -129,7 +131,7 @@ test('redactHomePaths & buildCyberpunkHudSnapshot redact /home/<user> and produc
     },
   });
 
-  assert.equal(snap.version, '2.3.0');
+  assert.equal(snap.version, '2.4.0');
   assert.equal(snap.mode, 'LIVE_HOST_TELEMETRY');
   assert.equal(snap.host.thermal.minTempC, 42);
   assert.equal(snap.host.thermal.avgTempC, 53);
@@ -183,6 +185,64 @@ test('neutralizeCsvCell and exporters prevent CSV formula injection and redact p
 
   const jsonStr = exportHudJson(snap);
   const parsed = JSON.parse(jsonStr);
-  assert.equal(parsed.version, '2.3.0');
+  assert.equal(parsed.version, '2.4.0');
   assert.ok(!jsonStr.includes('/home/alice'));
+});
+
+function makeLiveSnap({ cpu = 30, memFree = 16000, temp = 50, online = true, livePorts = [3000], darkPorts = [9999], lat = [2, 7], ts = '2026-12-01T06:00:00.000Z' } = {}) {
+  return buildCyberpunkHudSnapshot({
+    timestamp: ts,
+    host: {
+      cpuPct: cpu,
+      totalMem: 32000,
+      freeMem: memFree,
+      thermalZones: [{ name: 'tz0', type: 'acpitz', tempC: temp }],
+      gpu: { name: 'Quadro P1000', tempC: 51 },
+    },
+    status: { kvm: true, services: { memory: { name: 'M', port: 8094, up: online } } },
+    fleet: {
+      fleet: [
+        ...livePorts.map((port, i) => ({ port, id: `s${port}`, name: `S${port}`, category: 'Core', up: true, latencyMs: lat[i % lat.length], statusCode: 200 })),
+        ...darkPorts.map((port) => ({ port, id: `s${port}`, name: `S${port}`, category: 'Tool', up: false, latencyMs: 0, statusCode: 0 })),
+      ],
+    },
+  });
+}
+
+test('diffHudSnapshots computes directional deltas, port churn, and summary counts', () => {
+  const before = makeLiveSnap({ cpu: 30, memFree: 16000, temp: 50, livePorts: [3000, 8094], darkPorts: [9999], lat: [2, 7] });
+  const after = makeLiveSnap({ cpu: 45, memFree: 8000, temp: 64, livePorts: [3000, 9999], darkPorts: [8094], lat: [9, 4], ts: '2026-12-01T06:06:00.000Z' });
+  const d = diffHudSnapshots(before, after);
+  assert.equal(d.isValid, true);
+  const byKey = Object.fromEntries(d.deltas.map((x) => [x.metric, x]));
+  assert.equal(byKey.cpuPct.direction, 'up');
+  assert.equal(byKey.cpuPct.verdict, 'worse');
+  assert.equal(byKey.memUsedPct.direction, 'up');
+  assert.equal(byKey.maxTempC.after, 64);
+  assert.equal(byKey.fleetLive.delta, 0);
+  assert.equal(byKey.fleetLive.verdict, 'same');
+  assert.deepEqual(d.portsUp, [9999]);
+  assert.deepEqual(d.portsDown, [8094]);
+  assert.ok(d.summary.worse >= 2);
+  assert.equal(d.summary.better + d.summary.worse + d.summary.same + d.summary.info, d.deltas.length);
+  const md = formatHudDiff(d);
+  assert.ok(md.startsWith('# Cyberpunk HUD Snapshot Diff\n'));
+  assert.ok(md.includes('| CPU load | 30% | 45% | +15% | WORSE |'));
+  assert.ok(md.includes('Ports newly live: 9999'));
+  assert.ok(md.includes('Ports gone dark: 8094'));
+});
+
+test('diffHudSnapshots rejects offline snapshots and formats the empty state', () => {
+  const live = makeLiveSnap();
+  const offline = buildBrowserOfflineTelemetry();
+  for (const bad of [null, {}, { mode: 'LIVE_HOST_TELEMETRY' }, live]) {
+    const out = diffHudSnapshots(bad, offline);
+    assert.equal(out.isValid, false);
+  }
+  assert.equal(diffHudSnapshots(offline, live).isValid, false);
+  assert.equal(diffHudSnapshots(live, live).isValid, true);
+  const same = diffHudSnapshots(live, live);
+  assert.ok(same.deltas.every((x) => x.direction === 'flat'));
+  const empty = formatHudDiff({ isValid: false, error: 'nope' });
+  assert.ok(empty.includes('No comparable baseline pinned'));
 });

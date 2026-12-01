@@ -31,6 +31,8 @@ import {
   exportHudJson,
   exportHudMarkdown,
   exportHudCsv,
+  diffHudSnapshots,
+  formatHudDiff,
 } from '../../utils/cyberpunkHudEngine';
 
 const MONO = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
@@ -190,6 +192,7 @@ export default function CyberpunkHudGodModeTool() {
   // Tab 3: Diagnostic Exports state
   const [exportFormat, setExportFormat] = useState('json');
   const [copiedKey, setCopiedKey] = useState('');
+  const [baseline, setBaseline] = useState(null);
 
   const copyWithFeedback = useCallback((text, key) => {
     if (navigator?.clipboard?.writeText) {
@@ -263,16 +266,26 @@ export default function CyberpunkHudGodModeTool() {
     });
   }, [fleet.ports, fleetStatus, fleetQuery]);
 
+  const hudDiff = useMemo(() => {
+    if (!baseline) return null;
+    return diffHudSnapshots(baseline, snapshot);
+  }, [baseline, snapshot]);
+
   const exportOutput = useMemo(() => {
     if (exportFormat === 'markdown') return exportHudMarkdown(snapshot);
     if (exportFormat === 'csv') return exportHudCsv(snapshot);
+    if (exportFormat === 'diff') return formatHudDiff(hudDiff);
     return exportHudJson(snapshot);
-  }, [exportFormat, snapshot]);
+  }, [exportFormat, snapshot, hudDiff]);
 
   const handleDownloadExport = () => {
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-    if (exportFormat === 'markdown') {
-      downloadFile(`cyberpunk-hud-snapshot-${stamp}.md`, exportOutput, 'text/markdown;charset=utf-8');
+    if (exportFormat === 'markdown' || exportFormat === 'diff') {
+      downloadFile(
+        exportFormat === 'diff' ? `cyberpunk-hud-diff-${stamp}.md` : `cyberpunk-hud-snapshot-${stamp}.md`,
+        exportOutput,
+        'text/markdown;charset=utf-8'
+      );
     } else if (exportFormat === 'csv') {
       downloadFile(`cyberpunk-hud-telemetry-${stamp}.csv`, exportOutput, 'text/csv;charset=utf-8');
     } else {
@@ -1296,6 +1309,7 @@ export default function CyberpunkHudGodModeTool() {
                 { id: 'json', label: 'JSON Snapshot' },
                 { id: 'markdown', label: 'Markdown Report' },
                 { id: 'csv', label: 'Formula-Safe CSV' },
+                { id: 'diff', label: 'Snapshot Diff' },
               ].map((fmt) => {
                 const selected = exportFormat === fmt.id;
                 return (
@@ -1339,6 +1353,28 @@ export default function CyberpunkHudGodModeTool() {
                 }}
               >
                 {copiedKey === 'export' ? 'Copied Snapshot' : 'Copy Output'}
+              </Button>
+
+              <Button
+                type="button"
+                variant="outlined"
+                onClick={() => {
+                  setBaseline(snapshot);
+                  setExportFormat('diff');
+                }}
+                sx={{
+                  minHeight: 44,
+                  px: 1.75,
+                  fontFamily: MONO,
+                  fontSize: '0.74rem',
+                  fontWeight: 800,
+                  textTransform: 'none',
+                  color: baseline ? tk.emerald : tk.ink,
+                  bgcolor: tk.card,
+                  borderColor: baseline ? tk.emerald : tk.border,
+                }}
+              >
+                {baseline ? 'Baseline Pinned — Compare' : 'Pin Baseline'}
               </Button>
 
               <Button

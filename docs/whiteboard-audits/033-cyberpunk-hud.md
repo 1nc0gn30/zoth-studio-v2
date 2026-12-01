@@ -197,3 +197,22 @@ Command: `cd ~/NullAITech/zoth-studio-v2 && npm test` → **`exit 0`**:
 | **P1-2** | Added `scripts/test-cyberpunk-hud-engine.mjs` (`npm run test:cyberpunk-hud`), API checks in `scripts/test-serve.mjs`, and `/workstations/cyberpunk-hud` + `/tools/cyberpunk-hud` checks in `scripts/test-routes.mjs`. | `npm test` → `exit 0`, **`60 / 60` routes PASS**, `0` console errors. |
 | **P2-1** | Updated ZothOS Obsidian Vault `Workstation cyberpunk-hud.md` replacing dead `/studio/cyberpunk-hud.html` with `/workstations/cyberpunk-hud`, `/api/studio/cyberpunk-hud`, and `zoth-agent-hud` / `zoth-hud` companion docs. | `zoth-os` `pytest -q` → `12 passed`; `tools/scan-secrets.sh` → `0 leaks` in both repos. |
 
+## 7. Post-Marathon Enhancement (`v2.4.0` — Snapshot Diff vs Baseline + Pin Button, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `diffHudSnapshots` / `formatHudDiff` in `src/utils/cyberpunkHudEngine.js`
+  (byte-mirrored to `server/cyberpunk-hud-engine.mjs`) diff any two live snapshots
+  with per-metric polarity verdicts (better/worse/same/info), port churn
+  (newly live / gone dark), and summary counts. The Diagnostic Exports tab ships a
+  `Pin Baseline` button plus a `Snapshot Diff` format (copy + `.md` download).
+- **Tests**: `2` new tests in `scripts/test-cyberpunk-hud-engine.mjs` pin directional
+  deltas, port churn, summary accounting, invalid-input rejection, and the empty-state
+  message; `scripts/test-serve.mjs` HUD version assertion advanced to `2.4.0`.
+- **Verification**: `9 / 9` HUD engine tests pass; live dev-server run renders
+  `LIVE_HOST_TELEMETRY v2.4.0` with the pinned-baseline diff table inspected in-page
+  (`0` console errors, `0` egress); mobile landing-page overflow (`3×` 14 px spans)
+  confirmed pre-existing via byte-stale `dist/` A/B; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
+

@@ -88,7 +88,7 @@
       "band": "Swarm & Consensus",
       "type": "cockpit",
       "executionType": "hybrid",
-      "version": "2.3.0",
+      "version": "2.4.0",
       "route": "/workstations/cyberpunk-hud",
       "path": "/workstations/cyberpunk-hud",
       "pullCommand": "zoth open cyberpunk-hud",
