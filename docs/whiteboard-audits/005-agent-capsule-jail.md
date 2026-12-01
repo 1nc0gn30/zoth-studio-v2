@@ -309,3 +309,27 @@ post-marathon feature; no locked score, verdict, or evidence row was modified.
 - **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
   mobile, zero console errors); Studio v2 `dist/` rebuilt; showcase `data/tools.json`
   regenerated via `scripts/build-showcase-data.py` (`169` rows).
+
+
+## Post-Marathon Enhancement (`v2.8.0` — Verdict Copy & Download, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `Copy Verdict` + `Download .md` buttons on the A/B compare bar,
+  backed by `public/verdict_format.js` (UMD, pure: `verdictMarkdown` renders
+  verdict/sides/deltas/stdout-diff/fs-diff as capped plain-text Markdown).
+  Buttons enable only when a verdict exists, clear with the selection, and the
+  filename derives from sanitized run ids; the handoff uses `textContent` +
+  clipboard/Blob only — zero `innerHTML`, zero new network calls.
+- **Tests**: `tests/test_verdict_export.mjs` (`4` tests) pins identical-run
+  verdicts, diverged naming/deltas, hostile-input bounds, and the no-`innerHTML`
+  handoff contract; `tests/test_v2_remediation.py` stale `2.6.0` pins repaired
+  to track `__version__` (plus a new `package.json` parity assertion).
+  `79` pytest + `4` node pass.
+- **Verification**: live end-to-end proof against two real jailed runs
+  (`echo ALPHA/BETA` via the UI → `DIVERGED`, buttons enabled) plus
+  triple-viewport screenshots (`390×844`, `768×1024`, `1440×900`) inspected,
+  and CDP gate showing `overflowPx: 0`, `0` console errors,
+  `0` non-loopback requests; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
