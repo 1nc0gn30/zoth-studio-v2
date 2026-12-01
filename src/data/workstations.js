@@ -167,7 +167,7 @@ export const workstations = [
     band: "Build",
     type: "cockpit",
     executionType: "hybrid",
-    version: "2.3.0",
+    version: "2.4.0",
     pullCommand: "zoth open edge-forge",
     description: "In-browser WebAssembly 1.0 binary assembler and live executor, multi-target Netlify/Cloudflare/WASI/OCI/KVM forge, and live :3000 host toolchain probe.",
     alsoInApp: "/workstations/edge-forge"

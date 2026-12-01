@@ -179,7 +179,7 @@
       "band": "Build",
       "type": "cockpit",
       "executionType": "hybrid",
-      "version": "2.3.0",
+      "version": "2.4.0",
       "route": "/workstations/edge-forge",
       "path": "/workstations/edge-forge",
       "pullCommand": "zoth open edge-forge",

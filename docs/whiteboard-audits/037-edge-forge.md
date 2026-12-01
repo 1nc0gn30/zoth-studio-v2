@@ -215,3 +215,24 @@ Executed strictly read-only against live `http://127.0.0.1:3000` (full raw JSON 
 - **Workstation UI & Shared Polish**: `src/components/tools/EdgeForgeGodModeTool.jsx` (new dual-theme 4-tab workstation), `src/pages/RealToolWorkspacePage.jsx` (eagerly registered `'edge-forge'`), `src/pages/WorkstationDetailPage.jsx` (removed fake `setTimeout` theater), `src/components/tools/WebGPUToolWorkstation.jsx` (fixed Light Mode WCAG contrast, `H2→H3` heading, removed dead `byteDist`), `src/utils/webgpuEngine.js` (honest `JavaScript Float32Array Fallback` label).
 - **Catalog, SEO/AEO, Docs & Showcase**: `src/data/workstations.js`, `public/api/workstations.json` (regenerated via prerender), `src/data/zeroEgress.js`, `src/data/toolsDocumentation.js`, `src/components/tools/ToolMotionShowcase.jsx`, `src/components/tools/SovereignToolOutputWorkbench.jsx`, `src/config/site.js`.
 - **Automated Tests & ZothOS Vault Parity**: `scripts/test-edge-forge-engine.mjs` (new), `package.json`, `scripts/test-serve.mjs`, `scripts/test-routes.mjs`, `~/NullAITech/zoth-os/config/includes.chroot/etc/skel/Documents/Obsidian Vault/Studio/Workstations/Workstation edge-forge.md`, `~/NullAITech/zoth-os/config/includes.chroot/etc/skel/Documents/Obsidian Vault/Studio/Legacy/Legacy edge-forge.md`.
+
+## 7. Post-Marathon Enhancement (`v2.4.0` — Run-Report Markdown Export + Self-Hosted Fonts, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `exportTraceMarkdown` in `src/engine/workflowRunner.ts` renders any
+  live `ExecutionTrace` as a paste-ready Markdown run report (step table with ms,
+  char deltas, and verdicts; pipe/newline-neutralized cells). The trace panel
+  ships a `Report` copy button next to Copy/Save. Separately, the 9 Google Fonts
+  `latin` subsets are now vendored under `public/fonts/` with local `@font-face`
+  rules — the CDN `<link>`s are gone, restoring the audited zero-egress bar with
+  byte-identical typography.
+- **Tests**: `2` new `tsx` tests pin report completeness, table integrity under
+  hostile input, and invalid-input rejection (`19 / 19` pass); `tsc --noEmit`
+  clean; version advanced to `2.1.0`.
+- **Verification**: live dev-server run executes the default pipeline end-to-end
+  with the Report button rendered and inspected (`0` console errors, `0` egress);
+  triple-viewport CDP gate (`390×844`, `820×1180`, `1440×900`) shows `overflowPx:
+  0`, `0` console errors, `0` non-loopback requests; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
