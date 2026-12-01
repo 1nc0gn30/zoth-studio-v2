@@ -69,3 +69,33 @@
 - The standing `:8765` unit runs the pre-fix image; the file changes take
   effect on its next natural restart (verified live that the old unit still
   answers `{"ok":true}` + `unauthorized` correctly — no behavior broken).
+
+
+## 7. Post-Marathon Enhancement (`v0.6.0` — Shareable Audit Batch Links, 2026-12-01)
+
+Locked `9.60 / 10` scorecard above is unchanged. This section records a strictly
+additive post-marathon feature; no locked score, verdict, or evidence row was
+modified.
+
+- **Feature**: Shareable Audit Batch Links — a `COPY BATCH LINK` control in the
+  sanitizer panel copies a `?cmds=<batch>` URL (newline-separated commands,
+  URL-encoded, capped at 50 lines / 4000 chars); opening it prefills the
+  textarea via a one-shot `applyBatchFromURL()` and the page's existing boot
+  audit replays the batch end to end through the audited client-side
+  sanitizer. Copy confirmation flashes the button with an `execCommand`
+  fallback, wired through the existing delegated `data-action` listener — zero
+  new `innerHTML` sinks (file count stays at `0`).
+- **Surfaces**: `copyBatchLink` / `applyBatchFromURL` in `public/index.html` +
+  `tests/test_batch_links.py` (`6` tests); `README.md` protocol table documents
+  the URL contract; version advanced `0.5.0` → `0.6.0` across
+  `public/index.html` (title/OG/H1/OpenAPI info), `README.md`,
+  `scripts/guide_bench.py`, and `zoth_relay/__init__.py`.
+- **Verification**: `144/144` pytest pass (the fixed prefill-ordering test pins
+  prefill-before-boot-audit); static staging (standing `:8765` untouched)
+  proved `?cmds=sudo rm -rf …%0Aecho hello` end to end (textarea prefilled,
+  `2 EVALUATED · 1 BLOCKED`, sudo BLOCKED in the JSON report);
+  triple-viewport Playwright captures (`390×844`, `834×1112`, `1440×900`)
+  inspected — `0` console errors, `0` external requests, `overflowPx: 0` on all
+  three (one mobile favicon 404 closed with a `data:` icon link, same as prior
+  increments); showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
