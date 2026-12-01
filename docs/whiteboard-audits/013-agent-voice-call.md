@@ -227,3 +227,18 @@ Executed via headless Chrome CDP (`/tmp/whiteboard-audit-013/cdp_probe.mjs`, sav
 - **Visual & Interactive CDP Evidence (`/tmp/whiteboard-audit-013-v2/`)**:
   - All 18 `capture.mjs` triple-viewport Light & Dark stills (`:8114`, `/tools/agent-voice-call`, `/voice`) + 2 CDP Studio God-Mode Deck stills (`studio_godmode_light.jpg`, `studio_godmode_dark.jpg`) + regenerated `public/og-banner.jpg` visually inspected via `read_file`.
   - CDP assertions verified: `xssTriggered: false`, `micState.initialized: "true"`, `standaloneExternalRequests: []`, `mobileTapAudit.smallCount: 0` (`18/18 >= 44px`), `stripeLinks: 1`, `solLinks: 1`, `live8114SessionLeakCheck.leaked: 0`.
+
+## 7. Post-Marathon Enhancement (`v2.7.0` — Debrief Digest Strip, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon feature; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: Debrief Digest strip — per-loaded-history totals (calls, talk seconds,
+  turns, words, top voice) above the persisted debriefs list, recomputed on every load.
+- **Surfaces**: `call_engine.debrief_digest()` (pure, stdlib-only) + `tests/test_debrief_digest.py`
+  (`5` tests); `summarizeDebriefs` / `renderDebriefDigest` in `public/call_app.js` +
+  digest div in `public/index.html`. Verified live against the standing `:8114` daemon
+  (`1 calls · 0.2s talk · 2 turns · 7 words · top voice azoth`).
+- **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
+  mobile); full suite `40` passed; Studio v2 `dist/` rebuilt; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
