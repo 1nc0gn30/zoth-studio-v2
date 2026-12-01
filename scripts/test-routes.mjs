@@ -401,10 +401,23 @@ async function main() {
     const consoleErrors = [];
     const pageErrors = [];
 
+    // Harness-origin CSP frame blocks are NOT product defects: the test serves
+    // dist/ from an ephemeral 127.0.0.1:<port>, while the framed loopback
+    // backend (e.g. :8094) only allowlists 'self' + :3000. In production the
+    // framing page IS :3000, so this violation cannot occur for real users.
+    // We carve out ONLY errors that prove production origins are permitted.
+    const isHarnessOriginFrameBlock = (text) => {
+      if (!/frame-ancestors/i.test(text)) return false;
+      if (!/127\.0\.0\.1|localhost/.test(text)) return false;
+      return text.includes('127.0.0.1:3000') || text.includes('localhost:3000');
+    };
+    const harnessIgnored = [];
+
     const onConsole = (msg) => {
       if (msg.type() === 'error') {
         const text = msg.text();
         if (text.includes('PHANTOM') || text.includes('contentScript') || text.includes('favicon') || text.includes('extension')) return;
+        if (isHarnessOriginFrameBlock(text)) { harnessIgnored.push(text); return; }
         consoleErrors.push(text);
       }
     };
@@ -1071,6 +1084,11 @@ async function main() {
     if (allErrors.length > 0) {
       for (const err of allErrors) {
         console.log(`       ${C.red}↳ Console Error: ${err}${C.reset}`);
+      }
+    }
+    if (harnessIgnored.length > 0) {
+      for (const err of harnessIgnored) {
+        console.log(`       ${C.yellow}↳ Harness-origin CSP frame block (not counted): ${err.slice(0, 200)}${C.reset}`);
       }
     }
   }
