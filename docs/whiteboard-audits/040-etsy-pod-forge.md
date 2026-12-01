@@ -206,3 +206,25 @@ Full raw JSON saved in `/tmp/whiteboard-audit-040/cdp_report.json` and `/tmp/whi
 | **L4** | **Triple-Viewport (`390×844`, `820×1180`, `1440×900`) × Dual-Theme UI & WCAG** | `3.0 / 10` | **`9.7 / 10`** | **`PASS`** | Added full Editorial Ivory Light (`rgb(246,243,236)`, `bodyLum: 0.8975`) + Obsidian Gold Dark (`rgb(11,13,18)`, `bodyLum: 0.0040`) polarity to standalone `:8107` honoring `?theme=light|dark`, `?embed=1`, `localStorage`, `prefers-color-scheme`, and theme toggle; `RealToolWorkspacePage.jsx` passes `/?embed=1&theme=${mode}` so `:8107` iframe blends into Studio Light Mode with zero dark slab; added transparent checkerboard canvas stage making dark botanical ink crisp in both themes; darkened Light Mode semantic accents (`#9A3412`, `#047857`, `#92400E`, `#B91C1C`, `#0369A1`) across `EtsyPodForgeGodModeTool.jsx` and `public/index.html`, achieving **`wcagFailCount: 0`** across all 12 viewport × theme captures; `overflowPx: 0`, `consoleErrors: []`, `externalReqs: []`, `brokenImgs: []`, `imgsMissingAlt: 0`, `unlabeledInputs: 0`, `h1Count: 1`, `coffeeLinks: 1` (standalone), `smallMobileTargets: 0` (standalone). |
 | **L5** | **Copy, Honesty, Docs & Discoverability** | `3.4 / 10` | **`9.6 / 10`** | **`PASS`** | Registered all 6 real `etsy-pod-forge` MCP tools in `public/.well-known/mcp.json`, `toolsDocumentation.js`, `toolsData.js`, `public/api/tools.json`, and `README.md`; fixed `EnclaveToolsSuite.jsx` (`--cadre`), `workstations.js` (`/tools/etsy-pod-forge`), and `EtsyPodForgeGodModeTool.jsx` scope banner (accurate split between `:8107` local POD forge and `:8108` `etsy-connector` live API bridge); scrubbed banned hype/funnel strings from `listing_synthesizer.py`, `prompt_vault.py`, `prompts/motion_graphics_showreel.md`, `index.html`, and `banner.png`; standardized `Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Platform` everywhere; refreshed ZothOS Obsidian Vault note `Studio etsy-pod-forge.md` with accurate v2.6.0 5-cadre `$21.99`/`$12.65` mug math and 6 MCP tools. |
 | — | **Weighted Composite** | **`3.40 / 10`** | **`9.68 / 10`** | **`PASS`** | **All P0, P1, and P2 defects from Sections 1–4 closed and verified via automated tests, live loopback security probes, secret scans (`0 leaks`), visual inspection of 23 fresh images, and `PORT_8107_IDLE_CONFIRMED`.** |
+
+## 7. Post-Marathon Enhancement (`v2.7.0` — Cadre Profit Showdown + Compare Button, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `compare_cadre_margins` in `listing_synthesizer.py` ranks all 5
+  cadres by net profit at default (or overridden) economics, served by new
+  `POST /api/compare-margins` (validated floats, override mapping). The margin
+  card ships a `Compare All 5 Cadres` button rendering a DOM-API-built verdict
+  table (`createElement`/`textContent`, horizontal-scroll wrapper, best-row
+  highlight) with a live `:8107` path and an honestly labeled offline fallback.
+- **Tests**: `2` new synthesizer tests + `1` new live-API test pin ranking order,
+  override behavior, invalid-input rejection, and endpoint shape; version advanced
+  to `2.7.0`; CLI wrappers SHA-identical across repo, `~/.local/bin`, and chroot
+  (`/opt` staged cleanly; `/usr/local/bin` needs a sudo copy, reported).
+- **Verification**: `40` Python tests pass; triple-viewport CDP gate (`390×844`,
+  `820×1180`, `1440×900`) shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests with the showdown table rendered and inspected in-page;
+  endpoint verified live (standing `:8107` runs the pre-change build, owner
+  restart pending — code staged in `/opt`); showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
