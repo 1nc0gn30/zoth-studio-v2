@@ -266,3 +266,32 @@ post-marathon feature; no locked score, verdict, or evidence row was modified.
 - **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
   mobile); full suite green; Studio v2 `dist/` rebuilt; showcase `data/tools.json`
   regenerated via `scripts/build-showcase-data.py` (`169` rows).
+
+
+## 8. Post-Marathon Enhancement (`v2.8.0` — Policy Dry-Run Lab, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon feature; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: Policy Dry-Run Lab — a new dashboard card (textarea + port input +
+  Evaluate / Copy Results / `.md Report` buttons + ALLOW/BLOCK verdict table)
+  backed by a new read-only `GET /api/check?host=...&port=...&resolved_ip=...`
+  endpoint. The endpoint runs the live `RulesEngine.classify` + `is_allowed`
+  verdict (category, decision, reason, active quarantine mode) with strict `400`
+  validation (`missing host`, non-numeric/out-of-range `port`) and records zero
+  traffic. The UI batches up to 50 hosts, builds the table with `createElement` +
+  `textContent` only (zero `innerHTML` sinks), and exports a Markdown report via
+  `Blob` download + clipboard copy with fallback.
+- **Tests**: `tests/test_check_endpoint.py` (`7` tests) spins up `EgressServer`
+  on an ephemeral loopback port and pins allow-verdict shape, SSRF metadata
+  block, explicit-blocklist honor, resolved-IP vector block, `400` cases, and
+  the records-nothing guarantee; `pyproject.toml` stale `2.6.0` pin corrected to
+  the release version alongside `package.json` / `__init__.py` / `index.html` /
+  `README.md` (`2.8.0`), and `README.md` documents `/api/check` + the Lab.
+- **Verification**: `55/55` pytest pass; live staging server (real `:8095`
+  untouched) proved `/api/check` JSON end-to-end; triple-viewport Playwright
+  captures (`390×844`, `834×1112`, `1440×900`) inspected — `0` console errors,
+  `overflowPx: 0` on all three, 3/3 dry-run rows rendered (`2/3 permitted`
+  toast), mobile table reflow fixed with internal horizontal scroll; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  (`169` rows).
