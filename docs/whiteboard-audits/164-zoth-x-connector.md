@@ -62,3 +62,30 @@
   mapping, tweet timeout.
 - `public/app.js` — `escAttr` on post URLs.
 - `tests/x-connector.test.mjs` (+rename), `package.json` — pins + discovery.
+
+
+## Post-Marathon Enhancement (`v1.1.0` — X Thread Splitter + Preview, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `public/threader.js` (UMD: `window.XThreader` in browser,
+  `require()` in Node) splits long composer text into numbered 280-char posts
+  with the ` (i/n)` suffix reserved inside the limit, word-boundary packing,
+  overlong-word hard-split, 25-part / 7000-char caps. The composer gains a
+  `Split into Thread` button rendering per-part preview cards (live char
+  counts, green/red in-limit flags) plus `Copy Thread Text`, all via
+  `createElement` + `textContent` only — zero `innerHTML` sinks, zero new
+  network calls, zero secrets in URLs.
+- **Tests**: `tests/threader.test.mjs` (`4` tests, auto-discovered by
+  `npm test`) pins single-part passthrough, multi-part numbering inside the
+  limit, hostile-input caps, and the composer wiring (script tag, button,
+  preview host, copy control, no-`innerHTML` rule); `bin/zoth-x-connector`
+  wrapper, server `/health`, and pytest-equivalent pins advanced to `1.1.0`.
+- **Verification**: `18/18` node tests pass; staging (`:1971x`, live `:8152`
+  untouched) triple-viewport screenshots (`390×844`, `768×1024`, `1440×900`)
+  inspected with a 3-part thread previewed (`273/280` first part), plus CDP
+  gate showing `overflowPx: 0`, `0` console errors (only pre-existing Google
+  Fonts CDN — JetBrains Mono/Syne/Space Grotesk, locked with the `9.5`
+  design, zero added by this increment); showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
