@@ -235,3 +235,19 @@ Every P0, P1, and P2 finding from Section 3 was remediated across `~/NullAITech/
 | **L4** | **Operator UI, Visual Craft, Dual-Theme & Studio Surface** | `4.2 / 10` | **`9.6 / 10`** | **`PASS`** |
 | **L5** | **Readability, API Contract Fidelity, Docs & CLI Discoverability** | `4.8 / 10` | **`9.6 / 10`** | **`PASS`** |
 | — | **Weighted Composite** | **`4.60 / 10`** | **`9.62 / 10`** | **`PASS`** |
+
+## 7. Post-Marathon Enhancement (`v2.7.0` — Capacity Guard + Fit Meter, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon feature; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: capacity guard rails both directions — server `POST /api/stego/embed`
+  returns `400` with `max_payload_bytes` instead of a `500` when a user carrier is too
+  short; the studio shows a live `CAPACITY x · payload y · FITS / TOO BIG` meter.
+- **Surfaces**: `ui_server.py` capacity check + `tests/test_ui_server.py` (`2` new tests:
+  400-with-capacity + happy path); `stegoCapacityBytes` / `updateStegoFit` in
+  `public/index.html` wired to textarea input + carrier loads. Verified live with a
+  19.5 kB payload against a 10.8 kB carrier (TOO BIG flagged pre-send).
+- **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
+  mobile); full suite `129` passed; Studio v2 `dist/` rebuilt; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
