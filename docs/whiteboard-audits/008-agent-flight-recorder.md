@@ -268,3 +268,17 @@ Executed via headless Chrome CDP (`/tmp/whiteboard-audit-008/cdp_probe.mjs`, sav
   - `cd ~/NullAITech/zoth-studio-v2 && npm run build && rsync -a --delete dist/ /opt/zoth-studio/dist/ && npm test` → **39/39 routes passed (`0` console errors)** + `PASS test-routes.mjs`
   - `cd ~/NullAITech/zoth-os && python3 -m pytest -q` → **`12 passed in 7.07s`**
 - **Visual Captures Inspected via `read_file`:** All 12 triple-viewport stills (`/tmp/whiteboard-audit-008-v2/{standalone-dark,standalone-light,studio-light,studio-dark}/*.jpg`), both Studio God-Mode Deck stills (`studio_godmode_{light,dark}.jpg`), and `~/NullAITech/agent-flight-recorder/public/assets/banner.png` (`1200×630` PNG) visually verified clean.
+
+## 7. Post-Marathon Enhancement (`v2.7.0` — Session Digest Strip, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon feature; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: Session Digest strip — per-session event-type / severity breakdown plus
+  total tokens saved, computed live from the loaded timeline (`DIGEST ▸ N ev …`).
+- **Surfaces**: `exporter.session_digest()` (pure, stdlib-only) + `tests/test_digest.py`
+  (`6` tests green); `flight_deck.js` (`computeSessionDigest` / `renderSessionDigest`,
+  XSS-escaped) + digest strip in `public/index.html` fed by the active session timeline.
+- **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
+  mobile); Studio v2 `dist/` rebuilt; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
