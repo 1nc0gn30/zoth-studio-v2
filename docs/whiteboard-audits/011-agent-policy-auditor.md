@@ -242,3 +242,19 @@ Executed via headless Chrome CDP (`/tmp/whiteboard-audit-011/cdp_probe.mjs`, ful
   - `zoth-os`: `python3 -m pytest -q tests` (`12 passed in 5.20s`) + `bash tools/scan-secrets.sh` (`0 leaks`).
   - Temporary `:8106` daemon cleanly terminated: `PORT_8106_IDLE_CONFIRMED` (`:3000` untouched).
 
+
+## 7. Post-Marathon Enhancement (`v2.7.0` — Live TTL Countdowns, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon feature; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: Live lease TTL countdowns with an explicit `EXPIRED` badge and dimmed
+  rows, computed from server `expires_at` (no drift when tabs throttle) instead of a
+  decrementing snapshot estimate; sub-60s leases glow gold as a heads-up.
+- **Surfaces**: `broker.lease_seconds_remaining()` (pure, stdlib-only) +
+  `tests/test_lease_ttl.py` (`7` tests); `renderLeasesTable` expiry branch in
+  `public/index.html`. Verified live against the real daemon: a 20s lease visibly
+  flipped to `EXPIRED` while a 300s lease ticked down beside it.
+- **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
+  mobile); Studio v2 `dist/` rebuilt; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
