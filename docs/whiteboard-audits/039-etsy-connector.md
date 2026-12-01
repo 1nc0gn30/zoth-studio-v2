@@ -203,3 +203,26 @@ Full raw JSON saved in `/tmp/whiteboard-audit-039/cdp_report.json` and `/tmp/whi
 ### 5.2 Executed Verification Evidence Summary
 - **Live `:8108` Security & Functional Probes**: `GET /health` `200` (`version: "2.6.0"`, `port: 8108`, all 4 security headers + `Vary: Origin`); `HEAD /` & `HEAD /health` `200` (`0 B`); `Host: evil.example.invalid` `403`; `Origin: http://127.0.0.1:81080` GET/POST `403`; `Origin: https://evil.example` OPTIONS `403`; `Origin: http://127.0.0.1:8108` `200` + reflected `ACAO`; `/../server.py` & `/%2e%2e/server.py` `403`; `> 1 MiB` POST `413`; `[1,2,3]`, `retail_price: "notanumber"`, `limit: "bad"` `400`; `/api/profit` `12%` Offsite Ads (`gross_revenue: 43.98`, `offsite_ads_fee: 5.28`, `net_profit: 18.57`, `break_even_price: 15.33`); `/api/pod` Gelato v4 (`provider: "gelato"`, `apiVersion: "v4"`, `productUid` present); MCP stdio `initialize` (`2.6.0`), `tools/list` (`8`), `tools/call` (`etsy_generate_pod_payload` Gelato `ok`).
 - **Visual & WCAG Proof (`/tmp/whiteboard-reverify-039/cdp_report.json`)**: Inspected regenerated `banner.png`, `public/og-image.png`, `icon.png`, and 18+ fresh triple-viewport × dual-theme screenshots (`standalone_{light,dark}_{mobile,tablet,desktop,desktop_lower}.jpg`, `studio_shell_{light,dark}_*.jpg`, `studio_godmode_{light,dark}_*.jpg`). All runs reported `overflowPx: 0`, `consoleErrors: []`, `pageErrors: []`, `externalReqs: []`, `wcagFailCount: 0`, `unlabeledInputCount: 0`, `hasFaqSchema: true`, `hasSoftwareApp: true`, `hasAttribution: true`, and `hypeHits: []`.
+
+## 6. Post-Marathon Enhancement (`v2.7.0` — SEO Audit Markdown Report + Button, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `export_seo_markdown` in `seo_engine.py` renders any SEO audit as a
+  paste-ready Markdown report (score/grade header, area table with top fixes,
+  shared-keyword line, per-area findings; pipes/newlines neutralized, cells
+  clamped), served by new `POST /api/seo/report` (same validation as `/api/audit`).
+  The SEO tab ships an `Audit Report (.md)` Blob-download button with an honest
+  offline notice.
+- **Tests**: `3` new engine tests + `1` new live-API test pin report completeness,
+  table integrity under hostile input, invalid-input rejection, and endpoint
+  validation (`400` shape); version pins advanced to `2.7.0` (incl. `/api/health`
+  assertion); CLI wrappers SHA-identical across repo, `~/.local/bin`, and chroot
+  (`/opt` + `/usr/local/bin` copies need a sudo/sandbox-allowed sync, reported).
+- **Verification**: `61` Python tests pass; triple-viewport CDP gate (`390×844`,
+  `820×1180`, `1440×900`) shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests with the report button rendered and inspected; endpoint
+  verified live against a fresh-code backend instance (standing `:8108` still
+  runs the pre-change build, owner restart pending); showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
