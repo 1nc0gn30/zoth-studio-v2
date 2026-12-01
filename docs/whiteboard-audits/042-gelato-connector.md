@@ -214,3 +214,25 @@ Full raw JSON saved in `/tmp/whiteboard-audit-042/cdp_report.json`. All **35** s
 - **4-Way CLI/TUI & 3-Way `.desktop` Parity**: `gelato-connector` (`sha256: 9cf04777...`), `gelato-connector-tui` (`sha256: 7aae5479...`), `gelato-connector.desktop` (`sha256: 492dfd02...`); verified `gelato-connector --version`, `--status --json`, `desktop --dry-run --json`, `gelato-connector-tui --status --json`, and `--once --json` with zero literal `/home/<user>` leaks.
 - **Studio v2 & ZothOS Checks**: `node --test scripts/test-gelato-connector-engine.mjs` (`5 passed`); `npm run build && npm test` (`66/66` routes passed, `0` console errors); synced `dist/` & `server/` to `/opt/zoth-studio/` and restarted `zoth-studio.service` (`active`); `zoth-os` pytest (`12 passed`); `scan-secrets.sh` -> `0 leaks` on both `zoth-studio-v2` and `zoth-os`.
 - **Visual & WCAG Proof (`/tmp/whiteboard-remediation-042/`)**: Inspected regenerated `banner.png`, `public/og-image.png`, standalone Light/Dark Mobile/Tablet/Desktop frames, Studio Light/Dark `:8116` iframe frames, and Studio Light/Dark God-Mode Deck frames via `read_file` (`overflowPx: 0`, `wcagFailCount: 0`, `darkSlabCount: 0`, `unlabeledTextareas: 0`, `externalReqs: []`, `consoleErrors: 0`).
+
+## 6. Post-Marathon Enhancement (`v2.7.0` — Hub Cost Showdown + Compare Button, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `compare_hub_quotes` in `shipping_engine.py` ranks all 10 bundled
+  hubs by USD-normalized landed cost (honest domestic/cross-border math reused
+  from `get_shipping_quote`), served by new `POST /api/compare-hubs`. The hubs
+  matrix ships a `Compare All 10 Hubs` button rendering a DOM-API-built verdict
+  table (best-row highlight, horizontal-scroll wrapper) with a live backend path
+  and a labeled offline estimate fallback.
+- **Tests**: `2` new unit tests + `1` new live-API test pin ranking order,
+  override behavior, invalid-input rejection, and endpoint shape; version advanced
+  to `2.7.0`; CLI wrappers SHA-identical across repo, `~/.local/bin`, and chroot
+  (`/opt` + `/usr/local/bin` copies need a sudo/sandbox-allowed sync, reported).
+- **Verification**: `44` Python tests pass; triple-viewport CDP gate (`390×844`,
+  `820×1180`, `1440×900`) shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests with the 10-row showdown inspected in-page; the one
+  mobile `overflowTop` hit is the pre-existing static hubs table (same
+  scroll-wrapper pattern reused); showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
