@@ -282,3 +282,27 @@ post-marathon feature; no locked score, verdict, or evidence row was modified.
 - **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
   mobile); Studio v2 `dist/` rebuilt; showcase `data/tools.json` regenerated via
   `scripts/build-showcase-data.py` (`169` rows).
+
+
+## Post-Marathon Enhancement (`v2.8.0` — Session Deep Links, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: shareable flight session links via `?session=<id>` (validated
+  token charset, existing `theme`/`embed` params preserved). The deck
+  auto-selects a linked session on load, keeps the URL in sync on every
+  session switch, and adds a `Copy Session Link` button next to the session
+  picker. Pure `public/session_share.js` helper (UMD, DOM-free); zero new
+  network calls, zero secrets in URLs.
+- **Tests**: `tests/test_session_share.mjs` (`4` tests) pins id parsing
+  (valid/hostile/empty), link building with param preservation, and the wiring
+  contract (script tag, opener, URL sync, copy button, no-`innerHTML` rule).
+  `37` pytest + `4` node pass.
+- **Verification**: live end-to-end proof on staging (copied
+  `?session=flt-318515c1ce`, reloaded into the same session with 67 events,
+  dropdown in sync) plus triple-viewport screenshots
+  (`390×844`, `768×1024`, `1440×900`) inspected, and CDP gate showing
+  `overflowPx: 0`, `0` console errors, `0` non-loopback requests; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  (`169` rows).
