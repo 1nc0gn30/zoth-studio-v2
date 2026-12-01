@@ -199,3 +199,26 @@ All P0, P1, and P2 defects documented in Sections 1–4 were remediated across `
 - **Zoth Studio v2 Build, Routes & Live Sync**: `npm run build` (`168` prerendered routes) + `rsync` to `/opt/zoth-studio/{dist,server}` + `systemctl --user restart zoth-studio.service` (`active`) + `npm test` (**`64 / 64` routes, `0` console errors**).
 - **ZothOS & Secret Hygiene**: `cd ~/NullAITech/zoth-os && /opt/zothos-ai-env/bin/pytest -q` → **`12 passed`**; `bash ~/NullAITech/zoth-studio-v2/tools/scan-secrets.sh` → **`0 leaks`**; `envguard-secrets-vault --json` & `envguard-secrets-vault-tui --once --json` → **`0` literal `/home/<user>` path leaks**.
 - **Visual Inspection (`read_file`)**: Visually inspected regenerated `banner.png`, `public/icon.png`, and fresh Light + Dark Mobile/Tablet/Desktop screenshots from `/tmp/whiteboard-remediation-038/` and `/tmp/whiteboard-remediation-038-final/` confirming `0` WCAG AA failures, `0` dark slabs in Light Mode, `0` horizontal overflow, crisp Dark Mode embedded `:8088` iframe, and real interactive vault encrypt/decrypt roundtrip (`roundtripOk: true`).
+
+## 6. Post-Marathon Enhancement (`v2.7.0` — Rotation Deadline .ics Export + Button, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `export_rotation_ics` in `secret_rotation_sentinel.py` renders rotation
+  deadlines as RFC 5545 `VCALENDAR` (UTC stamps, UIDs, folded lines, escaped text,
+  100-event cap, masked values only — raw secrets never leave the report), served
+  by new hardened `POST /api/rotation/ics` (same guards as the audit endpoint:
+  no path access, str-only content, bounded policy days). The Rotation tab ships
+  a `Rotation .ics` Blob-download button with an honest offline notice.
+- **Tests**: `2` new rotation tests + `1` new live-API test pin calendar validity,
+  UTC stamps, event sorting, masked-only output, cap behavior, invalid-input
+  rejection, and endpoint guards (`403` path / `400` shape); `200` Python tests
+  pass; version pins advanced to `2.7.0`; CLI wrappers SHA-identical across repo,
+  `~/.local/bin`, and chroot (`/usr/local/bin` needs a sudo copy, reported).
+- **Verification**: triple-viewport CDP gate (`390×844`, `820×1180`, `1440×900`)
+  shows `overflowPx: 0`, `0` console errors, `0` non-loopback requests with the
+  `.ics` button rendered and inspected; live audit + button flow verified against
+  `:8088` (audit computes, endpoint pending a standing-service restart — code is
+  staged in `/opt`; the service still runs the pre-change build, owner action);
+  showcase `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
