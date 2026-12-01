@@ -67,3 +67,29 @@
   metachar gate.
 - `index.html`, `public/index.html` — 41 inline handlers → delegation.
 - `tests/test_swarm.py` — +5 tests (17 total).
+
+
+## Post-Marathon Enhancement (`v1.1.0` — Shareable Deck Deep Links, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `swarm_share.js` (UMD: `window.SwarmShare` in browser,
+  `require()` in Node) parses/builds `#cadre=X[&agent=Y]` deep links against
+  the 6-deck allowlist with tight token validation (anything else resolves to
+  nulls; the page falls back to the full All-Agents deck). Both deck pages load
+  it via an allowlisted `/swarm_share.js` daemon route, restore the linked
+  cadre tab + agent card (scroll + flash) on load, keep the URL in sync on tab
+  switches, and add a `Copy Deck Link` toolbar button with clipboard fallback —
+  zero new network calls, zero secrets in URLs.
+- **Tests**: `tests/test_swarm_share.mjs` (`3` tests) pins parse/build
+  round-trips plus hostile-input rejection and both pages' wiring (script tag,
+  opener, hash sync, copy button, flash affordance, no egress sinks);
+  `18` pytest still green; server/CLI/MCP version assertions advanced to `1.1.0`.
+- **Verification**: `3` node + `18` pytest pass; staging triple-viewport
+  screenshots (`390×844`, `768×1024`, `1440×900`) inspected with
+  `#cadre=Security` restoring the Security tab directly, plus CDP gate
+  showing `overflowPx: 0`, `0` console errors (only pre-existing Google Fonts
+  CDN requests — JetBrains Mono/Cinzel, locked with the `9.5` design, zero
+  added by this increment); showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
