@@ -221,3 +221,24 @@ Executed live against (a) Python `datamosh_glitch_studio` backend APIs on `:8081
 - **4-Way CLI/TUI, `/opt` & `.desktop` Parity**:
   - `datamosh-glitch-studio --json` (`version: "2.6.0"`, `runtime_root: "/opt/datamosh-glitch-studio"`, `10` MCP tools, `0` user home-path leaks); `datamosh-glitch-studio-tui --once` renders genuine 2×4 Unicode `U+2800` Braille Bitplane-7 glitch buffer + macroblock optical-flow arrows (`12` blocks, `avg 4.19px`).
   - `/opt/datamosh-glitch-studio` staged on host + chroot at **`636 KB`**; `public/` reduced to **`440 KB`**; verified **`PORT_8081_IDLE_CONFIRMED`**.
+
+## 7. Post-Marathon Enhancement (`v2.7.0` — Shareable Preset Links + Copy Button, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `encodePresetLink` / `decodePresetLink` in `public/datamosh-engine.js`
+  serialize any preset (validated via `parsePresetJson`, 6 KB cap, fragment-safe
+  encoding) into a `#p=` URL hash; the exports toolbar ships a public `Copy Share
+  Link` button (clipboard + address-bar fallback) and restores shared presets on
+  load (`Object.assign` + `syncControlsFromState` + `renderFrame`).
+- **Tests**: `tests/test_share_link.mjs` (`3` tests) pins preset round-trips,
+  hostile-input sanitizing (clamp/enum/slice rules), garbage rejection, and
+  invalid-shape + oversize refusal; version pins advanced to `2.7.0`; CLI wrappers
+  SHA-identical across repo, `~/.local/bin`, and chroot (`/opt` + `/usr/local/bin`
+  copies need a sudo/sandbox-allowed sync, reported).
+- **Verification**: `95` Python + `8` Node tests pass; triple-viewport CDP gate
+  (`390×844`, `820×1180`, `1440×900`) shows `overflowPx: 0`, `0` console errors,
+  `0` non-loopback requests with live canvas rendering inspected; `#p=` hash
+  restore verified in-page (slice 64 / rgb 20 applied); showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
