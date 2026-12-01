@@ -239,3 +239,24 @@ Executed live against (a) Python `cyber_turtle_studio` backend APIs on `:8129`, 
   - `/opt/cyber-turtle-studio` staged on host + chroot at **`808K`**; CLI/TUI `--status --json` / `diagnostics --json` / `tui --json` verified **`0` literal home-path leaks**; `cyber-turtle-studio-tui --once` renders genuine 2×4 Unicode Braille Koch Snowflake (`768` segments, `7680.0 mm`).
 - **On-Demand Lifecycle Teardown**:
   - Verified **`PORT_8129_IDLE_CONFIRMED`** (`ss -tlnp | grep :8129` empty) with all standing local daemons untouched.
+
+## 7. Post-Marathon Enhancement (`v2.7.0` — Shareable Design Links + Copy Button, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `encodeDesign` / `decodeDesign` in `public/cyber-turtle-engine.js`
+  serialize any design (all 5 modes, allowlisted params, numeric clamps mirroring
+  input min/max, 8 KB cap, fragment-safe encoding) into a `#d=` URL hash; the
+  stage ships a public `Copy Share Link` button (clipboard + address-bar fallback)
+  and restores shared designs on load (inputs filled, tab switched, re-synthesized).
+- **Tests**: `tests/test_share_link.mjs` (`3` tests) pins per-mode round-trips,
+  hostile-input sanitizing (clamps, unknown-key drops, garbage rejection), and
+  invalid-shape rejection; version pins in `tests/test_security_and_limits.py`
+  advanced to `2.7.0`; CLI wrappers SHA-identical across repo, `~/.local/bin`,
+  and chroot (`/opt` + `/usr/local/bin` copies need a sudo/sandbox-allowed sync, reported).
+- **Verification**: `121` Python + `9` Node tests pass; triple-viewport CDP gate
+  (`390×844`, `820×1180`, `1440×900`) shows `overflowPx: 0`, `0` console errors,
+  `0` non-loopback requests with the share button rendered and inspected; live
+  `#d=` hash restore verified in-page (maze wilson 20×20 seed 99 applied);
+  showcase `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
