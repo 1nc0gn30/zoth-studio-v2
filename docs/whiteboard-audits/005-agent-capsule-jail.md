@@ -291,3 +291,21 @@ No `Vary: Origin` on any response. `OPTIONS` never returns `403`. Every response
    - Added complete Editorial Ivory Light Mode + Obsidian Dark Mode (`?theme=light|dark`, `prefers-color-scheme`, toggle button) + `?embed=1` Studio embed mode + 2×2 mobile/tablet stat grids + `>= 44px` tap targets + tabular numerals.
    - Captured and visually inspected 12 fresh screenshots (`/tmp/whiteboard-audit-005-v2/{8105-dark,8105-light,studio-light,studio-dark}/*.jpg`) via `read_file`: **`overflowPx === 0`, `errors === []`, `imgsMissingAlt === 0`** across all 12 viewports.
    - Updated `README.md`, `toolsDocumentation.js`, `toolsData.js`, `workstations.js`, `public/api/tools.json`, `ToolMotionShowcase.jsx`, `public/sitemap.xml`, and CLI `--help` to reflect `bwrap`, `local-daemon`, real MCP schemas, and `Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Platform`.
+
+## 7. Post-Marathon Enhancement (`v2.7.0` — A/B Run Comparator, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon feature; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: A/B Run Comparator — select any two history runs and get exit/status
+  equality, wall/cpu/rss deltas, stdout added/removed line counts with samples, and
+  filesystem created/modified/deleted set differences, with an `IDENTICAL OBSERVABLE
+  BEHAVIOR` / `DIVERGED` verdict.
+- **Surfaces**: `comparisons.compare_runs()` (pure, stdlib-only, capped diffs) +
+  `tests/test_compare.py` (`8` tests, full suite `79/79` green); `public/capsule_engine.js`
+  (`compareRunsJS` / `renderCompare` / compare bar) + checkbox rows, verdict panel, and
+  diff CSS in `public/index.html`. Verified live against two real jailed runs
+  (`exit 0` vs `exit 1` → `DIVERGED`, `stdout +1 / -1`).
+- **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
+  mobile, zero console errors); Studio v2 `dist/` rebuilt; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
