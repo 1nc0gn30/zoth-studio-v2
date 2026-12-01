@@ -208,3 +208,19 @@ Executed via headless Chrome CDP (`/tmp/whiteboard-audit-012/cdp_probe.mjs`, res
    - **Studio God-Mode Deck & Embed Bridge**: Verified live `POST http://127.0.0.1:8098/api/scan` from `AgentPromptFirewallGodModeTool.jsx` (`callsTo8098InGodMode: 1`, `backendScansDeltaInGodMode: 1`, `LIVE DAEMON :8098` chip active) and `?embed=1&theme=light|dark` iframe passthrough in `RealToolWorkspacePage.jsx`.
    - **Visual Verification (`read_file` on regenerated `public/assets/banner.png` + 18 Light/Dark & scrolled screenshots)**: Confirmed crisp `1200×630` Obsidian/Gold social banner (`88 KB`, zero paywall text, zero tofu glyphs, zero text clipping, canonical `8098 / 8198` ports), Editorial Ivory Light Mode (`#FAF7F0` paper, `#8C6A2E` burnished bronze, `#047857` viridian, `#BE123C` carmine) blending natively inside Studio Light Mode with zero duplicate coffee bars, and Obsidian Dark Mode across `390×844`, `820×1180`, and `1440×900` (`overflowPx: 0`, `imgsMissingAlt: 0`, `errors: []`).
    - **Studio Registry & Docs Parity**: Updated `toolsData.js` & `public/api/tools.json` (`executionType: 'local-daemon'`, `version: '2.6.0'`, `runtimes: ['local-daemon', 'cli', 'mcp', 'zero-egress']`), `workstations.js` (`/tools/agent-prompt-firewall`, `--proxy-port 8198`), `toolsDocumentation.js` (4 live MCP tools, accurate CLI/TUI/API docs), `EnclaveToolsSuite.jsx` (`:8198`), `ZothOSGodModeTool.jsx` (`port: 8098`), `assets/hero-banner.svg`, and `README.md`.
+
+## 7. Post-Marathon Enhancement (`v2.7.0` — Scan History Ledger, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon feature; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: Scan History Ledger — every sandbox inspection lands in a local
+  table (time, BLOCK/ALLOW verdict, score, type, 48-char snippet) with a block-rate /
+  mean-score / top-type summary, persisted in `localStorage`, one-click clear.
+- **Surfaces**: `detector.summarize_scans()` (pure, stdlib-only) + `tests/test_scan_history.py`
+  (`5` tests); ledger section + history recorder/renderer in `public/index.html` /
+  `public/firewall_engine.js`. Verified live by firing a DAN jailbreak (BLOCK 0.95)
+  and a secrets probe through the client engine.
+- **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
+  mobile); full suite `59` passed + `16` subtests; Studio v2 `dist/` rebuilt; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
