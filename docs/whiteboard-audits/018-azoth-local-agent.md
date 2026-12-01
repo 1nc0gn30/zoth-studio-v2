@@ -262,3 +262,36 @@ Booted isolated `server.py --host 127.0.0.1 --port 18136` (`PID=960009`) with is
 - **4-Way Wrapper & Chroot Parity**: Identical SHA-256 across `bin/`, `~/.local/bin/`, `/usr/local/bin/`, and `zoth-os/config/includes.chroot/usr/local/bin/` for `azoth`, `azoth-local-agent`, and `azoth-local-agent-tui`; `0` `.pyc` files in chroot; `public/` reduced from `47 MB` to `188 KB`.
 - **Zoth Studio v2 & ZothOS**: `npm run build && npm test && bash tools/scan-secrets.sh` → **41/41 routes passed, `0` console errors, `0` leaks**, synced to `/opt/zoth-studio/dist/`; `zoth-os` `pytest` (`12 passed`) + `scan-secrets.sh` (`0 leaks`).
 - **Visual & WCAG Proof (`read_file` inspected)**: All 16 screenshots (`/tmp/whiteboard-remediation-018/{cockpit-light,cockpit-dark,studio-light,studio-dark,interactive}/*.jpg`) + `public/og-banner.jpg` inspected; `:8136` mobile `390×844` confirmed **`overflowPx: 0`, `h1Count: 1`, `unlabeledCount: 0`, `smallTapCount: 0 / 39`, `coffeeLinks: 1`, `solLinks: 1`**.
+
+
+## 7. Post-Marathon Enhancement (`v3.2.0` — Shareable Workbench Links, 2026-12-01)
+
+Locked `v3.1.0` scorecard above is unchanged. This section records a strictly additive
+post-marathon feature; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: Shareable Workbench Links — a `Share Link` control in the Netlify
+  workbench header copies a `?tab=&engine=&mode=&q=` URL; opening it replays the
+  exact workbench state via a one-shot `applyWorkbenchFromURL()` (runs once at
+  load after `lintDucky()`, tab checked against `WORKBENCH_TABS`, engine/mode
+  checked against the live `<select>` options, prompt capped at 500 chars,
+  unknown values ignored). Copy confirmation flashes the daemon pill with an
+  `execCommand` fallback. All DOM writes use `value`/`textContent` — zero new
+  `innerHTML` sinks.
+- **Surfaces**: `copyWorkbenchLink` / `applyWorkbenchFromURL` /
+  `selectOptionIfAllowed` / `currentWorkbenchTab` in `public/index.html` (the
+  Netlify publish root remediated from the JSON echo stub) +
+  `tests/test_workbench_links.py` (`5` tests); `README.md` documents the URL
+  contract; version advanced to `3.2.0` across `package.json`, `pyproject.toml`,
+  `agent.py`, `mcp_server.py`, `tools/security.py`, `web_ui.py` (`APP_VERSION`,
+  embedded cockpit strings, `/health`), `public/index.html`, `README.md`, and the
+  `test_security_http.py` version assert (third-party `package-lock.json` pins
+  untouched).
+- **Verification**: `106 passed, 2 skipped` pytest (browser-E2E deselected, same
+  as baseline); live static staging (real `:8136` untouched) proved
+  `?tab=planner&engine=hermes&mode=coder&q=...` end-to-end (planner tab active,
+  Hermes/coder selected, directive filled); triple-viewport Playwright captures
+  (`390×844`, `834×1112`, `1440×900`) inspected — `0` console errors, `0`
+  external requests, `overflowPx: 0` on all three (one pre-existing favicon 404
+  on the favicon-less workbench closed with a `data:` icon link, same as
+  scenes 5/6/7/index); showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
