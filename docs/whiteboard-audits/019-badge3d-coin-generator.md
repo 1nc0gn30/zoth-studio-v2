@@ -251,3 +251,18 @@
 | `cd ~/NullAITech/zoth-studio-v2 && npm test` | **`85/85` tools**, **`45` workstations**, **`0` port collisions**, **`8/8` DAG**, **`10/10` AX zero-drift**, **`41/41` routes hydrated**, **`0` console errors** |
 | `bash ~/NullAITech/zoth-studio-v2/tools/scan-secrets.sh` | `scanned ~69.60 MB in 3.26s — no leaks found` |
 | Post-verification port check (`ss -tlnp \| grep 8084`) | **`PORT_8084_IDLE_CONFIRMED`** |
+
+## 7. Post-Marathon Enhancement (`v2.7.0` — Physics Clamp Surfacing + Exact-Formula Tests, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: silent physics-model clamps are now surfaced in the studio — when rim
+  elevation exceeds `thickness × 0.45`, a live warning names the clamped value used by
+  STL/OBJ/GLB exports (a redundant analytic volume strip was prototyped, caught
+  against the live mesh panel, and reverted before shipping to avoid dual numbers).
+- **Tests**: `tests/test_physical_stats.py` (`5` tests) pins the exact server volume
+  math (cylinder volume, density table, rim behavior, out-of-range rejection).
+- **Verification**: triple-viewport CDP screenshots inspected (clamp warning live on
+  a dragged slider, desktop / tablet / mobile); Studio v2 `dist/` rebuilt; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
