@@ -324,3 +324,27 @@ The single biggest drag on Item `#001` is **narrative drift outpacing code reali
 - **Zoth Studio `/tools/adytum-alchemist-ai-workflow` (Dual-Theme `AdytumArcanaCard`)**:
   - [studio_godmode_card_light_desktop.jpg](file:///tmp/whiteboard-audit-001-v3/interactive/studio_godmode_card_light_desktop.jpg) (Editorial Ivory Light Mode)
   - [studio_godmode_card_dark_desktop.jpg](file:///tmp/whiteboard-audit-001-v3/interactive/studio_godmode_card_dark_desktop.jpg) (Sovereign Obsidian Dark Mode)
+
+
+## Post-Marathon Enhancement (`v2.5.0` — Shareable Lesson Deep Links, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `src/lib/lessonShare.ts` (pure, DOM-free) parses/builds `#key=N`
+  deep links for keys `0..21` and rejects everything else (names, negatives,
+  `22+`, decimals, injections). `App.tsx` opens the linked key's offline lesson
+  on load, keeps the URL in sync via `history.replaceState` on every key change,
+  and adds `Copy Lesson Link` buttons (toolbar + welcome preview) with clipboard
+  fallback — zero API keys or secrets ever touch the URL (provider settings stay
+  in `localStorage`, exports stay sanitized).
+- **Tests**: `tests/test_adytum.mjs` (`2` new tests, `9` total) pins parse/build
+  round-trips plus hostile-input rejection via `tsx`, and pins the App wiring
+  (import, mount opener, hash sync, copy handler, no-secret rule); server
+  `/health` and pytest version assertions advanced to `2.5.0`.
+- **Verification**: `7` node + `7` pytest pass, `tsc --noEmit` clean,
+  `vite build` succeeds, staging `:8135`-loopback triple-viewport screenshots
+  (`390×844`, `768×1024`, `1440×900`) inspected with `#key=18` opening The Moon
+  directly, plus CDP gate showing `overflowPx: 0`, `0` console errors,
+  `0` non-loopback requests; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
