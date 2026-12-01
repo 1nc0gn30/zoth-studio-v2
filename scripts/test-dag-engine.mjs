@@ -150,3 +150,33 @@ test('exportDagJson / importDagJson / exportDagYaml / exportDagPython round-trip
   assert.match(pyStr, /127\.0\.0\.1:18000\/v1\/chat\/completions/);
   assert.match(pyStr, /ThreadPoolExecutor/);
 });
+
+test('summarizeRun aggregates statuses, tokens, wall-clock and speedup', async (t) => {
+  const { summarizeRun } = await import('../src/utils/dagEngine.js');
+  const out = summarizeRun({
+    a: { status: 'completed', durationMs: 100, tokenEstimate: 40, wave: 0 },
+    b: { status: 'dry-run', durationMs: 300, tokenEstimate: 60, wave: 0 },
+    c: { status: 'error', durationMs: 200, tokenEstimate: 10, wave: 1 },
+    d: { status: 'idle' },
+  });
+  assert.equal(out.nodeCount, 4);
+  assert.equal(out.ok, 2);
+  assert.equal(out.failed, 1);
+  assert.equal(out.totalTokens, 110);
+  assert.equal(out.totalDurationMs, 600);
+  assert.equal(out.wallMs, 500);
+  assert.equal(out.waveCount, 2);
+  assert.equal(out.speedup, 1.2);
+  assert.equal(out.slowestNodeId, 'b');
+  assert.equal(out.slowestMs, 300);
+});
+
+test('summarizeRun degrades gracefully on empty or garbage input', async (t) => {
+  const { summarizeRun } = await import('../src/utils/dagEngine.js');
+  for (const bad of [undefined, null, 42, 'x', {}, { a: null, b: 'junk' }]) {
+    const out = summarizeRun(bad);
+    assert.equal(out.nodeCount, typeof bad === 'object' && bad !== null ? Object.keys(bad).filter((k) => bad[k] && typeof bad[k] === 'object').length : 0);
+    assert.equal(out.wallMs, 0);
+    assert.equal(out.speedup, 0);
+  }
+});

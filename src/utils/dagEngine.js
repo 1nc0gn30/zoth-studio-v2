@@ -530,6 +530,46 @@ export function topologicalWaves(nodes = [], edges = []) {
 }
 
 /**
+ * Summarize a completed (or partial) run from per-node states.
+ * nodeStates: { [id]: { status, durationMs, tokenEstimate, output, error } }.
+ * Pure: totals, per-status counts, wall-clock estimate (per-wave maxima summed),
+ * sequential baseline, slowest node, and parallel speedup factor.
+ */
+export function summarizeRun(nodeStates = {}) {
+  const entries = Object.entries(nodeStates || {}).filter(([, s]) => s && typeof s === 'object');
+  let totalMs = 0, totalTokens = 0, ok = 0, failed = 0, running = 0, idle = 0;
+  let slowest = null;
+  const byWave = new Map();
+  for (const [id, s] of entries) {
+    const dur = Math.max(0, Number(s.durationMs) || 0);
+    const tok = Math.max(0, Math.round(Number(s.tokenEstimate) || 0));
+    totalMs += dur;
+    totalTokens += tok;
+    if (s.status === 'success' || s.status === 'completed' || s.status === 'dry-run') ok += 1;
+    else if (s.status === 'error') failed += 1;
+    else if (s.status === 'running') running += 1;
+    else idle += 1;
+    if (slowest === null || dur > slowest.durationMs) slowest = { id, durationMs: dur };
+    const w = Number.isInteger(s.wave) && s.wave >= 0 ? s.wave : 0;
+    if (!byWave.has(w)) byWave.set(w, []);
+    byWave.get(w).push(dur);
+  }
+  let wallMs = 0;
+  for (const durs of byWave.values()) wallMs += Math.max(0, ...durs);
+  return {
+    nodeCount: entries.length,
+    ok, failed, running, idle,
+    totalTokens,
+    totalDurationMs: Math.round(totalMs),
+    wallMs: Math.round(wallMs),
+    waveCount: byWave.size,
+    speedup: wallMs > 0 ? Math.round((totalMs / wallMs) * 100) / 100 : 0,
+    slowestNodeId: slowest ? slowest.id : null,
+    slowestMs: slowest ? Math.round(slowest.durationMs) : 0,
+  };
+}
+
+/**
  * Pure mustache template interpolation without eval/Function.
  * Supports {{input}} and {{nodeId.output}} (whitespace inside braces tolerated).
  */

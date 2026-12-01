@@ -47,6 +47,7 @@ import {
   STARTER_TEMPLATES,
   validateDag,
   topologicalWaves,
+  summarizeRun,
   interpolateTemplate,
   executeTransformNode,
   computeAutoLayout,
@@ -1744,6 +1745,26 @@ export default function AgentComposerGodModeTool() {
                 ))}
               </Box>
             )}
+
+            {Object.keys(nodeStates).length > 0 && (() => {
+              const s = summarizeRun(nodeStates);
+              return (
+                <Box
+                  sx={{
+                    p: 1.5,
+                    borderRadius: 1.5,
+                    bgcolor: T.consoleBg,
+                    border: `1px solid ${T.border}`,
+                  }}
+                  role="status"
+                  aria-label="Run summary"
+                >
+                  <Typography sx={{ fontFamily: MONO, fontSize: '0.68rem', fontWeight: 800, color: T.gold, mb: 0.5 }}>
+                    RUN SUMMARY ▸ {s.ok}/{s.nodeCount} ok · {s.failed} failed · {s.totalTokens.toLocaleString()} tok · wall {(s.wallMs / 1000).toFixed(1)}s / seq {(s.totalDurationMs / 1000).toFixed(1)}s ({s.waveCount} waves, ×{s.speedup} parallel) · slowest {s.slowestNodeId || '—'} {(s.slowestMs / 1000).toFixed(1)}s
+                  </Typography>
+                </Box>
+              );
+            })()}
           </Paper>
         </Grid>
 

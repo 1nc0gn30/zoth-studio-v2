@@ -205,3 +205,17 @@ Command: `cd ~/NullAITech/zoth-studio-v2 && npm test` (exit `0`):
 - **Visual Captures Inspected via `read_file` (`/tmp/whiteboard-audit-006-v2/`)**:
   - Triple-viewport Light & Dark (`390×844`, `820×1180`, `1440×900`): `overflowPx: 0`, `errors: []`, `imgsMissingAlt: 0`, `buttons: 131–158`, `textLength: 11,249–13,213`, zero spinner/stall frames.
   - Interactive Post-Run Canvas & Outputs (`composer-canvas-light-desktop.jpg`, `composer-outputs-light-desktop.jpg`, `composer-postrun-dark-desktop.jpg`, `composer-outputs-dark-desktop.jpg`): crisp SVG Bézier graph, live emerald `COMPLETED` badges, warm Ivory parchment outputs, and runnable Python 3 / JSON / YAML exports.
+
+## 7. Post-Marathon Enhancement (Run Summary Strip — ships in Studio v2.2.0 dist, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+(No independent version bump: this workstation ships with the Studio bundle itself.)
+
+- **Feature**: Run Summary strip above the dispatch log — ok/failed counts, total
+  tokens, wall-clock vs sequential time with wave count and parallel speedup, and
+  the slowest node, recomputed live from per-node run states.
+- **Surfaces**: `src/utils/dagEngine.js` `summarizeRun()` (pure) + 2 new
+  `scripts/test-dag-engine.mjs` cases; `AgentComposerGodModeTool.jsx` summary block.
+- **Verification**: `node --test scripts/test-dag-engine.mjs` 10/10 green; Studio v2
+  `dist/` rebuilt; showcase `data/tools.json` re-baked (no drift — ledger unchanged).
