@@ -239,3 +239,25 @@
 | **L4** | **Triple-Viewport (`390×844`, `820×1180`, `1440×900`) × Dual-Theme Visual & WCAG** | `3.0 / 10` | **`9.7 / 10`** | **`PASS`** | Fresh Playwright captures visually inspected via `read_file` across standalone `:8118` Light (`bodyLum: 0.9393`) & Dark (`bodyLum: 0.0027`), Studio `:3000` Light (`bodyLum: 0.9393`) & Dark (`bodyLum: 0.0025`), Studio God-Mode Deck Light & Dark, and regenerated `banner.png`/`og-banner.jpg`. Confirmed `overflowPx: 0`, `lowContrastCount: 0`, `smallTargets: 0` on standalone mobile, `unlabeledInputs: 0` on standalone, `priceInvalid: false` (`step="0.01"`), `coffeeLinks: 1`, `solanaLinks: 1`, `consoleErrors: []`, `externalReqs: []`, zero Tablet/embed hero-canvas overlap, zero Mobile export header clipping, Studio `?embed=1&theme=` Light Mode iframe match, and crisp single-line green `2 ZIPs` / `5 / 5` / `86.7%` KPI strip on Studio Deck default load. |
 | **L5** | **Copy, Honesty, Docs & Discoverability** | `2.8 / 10` | **`9.6 / 10`** | **`PASS`** | Deleted hallucinated indie-game sprite tutorial (replaced with accurate 300 DPI wall-art pack quickstart); replaced fabricated `digital_asset_forge_execute` in `toolsDocumentation.js` with all 6 real `forge_*` MCP tools & verified CLI/TUI quickstart; registered `digital-asset-forge` (6 tools) in `public/.well-known/mcp.json`; added 3-Q&A `FAQPage` in `src/config/site.js`; corrected `:8118` Runtime Scope banner & Card 06 in `DigitalAssetForgeGodModeTool.jsx`; cleaned `terms.html`/`privacy.html`/`support.html`/`assets/hero-banner.svg`/`README.md`/`package.json` with exact `Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Platform` attribution and zero paywall copy or banned hype words. |
 | — | **Weighted Composite** | **`3.40 / 10`** | **`9.68 / 10`** | **`PASS`** | **All P0, P1, and P2 findings closed and verified against live `:8118` systemd daemon, live `:3000` Studio, ZothOS chroot/CLI/TUI/MCP, and visual screenshots.** |
+
+## 7. Post-Marathon Enhancement (`v2.7.0` — All-Sizes Print Matrix + Audit Button, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `auditPrintSizeMatrix` in `public/forge-engine.js` grades one source
+  file against all 25 catalog print sizes (5 ratios incl. ISO A-series mm→inch
+  conversion, same 300/240/150 DPI bands as the single-size auditor). The DPI tab
+  ships an `Audit All 25 Print Sizes` button rendering a DOM-API-built verdict
+  table (`createElement`/`textContent`, zero `innerHTML`) with a pass summary.
+- **Tests**: `tests/test_print_matrix.mjs` (`3` tests) pins 25-row coverage with
+  exact DPI math, honest cross-band grading on weak sources, and invalid-input
+  rejection; version pins advanced to `2.7.0`; CLI wrappers SHA-identical across
+  repo, `~/.local/bin`, and chroot (`/opt` + `/usr/local/bin` copies need a
+  sudo/sandbox-allowed sync, reported).
+- **Verification**: `20` Python + `7` Node tests pass; triple-viewport CDP gate
+  (`390×844`, `820×1180`, `1440×900`) shows `overflowPx: 0`, `0` console errors,
+  `0` non-loopback requests; 25-row matrix verified live in-page with `0` errors;
+  the one mobile `overflowTop` hit is the pre-existing manifest table (same
+  scroll-wrapper pattern reused); showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
