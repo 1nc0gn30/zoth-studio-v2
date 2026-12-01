@@ -257,3 +257,16 @@ All probes executed against an isolated loopback `python3 ~/NullAITech/city-desk
 | `studio_light_{mobile,tablet,desktop}.jpg` | `390` / `820` / `1440` | Light | `rgb(250, 248, 243)` | `0 px` | `0` | `0` | — | — | `1` | Dedicated `CityDeskGodModeTool` rendered on Ivory vellum, 4 unclipped tabs, live escaped HTML preview |
 | `studio_dark_{mobile,tablet,desktop}.jpg` | `390` / `820` / `1440` | Dark | `rgb(8, 8, 11)` | `0 px` | `0` | `0` | — | — | `1` | Obsidian Gold parity across mobile/tablet/desktop, zero card bleed or clipped tabs |
 | `banner.png`, `media/banner.png`, `media/og-banner.jpg` | `1200×630` | Dark | `#08080B` | `0 px` | — | — | — | — | — | PNG + true JFIF JPEG verified via `file` & `read_file`; circular masked emblem, zero clipping, zero tofu glyphs, zero DePay text |
+
+## 7. Post-Marathon Enhancement (`v2.7.0` — SEO Health Gate, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: SEO completeness audit (`npm run test:seo`) — walks all 1000+ generated
+  trade pages asserting non-empty `<title>`, meta description, canonical, `og:title`,
+  exactly one `h1`, and zero lorem/placeholder copy, failing with file paths.
+- **Verification**: `test/test_seo_health.js` (`4` tests green on the live build);
+  pre-existing suites still green (`build` 8/8, security `9` passed); Studio v2
+  `dist/` rebuilt; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
