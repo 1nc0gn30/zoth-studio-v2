@@ -265,3 +265,29 @@ post-marathon feature; no locked score, verdict, or evidence row was modified.
 - **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
   mobile); Studio v2 `dist/` rebuilt; showcase `data/tools.json` regenerated via
   `scripts/build-showcase-data.py` (`169` rows).
+
+
+## Post-Marathon Enhancement (`v2.8.0` — Posture Snapshot Export, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `Copy Posture` + `Posture .md` buttons on the targets card,
+  backed by `public/posture_snapshot.js` (UMD, pure: `snapshotMarkdown`
+  renders counts/levels/hottest host as capped plain-text Markdown). Buttons
+  read the last rendered strip state and no-op with a toast until a sweep
+  lands; the download filename is fixed (`posture-snapshot.md`); the handoff
+  uses `textContent` + clipboard/Blob only — zero `innerHTML`, zero new
+  network calls, zero secrets.
+- **Tests**: `tests/test_posture_export.mjs` (`4` tests) pins populated/empty/
+  hostile rendering plus the wiring contract (script tag, buttons, stash,
+  filename, no-`innerHTML`); `tests/test_gods_eye.py::test_version_unified`
+  now tracks `package.json` instead of a hardcoded literal.
+  `35` pytest + `4` node pass.
+- **Verification**: live in-browser proof on staging (demo sweep → `40 targets ·
+  mean 70 · hottest 186.54.73.254`, exact markdown bytes to the clipboard API,
+  `posture-snapshot.md` downloaded with the right header), triple-viewport
+  screenshots (`390×844`, `768×1024`, `1440×900`) inspected, and CDP gate
+  showing `overflowPx: 0`, `0` console errors, `0` non-loopback requests;
+  showcase `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  (`169` rows).
