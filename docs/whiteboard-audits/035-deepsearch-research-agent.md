@@ -234,3 +234,24 @@
   - `~/NullAITech/zoth-os`: `/opt/zothos-ai-env/bin/pytest -q` → **`12 passed`**; `bash tools/scan-secrets.sh` → **`0 leaks`**.
 - **CLI / TUI / Chroot Parity**: `deepsearch-research-agent --version` & `deepsearch --version` → `deepsearch-research-agent 2.6.0`; `--status --json` & `deepsearch-research-agent-tui --json` → `daemon_online: true`, `has_home_leak: false`, `braille_rows: 8`; 4-way SHA-256 parity verified across `repo/bin/`, `~/.local/bin/`, `/usr/local/bin/`, and `zoth-os/config/includes.chroot/usr/local/bin/`; lean `816K` `/opt/deepsearch-research-agent` staged on host + chroot.
 - **Git Discipline**: Working trees left clean and uncommitted across `~/NullAITech/deepsearch-research-agent`, `~/NullAITech/zoth-studio-v2`, and `~/NullAITech/zoth-os` for orchestrator review and dual-push.
+
+## 7. Post-Marathon Enhancement (`v2.7.0` — Recent Research History + Re-run, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `buildHistoryRecord` / `appendHistory` in `public/deepsearch-engine.js`
+  compact any synthesis report into a storable record (topic, verdict, consensus,
+  sources, 20-entry cap with dedup). The workspace ships a `Recent Research` panel
+  (localStorage persistence, verdict/consensus meta, one-click Re-run, Clear) built
+  with `createElement`/`textContent` only — zero `innerHTML` sinks.
+- **Tests**: `tests/test_history.mjs` (`3` tests) pins record compactness, verdict
+  logic, invalid-input rejection, and dedup/cap/junk tolerance; the repo's own
+  `no-innerHTML` UI gate forced (and verifies) the XSS-safe rendering; version
+  pins advanced to `2.7.0`; CLI wrappers SHA-identical across repo, `~/.local/bin`,
+  and chroot (`/opt` + `/usr/local/bin` copies need a sudo/sandbox-allowed sync, reported).
+- **Verification**: `149` Python + `6` Node tests pass; triple-viewport CDP gate
+  (`390×844`, `820×1180`, `1440×900`) shows `overflowPx: 0`, `0` console errors,
+  `0` non-loopback requests with the history panel inspected; record + re-run
+  verified live in-page with `0` errors; showcase `data/tools.json` regenerated
+  via `scripts/build-showcase-data.py` (`169` rows).
