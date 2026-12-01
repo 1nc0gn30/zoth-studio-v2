@@ -307,3 +307,27 @@ post-marathon feature; no locked score, verdict, or evidence row was modified.
 - **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
   mobile); Studio v2 `dist/` rebuilt; showcase `data/tools.json` regenerated via
   `scripts/build-showcase-data.py` (`169` rows).
+
+
+## Post-Marathon Enhancement (`v2.8.0` — Snapshot Export & Import, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: per-snapshot `Export` buttons plus an `Import .json` card action.
+  `public/snapshot_share.js` (UMD, pure) normalizes single snapshots or
+  name-keyed maps (caps, per-entry shape checks, key fallback for bad names)
+  and mints filesystem-safe filenames. Imported snapshots re-validate through
+  the existing `validateSnapshotClient` before merging (existing names never
+  overwritten); export downloads the stored snapshot verbatim. All rendering
+  stays `textContent`; zero `innerHTML`, zero new network calls, zero secrets.
+- **Tests**: `tests/test_snapshot_share.mjs` (`5` tests) pins normalization,
+  caps, hostile input, filename slugs, and the wiring contract.
+  `46` pytest + `5` node pass.
+- **Verification**: live end-to-end proof on staging (sample blueprint →
+  `proof-snap` saved → `mocktwin-proof-snap.json` downloaded with exact
+  content → deleted → re-imported via file upload as `roundtrip (1 routes)`);
+  triple-viewport screenshots (`390×844`, `768×1024`, `1440×900`) inspected
+  and CDP gate showing `overflowPx: 0`, `0` console errors,
+  `0` non-loopback requests; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
