@@ -214,3 +214,17 @@ Full raw JSON saved in `/tmp/whiteboard-audit-049/probe-report.json`, `/tmp/whit
   - `~/NullAITech/zoth-os`: `/opt/zothos-ai-env/bin/pytest -q` -> `17 passed in 6.71s`; `bash tools/scan-secrets.sh` -> `0 leaks` (`589.30 MB`).
 - **Daemon Hygiene**: Temporary `:8124` terminated cleanly; **`PORT_8124_IDLE_CONFIRMED`**; all standing daemons untouched.
 
+
+## 6. Post-Marathon Enhancement (`v2.7.0` — Tamper Mutation Diff Viewer, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `public/tamper_diff.js` (UMD: `window.TamperDiff` in browser,
+  `require()` in Node) diffs decoded header/payload objects into added/removed/
+  changed field rows with injection-neutralized values and a 12-row/200-entry
+  cap. The Tamper panel renders a `1-click` mutation diff summary
+  ("N field change(s) across header + payload") after every API or offline
+  mutation, built with `createElement`/`textContent` only — zero `innerHTML` sinks.
+- **Tests**: `tests/test_tamper_diff.mjs` (`3` tests) pins diff completeness, table integrity under hostile input, and invalid-input rejection; UI/server version assertions advanced to `2.7.0`; CLI wrappers SHA-identical across repo, `~/.local/bin`, and chroot (`/opt` + `/usr/local/bin` copies need a sudo/sandbox-allowed sync, reported).
+- **Verification**: `48` Python + `3` Node tests pass; triple-viewport CDP gate (`390×844`, `820×1180`, `1440×900`) shows `overflowPx: 0`, `0` console errors, `0` non-loopback requests with the diff panel rendered and inspected live against `:8124`; showcase `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
