@@ -221,3 +221,35 @@ Executed live via Playwright (`audit-report.json` saved in `/tmp/whiteboard-audi
 | **Standalone `:5185` Light & Dark (`390×844`, `820×1180`, `1440×900`)** | `standalone-{light,dark}-{mobile,tablet,desktop}-{top,directory,footer}.jpg` | Editorial Ivory (`#FAF8F3`, `bodyLum: 0.939`) & Obsidian (`#0A0A0F`, `bodyLum: 0.003`); zero spinning navbar outline; clean theme toggle; `overflowPx: 0`; `unlabeledCount: 0`; `smallTargetCount: 0` on mobile & tablet; `lowContrastCount: 0`; clean footer pills (`All mentors`, `Maya`, `Export JSON`), single Coffee + Solana tip, standard attribution, and mobile FAB clearance. |
 | **Standalone `:5185` All 5 Interactive Tabs (Light & Dark)** | `standalone-{light,dark}-tab-{flow,dashboard,members,me,docs}.jpg`, `standalone-light-tab-flow-v2.jpg` | `Flow` renders crisp Editorial Ivory & Obsidian dot-grid graphs with legible cluster/node labels; `Dashboard` persists XP & schedule to `localStorage`; `Members` renders full 35-mentor offline Builder Hub; `Me` Live Preview sits cleanly beside inputs (`previewOverlapsInput: false`); `Docs` lists live loopback `:5185` endpoints & real 5 Hermes plugin tools. |
 | **Studio `:3000/tools/creatorplaybooks` Light & Dark (`390×844`, `820×1180`, `1440×900`)** | `studio-{light,dark}-{mobile,tablet,desktop}-{top,deck,mid,footer}.jpg`, `studio-light-desktop-{deck,mid}-v2.jpg` | Zero dark slabs in Editorial Ivory Light Mode (`SovereignBand` & `ToolMotionShowcase` parchment-themed); 35 real curated mentors indexed; razor-sharp active chip contrast; `0` mobile deck `< 44 px` targets (`deckSmallTargets: []`); both `Terminal Quickstart` and `MCP Tool: creatorplaybooks_mentors` JSON wrap cleanly with zero clipping; `desktopErrs: []`, `mobileErrs: []`. |
+
+
+## 7. Post-Marathon Enhancement (`v1.2.0` — Shareable Tab Links, 2026-12-01)
+
+Locked `9.64 / 10` scorecard above is unchanged. This section records a strictly
+additive post-marathon feature; no locked score, verdict, or evidence row was
+modified.
+
+- **Feature**: Shareable Tab Links — a copy control in the desktop pill bar
+  and mobile top bar copies a `?tab=<panel>` URL (`creators|flow|dashboard|
+  members|me|docs`); opening it replays the exact tab via a one-shot
+  `resolveInitialTab()` (allowlist-checked, unknown values fall back to
+  `creators`). Copy confirmation swaps the icon to a ✓ for 2s with a silent
+  clipboard-denial fallback. All DOM writes use React state — zero new
+  `dangerouslySetInnerHTML` (file count stays at `0`, pinned by test).
+- **Surfaces**: `src/lib/tabLinks.ts` (new pure helper) + `Navbar.tsx`
+  (copy control × 2 breakpoints) + `App.tsx` (boot initializer) +
+  `tests/test_tab_links.mjs` (`5` tests); `README.md` documents the URL
+  contract; version advanced to `1.2.0` across `package.json`,
+  `server.mjs`, both `bin/` wrappers, `Navbar.tsx` brand tag, `README.md`,
+  and the version-pinning tests.
+- **Verification**: `23/23` node tests pass (`tsc -b` + `oxlint` clean);
+  `npm run build` + live staging (standing `:5185` untouched — none running)
+  proved `?tab=dashboard` end to end (Dashboard view active from URL, copy
+  control present in both navs); triple-viewport Playwright captures
+  (`390×844`, `834×1112`, `1440×900`) inspected — `0` console errors,
+  `0` external requests, `overflowPx: 0` on all three; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  (`169` rows).
+- **Note**: upstream push blocked (`403` on `NullAITech/creatorplaybooks`,
+  same class as `memory-vault`/`obsidian-tracker`); the increment lives on the
+  personal fork (`1nc0gn30/creatorplaybooks@6a84f44`).
