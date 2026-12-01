@@ -263,3 +263,27 @@ Full raw JSON saved in `/tmp/whiteboard-audit-051/audit-report.json`. All **29**
 | **L4** | **Visual Craft, Triple-Viewport × Dual-Theme Proof** | `3.2 / 10` | **`9.7 / 10`** | **`PASS`** | All **34** images visually verified via `read_file`: genuine Light (`0.9393`) & Dark (`0.0062`/`0.0025`) on standalone & Studio, `?embed=1&theme=` iframe match, `overflowPx: 0`, `consoleErrors: 0`, `wcagFails: 0`, `darkSlabs: 0`, `stageHint` hidden, `0` standalone tap-target issues, bespoke `og-image.png` & `icon.png`. |
 | **L5** | **Readability, Copy Honesty, Attribution, Docs & Obsidian Vault Parity** | `2.8 / 10` | **`9.6 / 10`** | **`PASS`** | Honest optional `XAI_API_KEY` & browser `SpeechRecognition` egress across UI/README/Studio/Vault, zero raw Markdown bullets, zero phantom MCP tools, zero banned hype words, zero literal user-home paths, canonical attribution & support rails, bit-identical Vault parity. |
 | — | **Weighted Composite** | `3.28 / 10` | **`9.68 / 10`** | **`PASS`** | **All 5 levels `>= 9.6 / 10`. Every P0, P1, and P2 finding closed and verified. Ready for coordinator spot-check, commit, dual-org push, and deploy.** |
+
+
+## 6. Post-Marathon Enhancement (`v2.7.0` — Transcript .md Export, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `public/transcript_export.js` (UMD: `window.LikenessTranscript` in
+  browser, `require()` in Node) renders dialogue history to Markdown via
+  `formatTranscriptMarkdown(entries, title)` with injection-neutralized cells
+  (backslash-escaped, newlines flattened, pipes stripped) and a 200-entry /
+  2000-char cap. The UI wires an `Export .md` button that downloads the transcript
+  as `likeness-desk-transcript.md` via a Blob URL, built with
+  `createElement` only — zero `innerHTML` sinks.
+- **Tests**: `tests/test_transcript_export.mjs` (`3` tests) pins Markdown
+  completeness, hostile-input neutralization, and invalid-input rejection; UI,
+  server, CLI, TUI, MCP manifest, and pytest version assertions advanced to
+  `2.7.0`; chroot wrappers and `/opt/likeness-desk` mirror resynced (verified
+  byte-identical by `zoth-os` hygiene suite, `131/131` green).
+- **Verification**: `24` pytest + `3` Node tests pass; staging `:19711`
+  triple-viewport screenshots (`390×844`, `768×1024`, `1440×900`) inspected
+  with the Export button rendered, plus CDP gate showing `overflowPx: 0`,
+  `0` console errors, `0` non-loopback requests; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
