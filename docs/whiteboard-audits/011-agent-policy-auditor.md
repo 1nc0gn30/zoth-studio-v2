@@ -258,3 +258,27 @@ post-marathon feature; no locked score, verdict, or evidence row was modified.
 - **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
   mobile); Studio v2 `dist/` rebuilt; showcase `data/tools.json` regenerated via
   `scripts/build-showcase-data.py` (`169` rows).
+
+
+## Post-Marathon Enhancement (`v2.8.0` — Lease Deep Links, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: shareable lease deep links via `#lease=<id>` (validated token
+  charset). Opening with one highlights the lease row, scrolls it into view,
+  and pre-fills the verify form; clicking any row keeps the URL in sync via
+  `history.replaceState`; a `Copy Lease Link` header button copies the
+  deep link for the selected lease. Pure `public/lease_share.js` helper
+  (UMD, DOM-free); zero new network calls, zero secrets in URLs.
+- **Tests**: `tests/test_lease_share.mjs` (`3` tests) pins id parsing
+  (valid/hostile/empty against the real `lease_<hex>` shape), link/dom-id
+  building, and the wiring contract (script tag, highlight CSS, row anchors,
+  deep-link + copy handlers, no-`innerHTML` rule). `45` pytest + `3` node pass.
+- **Verification**: live end-to-end proof on staging (issued
+  `lease_b5b781ab5472` via the UI → copied the exact deep URL → reloaded
+  into the pre-filled verify form → row click re-synced the hash) plus
+  triple-viewport screenshots (`390×844`, `768×1024`, `1440×900`) inspected,
+  and CDP gate showing `overflowPx: 0`, `0` console errors,
+  `0` non-loopback requests; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
