@@ -62,3 +62,37 @@
 - `public/index.html` — esc() + delegation; 14 inline handlers deleted;
   DNS/operator interpolations escaped; export title escaped.
 - `tests/test_osint_scout.py` — +4 hardening tests (19 total).
+
+
+## 7. Post-Marathon Enhancement (`v2.1` — Shareable Investigation Links, 2026-12-01)
+
+Locked `9.60 / 10` scorecard above is unchanged. This section records a strictly
+additive post-marathon feature; no locked score, verdict, or evidence row was
+modified.
+
+- **Feature**: Shareable Investigation Links — a `COPY INVESTIGATION LINK`
+  control in the workstation header copies a `?tab=&target=` URL; opening it
+  replays the exact tab and pre-fills the target badge via a one-shot
+  `applyInvestigationFromURL()` (allowlist-checked tabs, 200-char cap, never
+  auto-scans). Copy confirmation flashes the button label with an
+  `execCommand` fallback. All DOM writes use `value`/`textContent` — and the one
+  pre-existing inline `onclick` (SOL tip button, missed by the `v2` hardening)
+  was converted to a delegated listener, so the file now honors its audited
+  zero-inline-handler rule (`onclick` count: `1` → `0`, pinned by test).
+- **Surfaces**: `copyInvestigationLink` / `applyInvestigationFromURL` in
+  `public/index.html` + `tests/test_investigation_links.py` (`7` tests);
+  `README.md` documents the URL contract; UI + daemon version advanced
+  `v2.0`/`2.0.0` → `v2.1`/`2.1.0` (`index.html` title/OG/schema/FAQ/badge,
+  `server.py`, tutorial name). The divergent `bin/` CLI (`v4.0.0`) and stdio
+  MCP (`3.0.0`) pins were deliberately left untouched as a known inconsistency
+  for a separate unification pass.
+- **Verification**: `13/13` pytest pass; live daemon staging (standing `:8085`
+  untouched — old build, lacks `/api/scan`) proved `?tab=arsenalTab` +
+  `?target=nullai.tech` end to end (arsenal tab active, `DOMAIN` badge, live
+  entity graph `13 NODES (CASE #75)`, `17/32 READY`); triple-viewport
+  Playwright captures (`390×844`, `834×1112`, `1440×900`) inspected — `0`
+  console errors, `overflowPx: 0` on all three (the page's designed Google Fonts
+  + DoH fallback traffic is pre-existing page behavior, untouched; one
+  intermittent mobile font-404 flake reproduced on the pristine file, 1/3 runs,
+  and is environmental); showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
