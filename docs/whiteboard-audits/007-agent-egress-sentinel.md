@@ -251,3 +251,18 @@ Executed via headless Chrome CDP (`/tmp/whiteboard-audit-007/cdp_probe.mjs`, sav
 | **L5** | **Readability, Copy, Docs & Accessibility** | `4.6 / 10` | **`9.6 / 10`** | **`+5.0`** | Fixed `toolsData.js` & `public/api/tools.json` to honest `executionType: 'local-daemon'` (`runtimes: ["local-daemon","cli","mcp","zero-egress"]`, eliminating contradictory `"Runs 100% in your browser"` banner); updated `toolsDocumentation.js`, `workstations.js` (`/tools/agent-egress-sentinel`), `ToolMotionShowcase.jsx`, `README.md`, `sitemap.xml`, Schema.org `@graph`, and CLI `--help` to accurate proxy port `8195`, honest userspace proxy copy (zero false `"in-kernel TCP RST"` claims), and real 3-tool stdio MCP docs; promoted `:8095` brand title to semantic `<h1>` (`h1: 1`, clean `h1→h2→h3`) and bound explicit `<label for>` + `aria-label` on `6/6` inputs (`unlabeled: 0`); standardized attribution to `Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Platform`. |
 | — | **Weighted Composite** | **`4.90 / 10`** | **`9.56 / 10`** | **`+4.66`** | **All P0, P1, and P2 findings resolved and verified end-to-end.** |
 
+
+## 7. Post-Marathon Enhancement (`v2.7.0` — Verdict Summary Strip, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon feature; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: Verdict summary strip above the domains matrix — tracked count,
+  blocked count + rate, total bytes, and hottest talker, recomputed on every render.
+- **Surfaces**: `rules_engine.verdict_summary()` (pure, stdlib-only) + `tests/test_verdict_summary.py`
+  (`5` tests); `computeVerdicts` / `renderVerdictStrip` in `public/radar_engine.js` +
+  strip div in `public/index.html`. Verified live against demo probes
+  (`6 tracked · 2 blocked (33%) · hottest huggingface.co`).
+- **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
+  mobile); full suite green; Studio v2 `dist/` rebuilt; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
