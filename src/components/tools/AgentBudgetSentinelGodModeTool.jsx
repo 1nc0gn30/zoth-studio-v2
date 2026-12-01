@@ -250,6 +250,17 @@ export default function AgentBudgetSentinelGodModeTool() {
   const spendUsd = Number(liveStats?.current_spend_usd || 0);
   const maxUsd = Number(liveStats?.max_budget_usd || 5);
   const pctUsed = Number(liveStats?.percentage_used || 0);
+  const velocityUpm = Number(liveStats?.velocity_usd_per_min || 0);
+  const runwayRemain = Math.max(0, maxUsd - spendUsd);
+  const runwayMin = runwayRemain <= 0 ? 0 : (velocityUpm <= 0 ? null : runwayRemain / velocityUpm);
+  const runwayLabel = runwayMin === null ? 'idle — no burn'
+    : (runwayMin <= 0 ? 'spent'
+    : (runwayMin < 1 ? `${Math.max(1, Math.round(runwayMin * 60))}s`
+    : (runwayMin < 60 ? `${Math.floor(runwayMin)}m ${Math.round((runwayMin % 1) * 60)}s`
+    : (runwayMin < 1440 ? `${Math.floor(runwayMin / 60)}h ${Math.round(runwayMin % 60)}m`
+    : `${Math.floor(runwayMin / 1440)}d ${Math.floor((runwayMin % 1440) / 60)}h`))));
+  const runwayEta = (runwayMin === null || runwayMin <= 0) ? ''
+    : ` (≈${new Date(Date.now() + runwayMin * 60000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`;
 
   return (
     <Paper
@@ -400,6 +411,9 @@ export default function AgentBudgetSentinelGodModeTool() {
                 '& .MuiLinearProgress-bar': { bgcolor: breakerState === 'TRIPPED' ? ruby : emerald },
               }}
             />
+            <Typography sx={{ fontFamily: mono, fontSize: '0.74rem', fontWeight: 800, color: gold, mt: 0.8 }} role="status">
+              RUNWAY&nbsp;&nbsp;{runwayLabel}{runwayEta}
+            </Typography>
           </Grid>
 
           <Grid xs={12} md={6}>

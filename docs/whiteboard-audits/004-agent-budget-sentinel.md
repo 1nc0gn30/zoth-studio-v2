@@ -192,3 +192,19 @@
 
 ### Updated AGY Perspective (`v2`)
 The visual self-review loop caught one subtle Light Mode contrast defect (`public/wave.css` overriding `--text-strong` with `#FFFFFF` after `style.css`), which was fixed and visually re-verified across desktop, tablet, mobile, and the embedded Studio iframe. With `net_guard.py` locking down SSRF/CORS, `mcp_server.py` delivering real zero-dependency stdio MCP tools, SQLite restart hydration keeping every telemetry surface synchronized, `public/assets/` slimmed by `99.3%` (`45 MB` → `320 KB`), and both standalone and Studio Mode 2 passing every automated and visual check, `agent-budget-sentinel v2.6.0` is locked at **`9.52 / 10` (`PASS`)**.
+
+## 7. Post-Marathon Enhancement (`v2.7.0` — Budget Runway Forecaster, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon feature; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: Budget Runway Forecaster — projects budget exhaustion from live burn
+  velocity (`remaining / velocity`), with verdicts `EXHAUSTED` / `TRIPS_WITHIN_HOUR` /
+  `TRIPS_TODAY` / `HEALTHY` / `IDLE`, plus wall-clock ETA banner.
+- **Surfaces**: `calculator.forecast_runway()` (pure, stdlib-only) + `tests/test_runway.py`
+  (`10` tests, `54/54` suite green); `public/budget_engine.js` (`forecastRunway` /
+  `formatRunway` / `renderRunway`) + `RUNWAY` tile and live banner in `public/index.html`;
+  `RUNWAY` chip in Studio v2 `AgentBudgetSentinelGodModeTool.jsx` (same math).
+- **Verification**: triple-viewport screenshots of `:8110` inspected (desktop / tablet /
+  mobile, zero overflow, zero console errors); Studio v2 `dist/` rebuilt; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
