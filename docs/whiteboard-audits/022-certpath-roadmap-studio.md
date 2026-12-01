@@ -241,3 +241,36 @@ post-marathon feature; no locked score, verdict, or evidence row was modified.
 - **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
   mobile); Studio v2 `dist/` rebuilt; showcase `data/tools.json` regenerated via
   `scripts/build-showcase-data.py` (`169` rows).
+
+
+## 8. Post-Marathon Enhancement (`v2.8.0` — Shareable Studio View Links, 2026-12-01)
+
+Locked `v2.6.0 → v2.7.0` scorecard above is unchanged. This section records a
+strictly additive post-marathon feature; no locked score, verdict, or evidence
+row was modified.
+
+- **Feature**: Shareable Studio View Links — a `⧉ Link` header control copies
+  a `?view=<panel>` URL (`dag|planner|roi|velocity|compare`); opening it replays
+  the exact workspace view via a one-shot `applyViewFromURL()` (runs after
+  catalog load inside the boot handler, allowlist-validated, unknown values
+  ignored). Copy confirmation swaps the button label with `execCommand`
+  fallback. All DOM writes use `textContent`/existing renderers — `innerHTML`
+  count unchanged at the 2 pre-existing static uses (pinned by test).
+- **Fixes**: Unified the stale runtime version sources (`cli.py`,
+  `mcp_server.py`, `ui_server.py`, and the `bin/` wrapper at `2.7.0`;
+  `pyproject.toml` at `2.6.0`) — the `test_cli_version` and MCP `serverInfo`
+  failures this increment exposed prove the asserts now guard the real runtime
+  — all advanced to `2.8.0` alongside `package.json` / `public/index.html` /
+  `README.md`.
+- **Tests**: `tests/test_view_links.py` (`6` tests) pins the Share wiring, the
+  once-guard + post-load hook order, allowlist validation, no-new-`innerHTML`,
+  and the `2.8.0` pins (including the corrected CLI-version assert);
+  `README.md` documents the URL contract.
+- **Verification**: `141/141` pytest pass; live staging on a scratch port
+  (standing `:8093` untouched) proved `?view=roi` end to end (ROI & Overlap
+  tab + panel active, live ROI/overlap numbers rendered); triple-viewport
+  Playwright captures (`390×844`, `834×1112`, `1440×900`) inspected — `0`
+  console errors, `0` external requests, `overflowPx: 0` on all three (one
+  mobile favicon 404 closed with a `data:` icon link, same as prior
+  increments); showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
