@@ -242,3 +242,32 @@ post-marathon feature; no locked score, verdict, or evidence row was modified.
 - **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
   mobile); full suite `40` passed; Studio v2 `dist/` rebuilt; showcase `data/tools.json`
   regenerated via `scripts/build-showcase-data.py` (`169` rows).
+
+
+## 8. Post-Marathon Enhancement (`v2.8.0` — Shareable Station Links + CSP Fix, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records strictly additive
+post-marathon work; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: Shareable Station Links — a Share control in the cockpit header
+  copies a `?voice=<persona>` URL; opening it replays the exact persona via a
+  one-shot `applyVoiceFromURL()` (runs once in `initSession`, allowlist-checked
+  against `voicesList`, unknown values ignored). Copy confirmation flashes the
+  status pill (`STATION LINK COPIED`, auto-restore) with a `document.execCommand`
+  fallback. All DOM writes use `value`/`textContent` — zero new `innerHTML`
+  (file count stays at the 1 pre-existing code-comment occurrence).
+- **Fix**: Corrected a pre-existing invalid CSP `frame-ancestors` token
+  (`http://[::1]:*`, rejected by Chrome on every page load) by dropping the
+  bracketed-IPv6 entry — loopback framing stays covered by `'self'` +
+  `127.0.0.1`/`localhost`, no behavior change.
+- **Tests**: `tests/test_station_link.py` (`5` tests) pins the Share wiring, the
+  once-guard + init hook, allowlist validation, the no-new-`innerHTML` rule, and
+  the `2.8.0` pins (`__init__`, `pyproject`, HTML title); `README.md` documents
+  the `?voice=` contract.
+- **Verification**: `45/45` pytest pass; live staging server (real `:8114`
+  untouched) proved `?voice=mercury` end-to-end (MERCURY persona, chip active,
+  `Station link opened voice persona Mercury` welcome); triple-viewport
+  Playwright captures (`390×844`, `834×1112`, `1440×900`) inspected — `0`
+  console errors, `0` external requests, `overflowPx: 0` on all three; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  (`169` rows).
