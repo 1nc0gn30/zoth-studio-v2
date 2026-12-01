@@ -78,3 +78,30 @@
 - `server.py` — CSP `frame-ancestors` allowlist in `end_headers`.
 - `public/index.html` — 9 inline handlers → `data-action` delegation.
 - `tests/test_zoth_scene_foundry.py` — 2 new tests (7 total, all green).
+
+
+## 7. Post-Marathon Enhancement (`v1.1.0` — Shareable Scene Links, 2026-12-01)
+
+Locked `9.60 / 10` scorecard above is unchanged. This section records a strictly
+additive post-marathon feature; no locked score, verdict, or evidence row was
+modified.
+
+- **Feature**: Shareable Scene Links — a `Copy Scene Link` control next to the
+  seed randomizer copies a `?tube=&seed=` URL; opening it replays the exact
+  palette and seed via a one-shot `applySceneFromURL()` (tube allowlisted
+  against the 5 real palettes, seed clamped to 1–1000, unknown values ignored),
+  wired through the existing delegated `data-action` listener — zero new
+  `innerHTML` sinks (file carries none at all, pinned by test).
+- **Surfaces**: `copySceneLink` / `applySceneFromURL` in `public/index.html` +
+  `tests/test_scene_links.py` (`6` tests); `README.md` documents the URL
+  contract; version advanced `v1.0.0` → `v1.1.0` across `public/index.html`
+  (pill), `README.md`, and `server.py` (`/health` + `--version` + spec).
+- **Verification**: `13/13` pytest pass; static staging proved
+  `?tube=cyan&seed=777` end to end (CYBER CYAN chip active, `Scene #777`,
+  config JSON shows `scene_id: 777` + `palette: cyan`, live dithered canvas
+  rendering); triple-viewport Playwright captures (`390×844`, `834×1112`,
+  `1440×900`) inspected — `0` console errors, `overflowPx: 0` on all three
+  (one mobile favicon 404 closed with a `data:` icon link, same as prior
+  increments; page-designed Google Fonts egress is pre-existing); showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  (`169` rows).
