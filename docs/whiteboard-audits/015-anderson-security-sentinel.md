@@ -246,3 +246,20 @@ Full CDP DOM/egress/tap-target telemetry saved at `/tmp/whiteboard-audit-015/cdp
 | **L4** | **Operator UI, Dual-Theme Craft, Zero-Egress, Mobile Tap Targets & Brand Assets** | `3.8 / 10` | **`9.6 / 10`** | **`PASS`** |
 | **L5** | **Readability, API/OpenAPI Contract Fidelity, Docs & CLI Discoverability** | `3.9 / 10` | **`9.6 / 10`** | **`PASS`** |
 | — | **Weighted Composite** | `3.72 / 10` | **`9.62 / 10`** | **`PASS`** |
+
+## 7. Post-Marathon Enhancement (`v2.7.0` — Disturbance Episode Log, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon feature; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: RF disturbance episode log — every through-wall event opens a `LIVE`
+  badge with ticking seconds and closes into a timestamped history row (peak
+  description + duration), kept in sync across the standalone `public/` bundle and
+  the daemon-served `web/static/` mirror.
+- **Surfaces**: `engine/disturbance_episodes.py` (`extract_episodes`, pure stdlib) +
+  `tests/test_disturbance_episodes.py` (`6` tests); edge tracking + history render in
+  `wifi_radar.js` (mirrored) + log strips in both HTML shells. Verified live against
+  the real daemon during a genuine through-wall track (human target, 99.4% conf).
+- **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
+  mobile, zero console errors); Studio v2 `dist/` rebuilt; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
