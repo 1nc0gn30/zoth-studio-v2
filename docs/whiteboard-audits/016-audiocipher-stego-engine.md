@@ -251,3 +251,36 @@ post-marathon feature; no locked score, verdict, or evidence row was modified.
 - **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
   mobile); full suite `129` passed; Studio v2 `dist/` rebuilt; showcase
   `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
+
+
+## 8. Post-Marathon Enhancement (`v2.8.0` — Shareable Studio Mode Links, 2026-12-01)
+
+Locked `v2.6.0 → v2.7.0` scorecard above is unchanged. This section records a
+strictly additive post-marathon feature; no locked score, verdict, or evidence
+row was modified.
+
+- **Feature**: Shareable Studio Mode Links — a `Share Mode` control in the
+  studio header copies a `?mode=<panel>` URL; opening it replays the exact
+  engine panel via a one-shot `applyModeFromURL()` (runs in `DOMContentLoaded`
+  after `probeBackend()`, all six modes checked against `STUDIO_MODES`, unknown
+  values ignored). Copy confirmation uses the existing `showToast` with an
+  `execCommand` fallback. All DOM writes go through `switchMode` /
+  `textContent` — the file carries zero `innerHTML` sinks.
+- **Surfaces**: `copyModeLink` / `applyModeFromURL` in `public/index.html` +
+  `tests/test_mode_links.py` (`6` tests); `README.md` documents the URL
+  contract; version advanced to `2.8.0` across `package.json`, `pyproject.toml`
+  (stale `2.6.0` pin), `__init__.py`, `ui_server.py`, `cli.py`, `mcp_server.py`,
+  both `bin/` wrappers, `public/index.html` (title/OG/schema/badge/probe +
+  tutorial), and `README.md` (third-party `package-lock.json` pins untouched).
+  The `test_cli_and_tui_wrappers` failure this increment exposed (bin wrappers
+  still reporting `2.6.0`) confirms the version asserts now guard the real
+  runtime.
+- **Verification**: `135/135` pytest pass; live daemon staging (real `:8096`
+  untouched afterward) proved `?mode=morse` end to end (Morse panel open, 5th
+  tab active, `LIVE :8096 • v2.8.0` badge, `Studio mode opened from shared
+  link: morse` toast); triple-viewport Playwright captures (`390×844`,
+  `834×1112`, `1440×900`) inspected — `0` console errors, `0` external
+  requests, `overflowPx: 0` on all three (the one offline-mode `/health` 404 is
+  pre-existing `probeBackend` fallback behavior in untouched code — verified via
+  `git diff`, silent once a backend answers); showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
