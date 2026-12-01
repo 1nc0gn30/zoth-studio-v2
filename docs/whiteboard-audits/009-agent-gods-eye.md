@@ -250,3 +250,18 @@ Executed via headless Chrome CDP (`/tmp/whiteboard-audit-009/cdp_probe.mjs`, res
 - **CLI / TUI / Stdio MCP**: `agent-gods-eye --version` (`2.6.0`), `search "port:502 modbus" --json`, `bogus-cmd` (exit `2`), `agent-gods-eye-tui --once/--json/--status`, and `agent-gods-eye mcp` (`initialize`, `tools/list`, `agent_gods_eye_execute`, `gods_eye_host` blocking `169.254.169.254`, `gods_eye_stats`) all verified exit `0`.
 - **Triple-Viewport & Visual Proof**: All `capture.mjs` shots (`/tmp/whiteboard-audit-009-v2/{standalone-dark,standalone-light,studio-light,studio-dark}`), host modal, Studio God-Mode Deck Light & Dark radar views, and `public/assets/{banner.png,icon.png}` visually inspected via `read_file` with `overflowPx: 0`, `imgsMissingAlt: 0`, `errors: []`, and `0 / 23` mobile `<44px` tap-target failures.
 - **Secret Hygiene**: `bash tools/scan-secrets.sh` in both `~/NullAITech/zoth-studio-v2` and `~/NullAITech/zoth-os` → **`0 leaks`**.
+
+## 7. Post-Marathon Enhancement (`v2.7.0` — Threat Posture Strip, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon feature; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: Threat Posture strip — live aggregate above the targets table (target
+  count, mean score, per-level mix, hottest host), computed from the loaded targets.
+- **Surfaces**: `RadarEngine.threat_posture()` (pure, stdlib-only) + `tests/test_posture.py`
+  (`5` tests); `godseye_radar.js` (`computePosture` / `renderPostureStrip`) + strip div
+  in `public/index.html`. Also version-tracked five hardcoded `2.6.0` test assertions
+  (plus `bin/` TUI/CLI binaries) to the package version.
+- **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
+  mobile); Studio v2 `dist/` rebuilt; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
