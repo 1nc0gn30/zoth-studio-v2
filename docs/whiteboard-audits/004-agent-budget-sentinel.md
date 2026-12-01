@@ -208,3 +208,28 @@ post-marathon feature; no locked score, verdict, or evidence row was modified.
 - **Verification**: triple-viewport screenshots of `:8110` inspected (desktop / tablet /
   mobile, zero overflow, zero console errors); Studio v2 `dist/` rebuilt; showcase
   `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
+
+
+## Post-Marathon Enhancement (`v2.8.0` — Runway Snapshot Export, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `Copy Snapshot` + `Download .md` buttons on the Budget Runway
+  tile, backed by `public/runway_snapshot.js` (UMD, pure: `snapshotMarkdown`
+  renders spend/ceiling/remaining/velocity/verdict/ETA as capped plain-text
+  Markdown, `null`-safe). Buttons read the last polled status payload and do
+  nothing (with a toast) until data arrives; the download filename is fixed
+  (`runway-snapshot.md`); the handoff uses `textContent` + clipboard/Blob
+  only — zero `innerHTML`, zero new network calls, zero secrets.
+- **Tests**: `tests/runway_snapshot.test.mjs` (`4` tests) pins idle/burning
+  rendering, hostile-input bounds, and the wiring contract;
+  `tests/test_version_parity.py` (new) fails the suite on any future
+  `package.json` ↔ `__version__` ↔ CLI/server/MCP drift; `tests/test_security_and_contracts.py`
+  stale `2.6.0` pins repaired to track `__version__`. `55` pytest + `4` node pass.
+- **Verification**: live in-browser proof on staging (copy delivered the exact
+  snapshot bytes to the clipboard API; `runway-snapshot.md` downloaded with
+  the right header), triple-viewport screenshots (`390×844`, `768×1024`,
+  `1440×900`) inspected with the toast firing, and CDP gate showing
+  `overflowPx: 0`, `0` console errors, `0` non-loopback requests; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
