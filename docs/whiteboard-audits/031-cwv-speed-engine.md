@@ -260,3 +260,23 @@ All **7 P0**, **5 P1**, and **2 P2** findings from the baseline (`v1`) audit hav
 | **Standalone `:8128` Dark** | `390×844`, `820×1180`, `1440×900` + Diff tab | `0.0025` | `0` | `0` | `0` | Crisp Obsidian Gold dark theme, wrapping desktop tabs, identical Diff toast `Performance diff computed (0 pts)`, `1` Coffee + `1` Solana link. |
 | **Studio `:3000/tools/cwv-speed-engine` Light & Dark** | `390×844`, `820×1180`, `1440×900` + God-Mode Light Transformed | `0.9393` / `0.0025` | `0` | `0` | `0` | Embedded `:8128` iframe matches Studio Dark Mode (`?embed=1&theme=dark`), honest `python3 server.py --port 8128` pull command, `v2.6.0` badge, warm parchment `<pre>` (`rgb(243,239,230)`) in Light Mode, `FAQPage` present, zero `"Next-Gen"`. |
 | **Regenerated Brand Media** | `public/assets/banner.png` (`1200×630` PNG) & `public/og-banner.jpg` (`1200×630` JFIF JPEG) | — | — | — | — | High-contrast tachometer banner (`CWV SPEED ENGINE v2.6.0 • 100% OPEN ACCESS`), zero `$19`/`DePay`, zero clipped chips, exact attribution `Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Platform`. |
+
+## 7. Post-Marathon Enhancement (`v2.7.0` — Markdown Audit Report Export + Button, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `generateAuditReport` in `public/cwv-engine.js` renders any
+  `auditHtml()` result as a paste-ready Markdown report (score/rating header,
+  LCP/CLS/INP/FCP/TTFB table, severity-grouped diagnostics with fix lines,
+  summary counts, zero-egress footer; pipes/newlines neutralized, cells clamped).
+  The auditor card ships a public `Audit Report (.md)` button via Blob download.
+- **Tests**: `tests/test_audit_report.mjs` (`3` tests) pins report completeness,
+  table integrity under hostile input, and invalid-input rejection; version pins
+  in `tests/test_security_ssrf.py` advanced to `2.7.0`; `/opt/cwv-speed-engine`
+  lean staging re-synced (`1.6 MB`) with SHA-identical CLI wrappers across repo,
+  `~/.local/bin`, and chroot (`/usr/local/bin` needs a sudo copy, reported).
+- **Verification**: `218` Python + `10` Node tests pass; triple-viewport CDP gate
+  (`390×844`, `820×1180`, `1440×900`) shows `overflowPx: 0`, `0` console errors,
+  `0` non-loopback requests with the `.md` button rendered and inspected;
+  showcase `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
