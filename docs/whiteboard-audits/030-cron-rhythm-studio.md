@@ -251,3 +251,22 @@ Executed live against (a) Python `cron_rhythm_studio` modules, (b) Standalone `1
 | `standalone-{light,dark}-{mobile,tablet,desktop}.jpg` (6 captures) | `390×844`, `820×1180`, `1440×900` × Light/Dark | Light `bodyLum: 0.939`, Dark `bodyLum: 0.002`, `overflowPx: 0`, `externalReqs: []`, `coffeeLinks: 1`, `solanaLinks: 1`, `smallTargetCount: 0`, `lowContrastCount: 0`, `consoleErrors: []`, `hasFaqSchema: true`. ✅ |
 | `standalone-interactive-or-dst.jpg` | `1440×900` Light Interactive | Proves `0 0 13 * 5` POSIX `OR` next runs (`2026-11-27`, `12-04`, `12-11`, `12-13`), explicit Systemd `OR -> AND` amber warning banner, and live `:5174 API LIVE (v2.6.0)` DST auditor panel. ✅ |
 | `studio-deck-{light,dark}-{mobile,tablet,desktop}.jpg` (6 captures) | `390×844`, `820×1180`, `1440×900` × Light/Dark | Zero mobile banner clipping, zero `#0F172A` dark slab in Light Mode, `lowContrastCount: 0`, `coffeeLinks: 1`, `overflowPx: 0`, `externalReqs: []`, `consoleErrors: []`, `hasFaqSchema: true`, honest Python/MCP docs verified. ✅ |
+
+## 7. Post-Marathon Enhancement (`v2.7.0` — RFC 5545 `.ics` Calendar Export + UI Button, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `exportRunsToIcs` in `public/cron-engine.js` converts the next runs
+  into a valid `VCALENDAR` (UTC stamps, UIDs, folded lines, escaped text, 50-event
+  cap matching `getNextRuns`), and the transpiler card ships a public
+  `Download .ics` button (25 runs, 30-minute duration) via Blob download.
+- **Tests**: `tests/test_ics_export.mjs` (`3` tests) pins valid calendar/UTC stamps,
+  cap/clamp/escape/fold rules, and invalid-input rejection; version pins in
+  `tests/test_server_security.py` advanced to `2.7.0`; `/opt/cron-rhythm-studio`
+  lean staging re-synced (`1.1 MB`) with SHA-identical CLI wrappers across repo,
+  `~/.local/bin`, and chroot (`/usr/local/bin` needs a sudo copy, reported).
+- **Verification**: `132` Python + `6` Node tests pass; triple-viewport CDP gate
+  (`390×844`, `820×1180`, `1440×900`) shows `overflowPx: 0`, `0` console errors,
+  `0` non-loopback requests with the `.ics` button rendered and inspected;
+  showcase `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
