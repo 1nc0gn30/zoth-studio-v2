@@ -291,3 +291,19 @@ Executed via headless Chrome CDP (`/tmp/whiteboard-audit-010/cdp_probe.mjs`, res
   - Standalone `:8097` Dark & Light (`390×844` / `820×1180` / `1440×900`): `overflowPx: 0`, `errors: []`, `imgsMissingAlt: 0`, `0/21` mobile `<44px` failures.
   - Studio `/tools/agent-mock-twin` Light & Dark (`390×844` / `820×1180` / `1440×900`) + Studio God-Mode Deck Light & Dark: `overflowPx: 0`, `errors: []`, `imgsMissingAlt: 0`, `?embed=1&theme=light|dark` seamless framing, live `:8097` replay (`EXACT · live-daemon`).
   - Refreshed brand assets `public/assets/banner.png` (`1200×630` RGB PNG) & `public/assets/icon.png` (`512×512` RGBA PNG) visually verified clean.
+
+## 7. Post-Marathon Enhancement (`v2.7.0` — Scenario Snapshots, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon feature; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: Scenario Snapshots — save the current route matrix + latency config
+  under a name, restore or delete it later, all client-side in `localStorage` with
+  strict validation on save and restore (mirrors the server-side validator).
+- **Surfaces**: `matcher.validate_snapshot()` (pure, stdlib-only) + `tests/test_snapshot.py`
+  (`8` tests); snapshot card + `validateSnapshotClient` / save / restore / delete in
+  `public/mock_engine.js` + `public/index.html`. Verified live against the static
+  offline deck (sample blueprint → 3 routes → saved `demo-openai` snapshot).
+- **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
+  mobile); Studio v2 `dist/` rebuilt; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
