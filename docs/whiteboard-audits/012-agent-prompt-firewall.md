@@ -224,3 +224,40 @@ post-marathon feature; no locked score, verdict, or evidence row was modified.
 - **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
   mobile); full suite `59` passed + `16` subtests; Studio v2 `dist/` rebuilt; showcase
   `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
+
+
+## 8. Post-Marathon Enhancement (`v2.8.0` — Shareable Threat Test Links, 2026-12-01)
+
+Locked `v2.6.0 → v2.7.0` scorecard above is unchanged. This section records a
+strictly additive post-marathon feature; no locked score, verdict, or evidence
+row was modified.
+
+- **Feature**: Shareable Threat Test Links — a `Copy Test Link` control in the
+  sandbox panel copies a `?preset=&threshold=` URL; opening it pre-fills the
+  attack preset (select + prompt text) and threshold (slider-clamped to
+  `0.05..0.95` via the existing `input` handler, display + chart pill synced)
+  through a one-shot `applyTestFromURL()`, then the page's boot audit replays
+  the batch end to end. Never auto-scans on its own (mirrors the no-auto-POST
+  boot invariant, pinned by test). Copy confirmation flashes the button with
+  an `execCommand` fallback, wired inside the existing `initSandbox` block —
+  zero new `innerHTML` sinks (file counts unchanged at `7` + `0`, pinned).
+- **Fixes**: Unified six runtime version sources stuck at `2.7.0` while the
+  release stood at `2.7.0` in metadata only (`cli.py`, `mcp_server.py`,
+  `proxy.py`, `storage.py`, `web_radar.py`, both `bin/` wrappers — the
+  `test_cli_subcommands_and_version` failure this increment exposed proves the
+  asserts now guard the real runtime), all advanced to `2.8.0` alongside
+  `package.json` / `pyproject.toml` (stale `2.6.0` pin) / `public/index.html`
+  / `README.md`.
+- **Tests**: `tests/test_test_links.py` (`7` tests) pins the Share wiring, the
+  once-guard + init hook, allowlist validation + slider clamping, the
+  prefill-before-boot-audit order, no-new-`innerHTML`, and the `2.8.0` pins;
+  `README.md` documents the URL contract.
+- **Verification**: `66/66` pytest + `16` subtests pass; live staging daemon
+  (real `:8098`/`:8198` untouched — none running) proved
+  `?preset=secrets&threshold=0.9` end to end (secrets preset selected, `0.9`
+  threshold synced to pill + chart, prompt prefilled, `2 EVALUATED · 1
+  BLOCKED` on boot audit); triple-viewport Playwright captures (`390×844`,
+  `834×1112`, `1440×900`) inspected — `0` console errors, `0` external
+  requests, `overflowPx: 0` on all three (one mobile favicon 404 closed with a
+  `data:` icon link, same as prior increments); showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
