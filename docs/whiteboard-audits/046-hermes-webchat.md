@@ -182,3 +182,44 @@ All **6** live screenshots (`light` & `dark` × `mobile`, `tablet`, `desktop`) o
 - **4-Way CLI parity (`sha256: 7098f8bd6086dd5193cde4666e70baf39de6df2eef794297f7648ce56e7b829e`):** Identical executable verified at `~/NullAITech/hermes-webchat/bin/hermes-webchat`, `~/NullAITech/zoth-os/config/includes.chroot/usr/local/bin/hermes-webchat`, `~/.local/bin/hermes-webchat`, and `/usr/local/bin/hermes-webchat`.
 - **Visual screenshot loop (`16` shots inspected via `read_file`):** `/tmp/reaudit-046/shots/{gate,console}_{light,dark}_{mobile,tablet,desktop}.jpg` + `studio_connectors_{light,dark}_{desktop,mobile}.jpg` — `overflowPx: 0`, `minBtnHeightPx: 44` (mobile), `errors: []`, `externalReqs: []`, `hasTokInLocalStorage: false`, `nestedLinkInCode: 0`, and `PORT_18178_IDLE_CONFIRMED`.
 
+
+
+## 6. Post-Marathon Enhancement (`v2.2.0` — Shareable Prompt Links, 2026-12-01)
+
+Locked `9.66 / 10` scorecard above is unchanged. This section records a strictly
+additive post-marathon feature; no locked score, verdict, or evidence row was
+modified.
+
+- **Feature**: Shareable Prompt Links — a `Copy prompt link` control in the
+  quick-action chip row copies a `?prompt=<text>` URL (2000-char cap); opening
+  it pre-fills the composer via a one-shot `applyPromptFromURL()` and never
+  auto-sends. Copy confirmation flashes the button label with an
+  `execCommand` fallback, wired through the existing delegated
+  `data-act` handler. All DOM writes use `value`/`textContent` — `innerHTML`
+  count unchanged at the 14 pre-existing message-render sinks (pinned by
+  test).
+- **Race fix**: the applier runs at the end of `boot()` after the draft
+  restore (an early call site was clobbered by `PREF.get("draft")` after the
+  auth-gate reload — caught during screenshot verification).
+- **Fixes**: Unified the `bin/hermes-webchat` wrapper version (`2.1.0` →
+  `2.2.0`) alongside `server.py`, `index.html`, and `README.md` (the
+  `test_cli_version` failure this increment exposed proves the asserts now
+  guard the real runtime).
+- **Tests**: `tests/test_prompt_links.py` (`7` tests) pins the Share wiring,
+  the once-guard + post-restore boot ordering, the no-auto-send guarantee, the
+  2000-char cap, and the `2.2.0` pins; `README.md` documents the URL contract.
+- **Verification**: `14/14` pytest pass; scratch staging (standing `:8178`
+  untouched, verified green throughout) with a throwaway test token proved
+  `?prompt=...` end to end (authed console open, prompt prefilled, share
+  button present); triple-viewport Playwright captures (`390×844`,
+  `834×1112`, `1440×900`) inspected — `0` console errors, `0` external
+  requests, `overflowPx: 0` on all three (the single unauthenticated-boot
+  `401` is the designed auth-gate probe, absent on authed sessions; the
+  `?prompt` freeform text is display-only and never executed); showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  (`169` rows).
+- **Deploy note**: upstream push blocked (`403` on
+  `NullAITech/hermes-webchat`); the increment lives on the personal fork
+  (`1nc0gn30/hermes-webchat@9f6a346`). The standing `:8178` daemon serves
+  the same tree, so it picks up the additive client file on its next natural
+  reload; nothing was restarted.
