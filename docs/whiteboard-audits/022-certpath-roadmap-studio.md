@@ -226,3 +226,18 @@ All probes executed against an isolated loopback `python3 -m certpath_roadmap_st
 - **Zoth Studio v2 (`npm run build && npm test && tools/scan-secrets.sh`)**: `162` prerendered routes, **`46/46` routes passed (`0` console errors)** including `/tools/certpath-roadmap-studio` (`SoftwareApplication` + `FAQPage` + `h1` + live iframe), **`0 leaks`**.
 - **ZothOS Chroot (`pytest -q && tools/scan-secrets.sh`)**: **`12 passed`**, **`0 leaks`** (`556.70 MB` scanned), chroot `/opt/certpath-roadmap-studio` (`1.3 MB`, `0` `.pyc`, `0` home-path refs), 4-way SHA-256 parity on `certpath-roadmap-studio` & `certpath-roadmap-studio-tui`, 3-way SHA-256 parity on `.desktop`, `systemd-analyze --user verify` passed.
 - **Visual Inspection Artifacts (`/tmp/whiteboard-remediation-022/`)**: Inspected via `read_file`: `banner.png`, `public/og-banner.jpg`, `assets/icon.png`, `8093_light_desktop.jpg`, `8093_light_mobile.jpg`, `8093_dark_desktop.jpg`, `8093_dark_mobile.jpg`, `8093_planner_light.jpg`, `8093_roi_light.jpg`, `8093_velocity_light.jpg`, `studio_iframe_light_desktop.jpg`, `studio_light_tablet.jpg`, `studio_godmode_light_desktop.jpg`, `studio_godmode_light_mobile.jpg`, `studio_godmode_dark_desktop.jpg`, `studio_godmode_dark_mobile.jpg`.
+
+## 7. Post-Marathon Enhancement (`v2.7.0` — Compare Shared Rows, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon feature; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: Compare view gains two rows — Shared Prerequisites (count + titles,
+  exclusive-to-B tail) and Shared Skills (count + unique-combined), computed live
+  from each side's DAG chain and skill lists.
+- **Surfaces**: `dag_engine.shared_prerequisites()` (pure, stdlib-only, Jaccard
+  overlap) + `tests/test_shared_prereqs.py` (`4` tests); `renderComparison` rows in
+  `public/index.html`. Verified live (OSCP vs CISSP: 11 shared prereqs).
+- **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
+  mobile); Studio v2 `dist/` rebuilt; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
