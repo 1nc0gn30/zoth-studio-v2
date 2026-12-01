@@ -280,3 +280,20 @@
 ### Updated AGY Perspective (`v2`)
 - **What Changed**: Closed the entire browser-to-localhost exploit chain (SSRF + wildcard CORS + `innerHTML` XSS + plaintext `localStorage` keys), fixed the JSON-LD array `@type` crash, replaced canned `"98.5%"` AI output with a live 15+ provider gateway verified against `agy_bridge` (`gemini-3.8-flash-high`) and `ollama_local`, cut `47 MB` of unused asset bloat down to `60 KB`, unified `v2.1.0` across all 3 repos, and visually caught & fixed an `X-Frame-Options: SAMEORIGIN` iframe block via loopback-scoped `CSP: frame-ancestors`.
 - **Remaining Minor Opportunity**: When syncing `aeo-graph-engine` to GitHub remotes (`origin=1nc0gn30`, `nullai=NullAITech`), push `main` (`926de1f`) cleanly without force-push whenever ready.
+
+## 7. Post-Marathon Enhancement (`v2.2.0` — Claim Matrix Studio, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon feature; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: Claim Matrix Studio — paste any text and get atomic-claim extraction,
+  LLM quotability scoring, Schema.org ClaimReview linked data, SVG diagram, and a
+  Markdown report, via new `POST /api/claims/analyze` (strict `400` on missing/empty
+  or oversize `content`, same origin/CORS guards as the other routes) plus a new
+  `Claim Matrix` tab in the Studio UI (server-escaped SVG, XSS-safe render).
+- **Surfaces**: `ui_server.py` route + `tests/test_claims_analyze.py` (`3` tests:
+  happy path, empty rejection, oversize cap); UI tab + pane + fetch wiring in
+  `public/index.html`. Verified live against the real daemon (2 claims, grade B).
+- **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
+  mobile, zero console errors); Studio v2 `dist/` rebuilt; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
