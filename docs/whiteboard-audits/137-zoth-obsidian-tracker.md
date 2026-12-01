@@ -90,3 +90,34 @@
   lives in the working repo only; owner must create/attach
   `NullAITech/zoth-obsidian-tracker` (same class as `zoth-fast`,
   `zoth-gpu-foundry`, `zoth-lattice-*`, `zoth-flipper-zero`).
+
+
+## 7. Post-Marathon Enhancement (Shareable Vault Mode Links, 2026-12-01)
+
+Locked `9.60 / 10` scorecard above is unchanged. This section records a strictly
+additive post-marathon feature; no locked score, verdict, or evidence row was
+modified. (No version file exists in this repo; nothing to pin.)
+
+- **Feature**: Shareable Vault Mode Links — a `⧉ Copy Mode Link` control in
+  the support bar copies a `?mode=<panel>` URL (`tools|pillars|canon|canvases|
+  bases`); opening it replays the exact vault mode via a one-shot
+  `applyModeFromURL()` called at the end of `init()` after registry data loads
+  (allowlist-validated, unknown values ignored). Copy confirmation flashes the
+  button label with an `execCommand` fallback, wired through the existing
+  delegated `data-action` listener — zero new `innerHTML` sinks (file `onclick`
+  count stays at the 1 pre-existing code comment, pinned by test).
+- **Surfaces**: `copyModeLink` / `applyModeFromURL` in `public/index.html` +
+  `tests/test_mode_links.py` (`6` tests); `README.md` documents the URL
+  contract.
+- **Verification**: `46/46` pytest pass; live daemon staging on a scratch port
+  (real `:8151` untouched — none is running) proved `?mode=canon` end to end
+  (Canon ribbon + tab active, first canon note rendered with live 70-note
+  registry); triple-viewport Playwright captures (`390×844`, `834×1112`,
+  `1440×900`) inspected — `0` console errors, `overflowPx: 0` on all three
+  (one mobile favicon 404 closed with a `data:` icon link, same as prior
+  increments; page-designed Google Fonts egress is pre-existing); showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  (`169` rows).
+- **Deploy note**: still no git remote configured (pre-existing, see above) —
+  commit `1c535da` lives in the working repo only; owner must create/attach
+  `NullAITech/zoth-obsidian-tracker` before it can be pushed.
