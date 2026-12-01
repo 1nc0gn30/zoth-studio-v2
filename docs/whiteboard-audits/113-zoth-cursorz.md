@@ -67,3 +67,34 @@
 | **Overall** | **9.6** | **PASS** |
 
 - No `X-Frame-Options` (rule — loopback daemon API, no browser surface; panel is user-opened).
+
+
+## Post-Marathon Enhancement (`v1.1.0` — Agent Deep Links + Honest Offline State, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: shareable agent deep links via `#agent=<id>` (validated token
+  charset). Opening with one highlights the agent card and scrolls it into
+  view; clicking any card (outside its buttons) keeps the URL in sync via
+  `history.replaceState`; a `Copy Agent Link` button copies the deep link for
+  the selected agent. Pure `agent_share.js` helper (UMD, DOM-free); selection
+  persists across the 800ms re-renders; zero new network calls, zero secrets.
+- **Offline honesty fix**: the header pill claimed `Online :9990` and the grid
+  kept stale cards plus a stale agent count while the daemon was unreachable
+  (with a console error every 800ms). The pill now reads `OFFLINE :9990`,
+  the grid clears with the count zeroed, and the poll error logs once per
+  outage instead of spamming — the daemon itself was never started or touched
+  (it owns the real mouse/overlay).
+- **Tests**: `tests/test_agent_share.mjs` (`3` tests) pins id parsing
+  (valid/hostile/empty), link building, and the wiring contract (script tag,
+  anchors, flash CSS, sync/apply/copy handlers, no-`innerHTML` rule).
+  `11` pytest + `3` node pass (one intermittent HTTP-guard timing flake,
+  green in isolation and 5/6 in suite, untouched server code).
+- **Verification**: end-to-end proof with stubbed agent data (real daemon
+  deliberately left off): 2 cards rendered, `#agent=stub-zoth` deep link
+  flashed the right card on all three viewport runs; triple-viewport
+  screenshots inspected (desktop/tablet/mobile) plus CDP gate showing
+  `overflowPx: 0`, `0` non-loopback requests, and exactly one intentional
+  first-failure daemon alert per session; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
