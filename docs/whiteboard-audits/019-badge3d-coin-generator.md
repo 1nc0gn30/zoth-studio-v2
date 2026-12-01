@@ -266,3 +266,31 @@ post-marathon enhancement; no locked score, verdict, or evidence row was modifie
 - **Verification**: triple-viewport CDP screenshots inspected (clamp warning live on
   a dragged slider, desktop / tablet / mobile); Studio v2 `dist/` rebuilt; showcase
   `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
+
+
+## 8. Post-Marathon Enhancement (`v2.8.0` — Shareable Design Deep Links, 2026-12-01)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon feature; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: Shareable Design Deep Links — `Copy Shareable Design Link`
+  serializes the live preset, shape, 8 dimension sliders, both inscriptions, and
+  the PBR metal into a `?preset=&shape=&radius=&...&metal=` URL; opening it
+  replays the exact design via a one-shot `applyDesignFromURL()` (runs once after
+  engine init, unknown preset/shape/metal ignored, numerics clamped to slider
+  ranges without step-snapping so odd preset values survive, text capped at 120
+  chars). All DOM writes use `value`/`textContent` — zero new `innerHTML` sinks
+  (file count stays at the 3 pre-existing uses), zero network calls.
+- **Tests**: `tests/test_design_links.py` (`5` tests) pins the button wiring, the
+  once-guard + init hook, every serialized key against a real control ID in the
+  HTML, the no-new-`innerHTML` rule, and the safe-degrade rules; the stale
+  `pyproject.toml` `2.6.0` pin and `test_security_and_regression.py` version
+  assert advanced to `2.8.0` alongside `package.json` / `__init__.py` /
+  `index.html` / `README.md` (which documents the URL contract).
+- **Verification**: `132/132` pytest pass; live staging server (real `:8084`
+  untouched) proved the deep link end-to-end (`?preset=sovereign_gold` renders
+  the gold coin, preset chip active, `SHARED DESIGN PROOF` in the inscription
+  box, `Coin design loaded from shared link` toast); triple-viewport Playwright
+  captures (`390×844`, `834×1112`, `1440×900`) inspected — `0` console errors,
+  `0` external requests, `overflowPx: 0` on all three; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
