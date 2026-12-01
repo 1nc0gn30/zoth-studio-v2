@@ -263,3 +263,40 @@ post-marathon feature; no locked score, verdict, or evidence row was modified.
 - **Verification**: triple-viewport CDP screenshots inspected (desktop / tablet /
   mobile, zero console errors); Studio v2 `dist/` rebuilt; showcase `data/tools.json`
   regenerated via `scripts/build-showcase-data.py` (`169` rows).
+
+
+## 8. Post-Marathon Enhancement (`v2.8.0` — Shareable HUD State Links, 2026-12-01)
+
+Locked `v2.6.0 → v2.7.0` scorecard above is unchanged. This section records a
+strictly additive post-marathon feature; no locked score, verdict, or evidence
+row was modified.
+
+- **Feature**: Shareable HUD State Links — a `COPY HUD LINK` control in the
+  Netlify shell's optics header copies a `?optics=&radar=&tab=` URL; opening it
+  replays the exact HUD state via a one-shot `applyHudFromURL()` (runs inside
+  `setupEventHandlers()`, optics/radar/tab each checked against an allowlist,
+  unknown values ignored). Copy confirmation uses the existing `showToast`
+  with an `execCommand` fallback. All DOM writes use existing setters /
+  `textContent` — zero new `innerHTML` sinks (file count stays at the 1
+  pre-existing code comment; the daemon `web/` shell is untouched — parity is
+  the queued next step, since its `setOpticsMode` POSTs to `/api/vision_mode`
+  and must not fire on page load).
+- **Fixes**: Unified four runtime version sources stuck at `2.6.0` while the
+  release stood at `2.7.0` (`web/server.py`, `control/panel.py`,
+  `engine/forensic_dossier.py`, `engine/mcp_server.py`, both `bin/` wrappers)
+  plus the JS dossier export stamp, all advanced to `2.8.0` alongside
+  `package.json` / `pyproject.toml` / `public/index.html` / `web/templates` /
+  `README.md` (third-party `package-lock.json` pins untouched).
+- **Tests**: `tests/test_hud_links.py` (`6` tests) pins the Share wiring, the
+  once-guard + init hook, allowlist validation, every serialized key against a
+  real control ID in both shells' HTML, the no-new-`innerHTML` rule, and the
+  `2.8.0` pins (including both forensic-export stamps); `README.md` documents
+  the URL contract.
+- **Verification**: `41/41` pytest pass (the version asserts now check the real
+  runtime `2.8.0`, closing the metadata/runtime drift); static staging (no live
+  `:8103` exists) proved `?optics=thermal&radar=heatmap&tab=building` end to
+  end (THERMAL FLIR + HEATMAP chips active, building panel visible, ironbow
+  silhouette rendered); triple-viewport Playwright captures (`390×844`,
+  `834×1112`, `1440×900`) inspected — `0` console errors, `0` external
+  requests, `overflowPx: 0` on all three; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
