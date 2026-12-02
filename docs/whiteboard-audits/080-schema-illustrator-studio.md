@@ -100,3 +100,38 @@ post-marathon enhancement; no locked score, verdict, or evidence row was modifie
   sample with the Prisma target, `Copy Share Link` rendered); desktop/tablet/mobile screenshots
   visually inspected; showcase `data/tools.json` regenerated via
   `scripts/build-showcase-data.py` (`169` rows).
+
+## 8. Post-Marathon Enhancement (deck `v1.1.0` — Shareable Schema-View Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+Targets the standalone `:8099` cockpit (`public/index.html`), a different surface
+from the §7 Studio-deck links.
+
+- **Feature**: `?sample=&format=` deep-links the studio — a `⧉ Copy Schema Link`
+  button in the toolbar (own `btn-schema-link` id, `addEventListener` wiring,
+  Clipboard API with `execCommand` textarea fallback) builds the URL from the
+  live sample select + active format chip; one-shot
+  `applySchemaViewFromURL()` (consume-guarded via
+  `window.__schemaViewConsumed`, runs at the end of the app IIFE after the
+  default sample loads) applies only allowlisted values (sample ∈
+  `ecommerce|auth|social|saas|crm`, format ∈
+  `auto|sql|json-schema|typescript|graphql|prisma`) through the app's own
+  paths (`dispatchEvent(change)` on the select, `.click()` on the matching
+  chip — both re-render via the existing handlers). Prefill only — no
+  export, no download. Pure `public/schema_share.js` UMD module (no DOM at
+  import).
+- **Tests**: new `tests/test_schema_share.mjs` (4 cases, `node --test`) pins
+  the allowlisted parser, the build→parse round trip, silent dropping of
+  invalid values, and the exact sample/format key lists matching the studio
+  controls. Full Python suite `86/86` green
+  (`python3 -m pytest tests/ -q -p no:cacheprovider`).
+- **Verification**: `4/4` new tests pass; full suite `86/86` green;
+  ephemeral staging on `:18162` (live `:8099` up and untouched, torn down
+  by exact PID after) with HTTP 200 on `/index.html` and on
+  `?sample=auth&format=json-schema`, which renders the Auth ERD
+  (User/Role/Session) with the JSON Schema chip active and the Copy control
+  visible; settled captures at 1440×900 / 834×1112 / 390×844 show zero
+  overflow, zero console errors, only pre-existing Google Fonts requests;
+  all screenshots visually inspected; committed as `1362b8c` and pushed to
+  `origin/main`; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
