@@ -141,7 +141,7 @@ try {
   r = await req('/bolt/', { headers: { Host: 'evil.example.invalid' } });
   check('Bolt proxy GET DNS-rebinding blocked (403)', r.status === 403 && /Untrusted host blocked/.test(r.body), `${r.status} ${r.body.slice(0, 80)}`);
   r = await req('/api/studio/hermes/status');
-  check('Hermes Gateway + WebChat status API GET 200 JSON (schemaVersion 2.4.0, webchat present, 0 /home/ leaks)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"schemaVersion":"2.4.0"/.test(r.body) && /"webchat":\{/.test(r.body) && /"zoth-webchat\.service"/.test(r.body) && /"readOnly":true/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status} ${r.body.slice(0, 160)}`);
+  check('Hermes Gateway + WebChat status API GET 200 JSON (schemaVersion 2.4.1, webchat present, 0 /home/ leaks)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"schemaVersion":"2.4.1"/.test(r.body) && /"webchat":\{/.test(r.body) && /"zoth-webchat\.service"/.test(r.body) && /"readOnly":true/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status} ${r.body.slice(0, 160)}`);
   r = await req('/api/studio/status');
   check('Studio status includes services.hermesWebchat & services.konsoleRelay (0 /home/ leaks)', r.status === 200 && /"hermesWebchat":\{/.test(r.body) && /"konsoleRelay":\{/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status}`);
   r = await req('/api/studio/fleet');
@@ -243,7 +243,7 @@ try {
   r = await req('/api/studio/connectors', { method: 'HEAD' });
   check('Connectors API HEAD 200 JSON headers', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')), `${r.status}`);
   r = await req('/api/studio/hermes');
-  check('Hermes Gateway alias GET 200 JSON (0 /home/ leaks)', r.status === 200 && /"schemaVersion":"2.4.0"/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status}`);
+  check('Hermes Gateway alias GET 200 JSON (0 /home/ leaks)', r.status === 200 && /"schemaVersion":"2.4.1"/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status}`);
   r = await req('/api/studio/hermes/status', { method: 'HEAD' });
   check('Hermes Gateway status API HEAD 200 JSON headers', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')), `${r.status}`);
   r = await req('/api/studio/hermes/status', { headers: { Host: 'evil.example.invalid' } });

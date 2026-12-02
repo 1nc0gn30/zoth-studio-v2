@@ -19,6 +19,9 @@ import {
   parseOperatorDiagnosticText,
   neutralizeCsvCell,
   formatHermesTelemetryExports,
+  GATEWAY_LINK_DIAG_CAP,
+  parseGatewayDeepLink,
+  buildGatewayDeepLink,
 } from '../src/utils/hermesGatewayEngine.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -168,7 +171,7 @@ test('formatHermesTelemetryExports neutralizes CSV formulas and redacts all form
     gatewayState: { served_profiles: ['=EVIL()', 'zoth'] },
   });
   const exp = formatHermesTelemetryExports(snap);
-  assert.ok(exp.json.includes('"schemaVersion": "2.4.0"'));
+  assert.ok(exp.json.includes('"schemaVersion": "2.4.1"'));
   assert.ok(exp.markdown.includes('# Hermes Agent Gateway'));
   assert.ok(exp.csv.includes('"\'=EVIL(), zoth"'));
   assert.doesNotMatch(exp.json + exp.markdown + exp.csv, /\/home\/tester/);
@@ -227,4 +230,16 @@ test('synthesizeWebchatStatus emits redacted telemetry and permission/hardening 
   const off = buildOfflineHermesWebchatSnapshot();
   assert.equal(off.active, false);
   assert.equal(off.systemd.pid, null);
+});
+
+test('parseGatewayDeepLink accepts text diagnostics with a 2000-char cap', () => {
+  assert.deepEqual(parseGatewayDeepLink('?diag=ActiveState%3Dactive%0AMainPID%3D1525'), { diag: 'ActiveState=active\nMainPID=1525' });
+  assert.deepEqual(parseGatewayDeepLink(''), { diag: null });
+  assert.equal(parseGatewayDeepLink('?diag=' + 'a'.repeat(3000)).diag.length, 2000);
+  assert.equal(GATEWAY_LINK_DIAG_CAP, 2000);
+});
+
+test('buildGatewayDeepLink emits only a capped diag param', () => {
+  assert.equal(buildGatewayDeepLink('http://127.0.0.1:3000', '/workstations/connectors', { diag: 'ActiveState=active' }), 'http://127.0.0.1:3000/workstations/connectors?diag=ActiveState%3Dactive');
+  assert.equal(buildGatewayDeepLink('http://x', '/w', { diag: '' }), 'http://x/w');
 });

@@ -180,3 +180,29 @@ All **15** screenshots + **1** icon asset were captured and visually inspected v
 - **Visual Verification (`read_file` on 17 `.jpg` Screenshots + 2 `.png` Icons):**
   - Inspected all 12 triple-viewport (`390×844`, `820×1180`, `1440×900`) × dual-theme (`?theme=light`, `?theme=dark`) captures of `/workstations/connectors` and `/workstations/mission-control`, plus 5 focused `HermesGatewayTelemetryPanel` captures in `/tmp/reaudit-045/shots/`, and both `16×16` / `24×24` `hermes-agent.png` icon assets. Zero overflow, zero console errors, zero dark slabs in light mode, zero Suspense spinners, `>= 44 px` tap targets.
 
+
+## 7. Post-Marathon Enhancement (`v2.4.1` — Shareable Diagnostic Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+The live `hermes-gateway.service` daemon itself was never touched — all changes are
+in the Studio panel UI, the shared pure engine, and tests.
+
+- **Feature**: `?diag=` deep-links the Offline Diagnostic Parser — a `Copy Deep Link`
+  button (MUI, `>= 44px`, `Copied` feedback) beside Analyze builds the URL from the
+  live diagnostic textarea via new pure engine helpers `parseGatewayDeepLink` /
+  `buildGatewayDeepLink` in `src/utils/hermesGatewayEngine.js` (mirrored byte-identical
+  to `server/hermes-gateway-engine.mjs` per the enforced parity test); one-shot prefill
+  loads the validated (`2000`-char cap) diagnostic text and expands the analyzer once
+  on mount, manual input wins after. Serve-test hermes pin advanced to
+  `schemaVersion 2.4.1` alongside.
+- **Tests**: 2 new `node --test` cases in `scripts/test-hermes-gateway-engine.mjs` pin
+  the cap, defaults, and link emission filtering.
+- **Verification**: `11/11` engine tests pass; `dist` rebuilt via `npm run build`
+  (177 prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`)
+  of live `:3000/workstations/mission-control` (Hermes Supervisor tab hosting the
+  panel) shows `overflowPx: 0`, `0` console errors, `0` non-loopback requests, and live
+  prefill proven (`?diag=ActiveState=active…MainPID=1525` fills the analyzer textarea
+  with the section expanded); desktop/tablet/mobile + scrolled panel screenshots
+  visually inspected; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).

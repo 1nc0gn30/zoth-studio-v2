@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Box,
@@ -25,6 +25,8 @@ import {
   buildOfflineHermesWebchatSnapshot,
   formatHermesTelemetryExports,
   parseOperatorDiagnosticText,
+  parseGatewayDeepLink,
+  buildGatewayDeepLink,
 } from '../../utils/hermesGatewayEngine';
 
 const MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace";
@@ -146,6 +148,33 @@ export default function HermesGatewayTelemetryPanel({
     fetchGatewayStatus(ctrl.signal);
     return () => ctrl.abort();
   }, [fetchGatewayStatus]);
+
+  // One-shot deep-link prefill (?diag=): validated diagnostic text into the
+  // offline analyzer with the section expanded; manual input wins after.
+  const gwLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (gwLinkConsumed.current) return;
+    gwLinkConsumed.current = true;
+    try {
+      const link = parseGatewayDeepLink(window.location.search);
+      if (link.diag) {
+        setDiagnosticInput(link.diag);
+        setShowAnalyzer(true);
+      }
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyGwLink = () => {
+    try {
+      const url = buildGatewayDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { diag: diagnosticInput }
+      );
+      handleCopy('deep-link', url);
+    } catch {}
+  };
 
   const exportsBundle = useMemo(() => formatHermesTelemetryExports(snapshot), [snapshot]);
 
@@ -772,6 +801,21 @@ export default function HermesGatewayTelemetryPanel({
             }}
           />
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+            <Button
+              variant="outlined"
+              startIcon={copiedId === 'deep-link' ? <CheckCircleOutlineIcon /> : <ContentCopyIcon />}
+              onClick={handleCopyGwLink}
+              aria-label="Copy shareable deep link to this diagnostic input"
+              sx={{
+                minHeight: 44,
+                fontFamily: MONO,
+                fontSize: '0.74rem',
+                fontWeight: 700,
+                textTransform: 'none',
+              }}
+            >
+              {copiedId === 'deep-link' ? 'Link Copied' : 'Copy Deep Link'}
+            </Button>
             <Button
               variant="contained"
               onClick={handleAnalyzeDiagnostic}

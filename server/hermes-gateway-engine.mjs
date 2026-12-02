@@ -12,7 +12,7 @@
  *  - Formula-injection-neutralized CSV (`=`, `+`, `-`, `@`, `\t`, `\r`)
  */
 
-export const HERMES_GATEWAY_SCHEMA_VERSION = '2.4.0';
+export const HERMES_GATEWAY_SCHEMA_VERSION = '2.4.1';
 export const HERMES_GATEWAY_UNIT = 'hermes-gateway.service';
 export const HERMES_WEBCHAT_UNIT = 'zoth-webchat.service';
 export const HERMES_WEBCHAT_DEFAULT_PORT = 8178;
@@ -857,4 +857,27 @@ export function buildOfflineHermesWebchatSnapshot(checkedAt = null) {
     advisories: [],
     cliCommand: 'hermes-webchat status --json',
   };
+}
+
+export const GATEWAY_LINK_DIAG_CAP = 2000;
+
+export function parseGatewayDeepLink(search) {
+  const out = { diag: null };
+  let params = null;
+  try {
+    params = new URLSearchParams(String(search || ''));
+  } catch {
+    return out;
+  }
+  const d = String(params.get('diag') || '');
+  if (d) out.diag = d.slice(0, GATEWAY_LINK_DIAG_CAP);
+  return out;
+}
+
+export function buildGatewayDeepLink(origin, pathname, opts = {}) {
+  const q = new URLSearchParams();
+  const d = String(opts.diag || '');
+  if (d) q.set('diag', d.slice(0, GATEWAY_LINK_DIAG_CAP));
+  const qs = q.toString();
+  return `${String(origin || '')}${String(pathname || '')}${qs ? `?${qs}` : ''}`;
 }
