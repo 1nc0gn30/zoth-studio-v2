@@ -101,7 +101,7 @@ try {
   r = await req('/api/edge/telemetry', { headers: { Host: 'evil.example.invalid' } });
   check('Edge telemetry GET DNS-rebinding blocked (403)', r.status === 403, `${r.status}`);
   r = await req('/api/studio/github?limit=10');
-  check('GitHub Studio API GET 200 JSON (LIVE_HOST_GIT, 0 /home/ leaks)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"mode":"LIVE_HOST_GIT"/.test(r.body) && /"version":"2.3.0"/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status} ${r.body.slice(0, 140)}`);
+  check('GitHub Studio API GET 200 JSON (LIVE_HOST_GIT, 0 /home/ leaks)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"mode":"LIVE_HOST_GIT"/.test(r.body) && /"version":"2.4.0"/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status} ${r.body.slice(0, 140)}`);
   r = await req('/api/studio/github/status?limit=5');
   check('GitHub Studio status API GET 200 JSON (0 /home/ leaks)', r.status === 200 && /"mode":"LIVE_HOST_GIT"/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status}`);
   r = await req('/api/studio/github', { method: 'HEAD' });
