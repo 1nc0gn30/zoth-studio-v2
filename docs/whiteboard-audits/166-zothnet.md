@@ -67,6 +67,27 @@
   residual (unread-body endpoints ignore oversized payloads without
   buffering — nothing to exhaust).
 
+## Post-Marathon Enhancement (Shareable Radar Deep-Links, 2026-12-02)
+
+Locked scorecard above is unchanged; additive only, no locked row modified.
+
+- **Feature**: `?radar=` deep-links the mesh radar scope — a `⧉` copy control
+  (delegated `data-action="copyRadarLink"`, resolving via the existing
+  `window[action]` dispatcher) builds the URL from the live radar mode;
+  one-shot `applyRadarFromURL()` (consume-guarded) applies the allowlisted
+  mode (`sweep|braille|fft`) on load as prefill only. Fixed a real bug found
+  during verification: `Array.prototype.slice.call()` on a URLSearchParams
+  iterator always yields `[]`, silently dropping the param — replaced with
+  `Array.from()`.
+- **Tests**: 2 new guardrail cases pin the delegated copy control, the
+  one-shot applier, the mode allowlist, and the three mode buttons. Full
+  suite `9/9` green (`pytest`, incl. `go test ./...`).
+- **Verification**: ephemeral static staging on `:18321` (live `:9900` down,
+  untouched); exact-px headless capture (`390×844`, `834×1112`, `1440×900`)
+  of `?radar=braille` + `?radar=fft` shows the mode switch + matrix/waveform
+  live with no overflow; all screenshots visually inspected; committed locally
+  as `3525325` (no remote).
+
 ## Files changed (local `ecf74cd` — NO remote configured, nothing to push)
 
 - `pkg/web/server.go` — loopback default, CORS reflect + gate, fleet
