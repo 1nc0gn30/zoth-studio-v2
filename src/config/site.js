@@ -1972,7 +1972,7 @@ export function generateSchemaGraph(path = '/') {
           'mainEntity': [
             {
               '@type': 'Question',
-              'name': 'What live loopback telemetry and planning tools does Zoth Mission Control & Fleet Dispatcher v2.5.0 provide?',
+              'name': 'What live loopback telemetry and planning tools does Zoth Mission Control & Fleet Dispatcher v2.5.1 provide?',
               'acceptedAnswer': {
                 '@type': 'Answer',
                 'text': 'Zoth Mission Control & Fleet Dispatcher aggregates live 91-port loopback fleet health and p50/p95 RTT latency (/api/studio/fleet), core daemon status and KVM readiness (/api/studio/status), read-only Hermes Agent Gateway and WebChat observability (/api/studio/hermes/status), and Konsole Relay posture (/api/studio/konsole-relay) through GET /api/studio/mission-control, paired with a deterministic Kahn Mission DAG wave scheduler, PBFT quorum verifier (N >= 3f + 1), incident triage board, and formula-safe JSON/Markdown/CSV/YAML exports.'

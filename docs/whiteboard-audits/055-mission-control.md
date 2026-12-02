@@ -309,3 +309,33 @@
   - `overflowPx === 0`, `h1Count === 1`, `headingSkips === []`, `consoleErrors === []`, `pageErrors === []`, `externalReqs === []`, `failedReqs === []`.
   - `wcagFails === 0` across all routes, viewports, themes, and tabs; explicit disabled-state measurement on `HermesGatewayTelemetryPanel` `Refresh Gateway` confirms **`7.64:1`** (Light) and **`9.34:1`** (Dark).
   - `unlabeledInputs === 0`, `wsSmallTaps === 0` (`100%` of workstation inputs/selects/tabs/buttons `>= 44 px`), `coffeeCount === 1`, `hasFaqSchema === true`, `swarmHijack === false`, `phantomCli === false`, `phantomMcp === false`, `hypeHits === []`, `homeLeaks === 0`, `depayLinks === 0`, `blurLocks === 0`, canonical attribution `Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Platform` verified.
+
+## 7. Post-Marathon Enhancement (`v2.5.1` — Shareable Tab+Status+Search Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?tab=&status=&q=` deep-links the Mission Control deck — a `Copy Deep Link`
+  button (MUI, `>= 44px`, `Link Copied` feedback) under the tab bar builds the URL from the
+  live tab + status filter + fleet search query via new pure engine helpers
+  `parseMissionDeepLink` / `buildMissionDeepLink` in `src/utils/missionControlEngine.js`
+  (mirrored byte-identical to `server/mission-control-engine.mjs` per the enforced parity
+  test); one-shot prefill applies the validated tab (0–3), status filter
+  (`all|live|dark|core`), and `200`-char query once on mount, manual operator input wins
+  after. `MISSION_CONTROL_SCHEMA_VERSION` advanced `2.5.0` → `2.5.1` (engine, server
+  mirror, workstation manifest, `site.js` FAQ JSON-LD, `test-serve.mjs` API assertion).
+- **Tests**: 2 new `node --test` cases in `scripts/test-mission-control-engine.mjs` pin tab
+  range, status allowlist, query cap, defaults, and link emission filtering.
+- **Verification**: `16/16` engine tests pass; `test-serve.mjs` `ALL 125 TESTED ROUTES
+  PASSED` against a fresh ephemeral server; `dist` rebuilt via `npm run build` (177
+  prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/workstations/mission-control` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?tab=2&status=live&q=8094` selects the
+  Mission DAG & PBFT deck tab; `?tab=0&status=live&q=8094` fills the fleet search box with
+  the Live status filter active); desktop/tablet/mobile + scrolled deck screenshots
+  visually inspected; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
+- **Environment note**: the standing `:3000` service (PID 1597) still serves the pre-restart
+  API snapshot (`schemaVersion 2.5.0`) from its startup-time module load; fresh servers
+  spawned from this source report `2.5.1`. The standing service is never restarted
+  mid-stream (owner scheduled).

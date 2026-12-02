@@ -11,7 +11,7 @@
  *  - Formula-safe CSV / Markdown / YAML / JSON exporters + synchronous FIPS 180-4 SHA-256 receipts
  */
 
-export const MISSION_CONTROL_SCHEMA_VERSION = '2.5.0';
+export const MISSION_CONTROL_SCHEMA_VERSION = '2.5.1';
 
 export const MISSION_PRESETS = Object.freeze([
   {
@@ -991,4 +991,37 @@ export function formatMissionControlExports(snapshot, planResult = null) {
   }));
 
   return { json, markdown, csv, yaml, receiptSha256 };
+}
+
+export const MISSION_TAB_COUNT = 4;
+export const MISSION_STATUS_FILTERS = Object.freeze(['all', 'live', 'dark', 'core']);
+export const MISSION_QUERY_CAP = 200;
+
+export function parseMissionDeepLink(search) {
+  const out = { tab: 0, status: 'all', q: '' };
+  let params = null;
+  try {
+    params = new URLSearchParams(String(search || ''));
+  } catch {
+    return out;
+  }
+  const t = Number.parseInt(params.get('tab') || '', 10);
+  if (Number.isInteger(t) && t >= 0 && t < MISSION_TAB_COUNT) out.tab = t;
+  const s = String(params.get('status') || '');
+  if (MISSION_STATUS_FILTERS.indexOf(s) !== -1) out.status = s;
+  const q = String(params.get('q') || '').slice(0, MISSION_QUERY_CAP);
+  if (q) out.q = q;
+  return out;
+}
+
+export function buildMissionDeepLink(origin, pathname, opts = {}) {
+  const q = new URLSearchParams();
+  const t = Number.parseInt(String(opts.tab), 10);
+  if (Number.isInteger(t) && t >= 1 && t < MISSION_TAB_COUNT) q.set('tab', String(t));
+  const s = String(opts.status || '');
+  if (MISSION_STATUS_FILTERS.indexOf(s) !== -1 && s !== 'all') q.set('status', s);
+  const query = String(opts.q || '').slice(0, MISSION_QUERY_CAP);
+  if (query) q.set('q', query);
+  const qs = q.toString();
+  return `${String(origin || '')}${String(pathname || '')}${qs ? `?${qs}` : ''}`;
 }

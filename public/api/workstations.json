@@ -49,7 +49,7 @@
       "band": "Swarm & Consensus",
       "type": "cockpit",
       "executionType": "hybrid",
-      "version": "2.5.0",
+      "version": "2.5.1",
       "route": "/workstations/mission-control",
       "path": "/workstations/mission-control",
       "pullCommand": "zoth open mission-control",

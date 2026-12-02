@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Box,
@@ -29,6 +29,8 @@ import {
   buildOfflineMissionControlSnapshot,
   formatMissionControlExports,
   planMissionDag,
+  parseMissionDeepLink,
+  buildMissionDeepLink,
 } from '../../utils/missionControlEngine';
 
 const MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace";
@@ -45,7 +47,7 @@ function downloadTextFile(filename, content, mime) {
 }
 
 /**
- * Zoth Mission Control & Fleet Dispatcher (v2.5.0)
+ * Zoth Mission Control & Fleet Dispatcher (v2.5.1)
  * Pure-MUI Dual-Theme Workstation (Editorial Ivory Light + Obsidian Gold Dark).
  *
  * Unifies live 91-port loopback fleet telemetry, core daemons, Konsole Relay,
@@ -129,6 +131,32 @@ export default function MissionControlGodModeTool() {
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('all'); // all | live | dark | core
+
+  // One-shot deep-link prefill (?tab=&status=&q=): validated tab, status
+  // filter, and fleet search query; manual operator input wins after.
+  const missionLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (missionLinkConsumed.current) return;
+    missionLinkConsumed.current = true;
+    try {
+      const link = parseMissionDeepLink(window.location.search);
+      if (link.tab !== 0) setActiveTab(link.tab);
+      if (link.status !== 'all') setStatusFilter(link.status);
+      if (link.q) setSearchQuery(link.q);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyMissionLink = () => {
+    try {
+      const url = buildMissionDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { tab: activeTab, status: statusFilter, q: searchQuery }
+      );
+      handleCopy('deep-link', url);
+    } catch {}
+  };
 
   // Tab 3: Mission DAG & PBFT Planner state
   const [selectedPresetId, setSelectedPresetId] = useState(MISSION_PRESETS[0].id);
@@ -574,6 +602,18 @@ export default function MissionControlGodModeTool() {
           <Tab label="Mission DAG & PBFT" id="mc-tab-2" aria-controls="mc-panel-2" />
           <Tab label={`Triage & Exports (${snapshot.summary.totalIncidents})`} id="mc-tab-3" aria-controls="mc-panel-3" />
         </Tabs>
+      </Box>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
+        <Button
+          variant="outlined"
+          size="small"
+          onClick={handleCopyMissionLink}
+          startIcon={copiedId === 'deep-link' ? <CheckCircleOutlineIcon sx={{ fontSize: 16 }} /> : <ContentCopyIcon sx={{ fontSize: 16 }} />}
+          aria-label="Copy shareable deep link to this tab, status filter, and search"
+          sx={{ minHeight: 44, fontFamily: MONO, fontSize: '0.74rem', fontWeight: 700, textTransform: 'none' }}
+        >
+          {copiedId === 'deep-link' ? 'Link Copied' : 'Copy Deep Link'}
+        </Button>
       </Box>
 
       {/* TAB 0: FLEET & DAEMON MATRIX */}

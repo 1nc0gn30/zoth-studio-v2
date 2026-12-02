@@ -19,6 +19,10 @@ import {
   buildOfflineMissionControlSnapshot,
   planMissionDag,
   formatMissionControlExports,
+  MISSION_TAB_COUNT,
+  MISSION_STATUS_FILTERS,
+  parseMissionDeepLink,
+  buildMissionDeepLink,
 } from '../src/utils/missionControlEngine.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -27,7 +31,7 @@ test('src/utils/missionControlEngine.js and server/mission-control-engine.mjs ar
   const clientBytes = fs.readFileSync(path.join(ROOT, 'src/utils/missionControlEngine.js'));
   const serverBytes = fs.readFileSync(path.join(ROOT, 'server/mission-control-engine.mjs'));
   assert.equal(Buffer.compare(clientBytes, serverBytes), 0, 'Engine mirror drifted from browser module');
-  assert.equal(MISSION_CONTROL_SCHEMA_VERSION, '2.5.0');
+  assert.equal(MISSION_CONTROL_SCHEMA_VERSION, '2.5.1');
 });
 
 test('pure engine contains zero eval, new Function, or Math.random', () => {
@@ -243,4 +247,19 @@ test('formatMissionControlExports emits formula-safe CSV, Markdown, YAML, JSON, 
   assert.match(exp.csv, /"'\+Evil ~\/file"/);
   assert.match(exp.yaml, /planReceiptSha256:/);
   assert.match(exp.markdown, /Snapshot SHA-256 Receipt:/);
+});
+
+test('parseMissionDeepLink validates tab, status allowlist, and query cap', () => {
+  assert.deepEqual(parseMissionDeepLink('?tab=2&status=live&q=8094'), { tab: 2, status: 'live', q: '8094' });
+  assert.deepEqual(parseMissionDeepLink('?tab=9&status=xx&q='), { tab: 0, status: 'all', q: '' });
+  assert.deepEqual(parseMissionDeepLink(''), { tab: 0, status: 'all', q: '' });
+  assert.equal(parseMissionDeepLink('?q=' + 'a'.repeat(300)).q.length, 200);
+  assert.equal(MISSION_TAB_COUNT, 4);
+  assert.deepEqual([...MISSION_STATUS_FILTERS], ['all', 'live', 'dark', 'core']);
+});
+
+test('buildMissionDeepLink emits only validated tab, status, and query params', () => {
+  assert.equal(buildMissionDeepLink('http://127.0.0.1:3000', '/workstations/mission-control', { tab: 2, status: 'live', q: '8094' }), 'http://127.0.0.1:3000/workstations/mission-control?tab=2&status=live&q=8094');
+  assert.equal(buildMissionDeepLink('http://x', '/w', { tab: 9, status: 'xx', q: '' }), 'http://x/w');
+  assert.equal(buildMissionDeepLink('http://x', '/w', { tab: 0, status: 'all', q: '' }), 'http://x/w');
 });
