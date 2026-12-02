@@ -78,3 +78,53 @@ Deliberately unchanged: bare-`::1` Host edge handled in-repo (extends #069's hel
 - Standing `:8119` (`pid=1169210`, systemd user-unit child, up 2 days): probed read-only only (`/health`) — never signaled, never restarted.
 - Ephemeral `:18099` (verified repo-code server): probed, screenshotted, killed by socket-table-verified PID (×3 cycles for CSP iterations); port confirmed closed each time.
 - `:8094`, `:8799`, `:8188`, `:11434`, Studio `:3000` service, OBS (`pid=139364`): never signaled or reconfigured. Thermals nominal throughout.
+
+## 7. Post-Marathon Enhancement (`v2.5.1` — Shareable Scene Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?surface=&frame=&backdrop=` deep-links the Mockup Forge deck — a `Copy Deep
+  Link` button (MUI, `>= 44px`, `Link Copied` feedback) under the surface switcher builds
+  the URL from the live mockup scene via a new pure zero-dependency engine module
+  `src/utils/podMockupDeepLink.js` (mirrored byte-identically to
+  `server/pod-mockup-deep-link.mjs` per the enforced parity test, wired into the `npm test`
+  chain as `test-pod-mockup-deep-link`); one-shot prefill applies the validated surface
+  (`wall-art|apparel`), frame (`oak|walnut|black|gold`), and backdrop
+  (`ivory|plaster|slate|obsidian`) once on mount, manual operator input wins after.
+  Workstation shell version advanced `2.5.0` → `2.5.1`; no Studio API schema changed, so no
+  `test-serve.mjs` pin update was required.
+- **Tests**: new `scripts/test-pod-mockup-deep-link.mjs` (3 cases) pins mirror parity,
+  scene allowlists, defaults, and link emission filtering.
+- **Verification**: `3/3` engine tests pass; `dist` rebuilt via `npm run build` (177
+  prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/tools/pod-mockup-forge` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?surface=apparel&frame=gold&backdrop=slate`
+  selects the apparel surface with gold accents on slate); desktop/tablet/mobile + scrolled
+  deck screenshots visually inspected; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
+
+## 7. Post-Marathon Enhancement (`v2.5.1` — Shareable Scene Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?surface=&frame=&backdrop=` deep-links the Mockup Forge deck — a `Copy Deep
+  Link` button (MUI, `>= 44px`, `Link Copied` feedback) under the surface switcher builds
+  the URL from the live mockup scene via a new pure zero-dependency engine module
+  `src/utils/podMockupDeepLink.js` (mirrored byte-identically to
+  `server/pod-mockup-deep-link.mjs` per the enforced parity test, wired into the `npm test`
+  chain as `test-pod-mockup-deep-link`); one-shot prefill applies the validated surface
+  (`wall-art|apparel`), frame (`oak|walnut|black|gold`), and backdrop
+  (`ivory|plaster|slate|obsidian`) once on mount, manual operator input wins after.
+  Workstation shell version advanced `2.5.0` → `2.5.1`; no Studio API schema changed, so no
+  `test-serve.mjs` pin update was required.
+- **Tests**: new `scripts/test-pod-mockup-deep-link.mjs` (3 cases) pins mirror parity,
+  scene allowlists, defaults, and link emission filtering.
+- **Verification**: `3/3` engine tests pass; `dist` rebuilt via `npm run build` (177
+  prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/tools/pod-mockup-forge` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?surface=apparel&frame=gold&backdrop=slate`
+  selects the apparel surface with gold accents on slate); desktop/tablet/mobile + scrolled
+  deck screenshots visually inspected; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).

@@ -1022,7 +1022,7 @@ export const microTools = [
     description: 'Autonomous photorealistic mockup studio with 60fps Lumen Matrix, fabric ink blending, and Etsy 2026 photo standards compliance auditor.',
     localPort: 8119,
     localUrl: 'http://127.0.0.1:8119',
-    version: '2.5.0',
+    version: '2.5.1',
     pull: 'git clone https://github.com/1nc0gn30/pod-mockup-forge.git && cd pod-mockup-forge && python3 server.py --port 8119  # or: pod-mockup-forge status',
   },
   {

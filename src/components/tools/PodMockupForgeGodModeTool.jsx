@@ -10,6 +10,8 @@ import {
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import DownloadIcon from '@mui/icons-material/Download';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import { parsePodMockupDeepLink, buildPodMockupDeepLink } from '../../utils/podMockupDeepLink';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
@@ -548,6 +550,35 @@ export default function PodMockupForgeGodModeTool() {
   const [surfaceMode, setSurfaceMode] = useState('wall-art');
   const [frameStyleId, setFrameStyleId] = useState('oak');
   const [wallBackdropId, setWallBackdropId] = useState('ivory');
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  // One-shot deep-link prefill (?surface=&frame=&backdrop=): validated scene.
+  // Manual operator input wins after.
+  const mockupLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (mockupLinkConsumed.current) return;
+    mockupLinkConsumed.current = true;
+    try {
+      const link = parsePodMockupDeepLink(window.location.search);
+      if (link.surface !== 'wall-art') setSurfaceMode(link.surface);
+      if (link.frame !== 'oak') setFrameStyleId(link.frame);
+      if (link.backdrop !== 'ivory') setWallBackdropId(link.backdrop);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyMockupLink = () => {
+    try {
+      const url = buildPodMockupDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { surface: surfaceMode, frame: frameStyleId, backdrop: wallBackdropId }
+      );
+      if (navigator?.clipboard?.writeText) navigator.clipboard.writeText(url).catch(() => {});
+    } catch {}
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
   const [matBorderPct, setMatBorderPct] = useState(11);
   const [frameRatioId, setFrameRatioId] = useState('3-4');
 
@@ -951,6 +982,18 @@ export default function PodMockupForgeGodModeTool() {
               </Button>
             );
           })}
+        </Box>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
+          <Button
+            variant="outlined"
+            size="small"
+            onClick={handleCopyMockupLink}
+            startIcon={copiedLink ? <CheckCircleOutlineIcon sx={{ fontSize: 16 }} /> : <ContentCopyIcon sx={{ fontSize: 16 }} />}
+            aria-label="Copy shareable deep link to this mockup scene"
+            sx={{ minHeight: 44, fontFamily: MONO, fontSize: '0.74rem', fontWeight: 700, textTransform: 'none' }}
+          >
+            {copiedLink ? 'Link Copied' : 'Copy Deep Link'}
+          </Button>
         </Box>
 
         {/* Artwork Source */}
@@ -1517,7 +1560,7 @@ export default function PodMockupForgeGodModeTool() {
         category="COMMERCE & POD · DIGITAL ASSET FORGE (:8119 / :8118)"
         title="POD Mockup Studio & 300 DPI Print Pack Forge"
         subtitle="Interactive DPR-aware HTML5 Canvas mockup compositor for framed wall art and heavyweight apparel, paired with a 300 DPI multi-ratio wall art calculator, Etsy 20 MB ZIP splitter, and 2026 photo standards auditor."
-        version="2.5.0"
+        version="2.5.1"
         variant="bayer-field"
         accent={ACCENT_RAW}
         metrics={kpis}
