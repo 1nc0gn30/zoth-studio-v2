@@ -228,3 +228,26 @@ post-marathon enhancement; no locked score, verdict, or evidence row was modifie
   mutation, built with `createElement`/`textContent` only — zero `innerHTML` sinks.
 - **Tests**: `tests/test_tamper_diff.mjs` (`3` tests) pins diff completeness, table integrity under hostile input, and invalid-input rejection; UI/server version assertions advanced to `2.7.0`; CLI wrappers SHA-identical across repo, `~/.local/bin`, and chroot (`/opt` + `/usr/local/bin` copies need a sudo/sandbox-allowed sync, reported).
 - **Verification**: `48` Python + `3` Node tests pass; triple-viewport CDP gate (`390×844`, `820×1180`, `1440×900`) shows `overflowPx: 0`, `0` console errors, `0` non-loopback requests with the diff panel rendered and inspected live against `:8124`; showcase `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
+
+## 7. Deck View Links (`?deck=&tab=&preset=`, 2026-12-02)
+
+Locked scorecard unchanged; strictly additive deck increment.
+
+- **Feature**: `src/utils/jwtDeepLink.js` (pure ESM, byte-identical mirror at
+  `server/jwt-deep-link.mjs`): `?tab=<decode|verify|tamper|dpop>` +
+  `?preset=<standard|alg-none|kid-traversal|cred-leak>`. Raw tokens NEVER enter
+  URLs — presets resolve to the deck's built-in public demo samples by index.
+  `RealToolWorkspacePage` also honors `?deck=enclave|webapp` (shareable
+  Studio-deck vs daemon-iframe view; defaults unchanged).
+- **Deck**: one-shot prefill on mount (tab + sample, `history.replaceState`
+  consume) + `⧉ Copy View Link` (pins `deck=enclave`, reads active tab/sample
+  back from live state). Deck caption already `v2.7.0` — matches ledger.
+- **Tests**: `scripts/test-jwt-deep-link.mjs` (4 tests, green): mirror
+  byte-identity, purity (no eval/Function/Random), allowlist validation,
+  index mapping, minimal-emission builder. Registered as
+  `test:jwt-deep-link` in the `npm test` chain.
+- **Verification**: `vite build` + prerender (177 routes) green;
+  `registry-check` + `test:routes` + `test-copy-consistency` green; live
+  `:3000/tools/jwt-inspector-guard?deck=enclave&tab=tamper&preset=kid-traversal`
+  renders Tamper tab + kid sample + Copy button across 1440/834/390 viewports
+  (inspected), zero console errors, zero new external loads.

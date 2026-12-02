@@ -15,6 +15,14 @@ import SovereignBand from '../sovereign/SovereignBand.jsx';
 import { SovereignEyebrow } from '../sovereign/typography.jsx';
 import { useCopy } from '../sovereign/hooks.js';
 import {
+  JWT_TABS,
+  JWT_PRESETS,
+  parseJwtDeepLink,
+  jwtTabIndex,
+  jwtPresetIndex,
+  buildJwtDeepLink,
+} from '../../utils/jwtDeepLink.js';
+import {
   JWT_ENGINE_VERSION,
   base64UrlEncodeJson,
   lintJwtSecurity,
@@ -149,6 +157,26 @@ export function JwtInspectorGodModeTool() {
       text: `Parsed ${audit.parsed.algorithm} token (${audit.parsed.entropy.toFixed(3)} bits/byte). Click Verify Signature.`,
     });
   }, [jwtInput]);
+
+  // ?tab=&preset= deep-link prefill (one-shot; raw tokens never in URLs).
+  useEffect(() => {
+    try {
+      const view = parseJwtDeepLink(window.location.search);
+      const ti = jwtTabIndex(view.tab);
+      if (ti !== 0 || new URLSearchParams(window.location.search).has('tab')) setActiveTab(ti);
+      const pi = jwtPresetIndex(view.preset);
+      if (SAMPLE_TOKENS[pi]) {
+        setJwtInput(SAMPLE_TOKENS[pi].token);
+        setHmacSecret(SAMPLE_TOKENS[pi].secret);
+      }
+      if (window.location.search) {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+    } catch {
+      // Prefill must never break the deck.
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleVerifySignature = async () => {
     const alg = String(audit.parsed.algorithm || '').toUpperCase();
@@ -392,6 +420,7 @@ export function JwtInspectorGodModeTool() {
                 setJwtInput(s.token);
                 setHmacSecret(s.secret);
               }}
+              title={`Load preset (${JWT_PRESETS[SAMPLE_TOKENS.indexOf(s)] || 'standard'})`}
               sx={{
                 minHeight: 44,
                 fontFamily: mono,
@@ -406,6 +435,41 @@ export function JwtInspectorGodModeTool() {
               {s.label}
             </Button>
           ))}
+          <Button
+            size="small"
+            variant="outlined"
+            startIcon={<ContentCopyIcon />}
+            onClick={() => {
+              try {
+                const tabSlug = JWT_TABS[activeTab] || 'decode';
+                const cur = SAMPLE_TOKENS.findIndex(
+                  (s) => s.token === jwtInput && s.secret === hmacSecret
+                );
+                const base = buildJwtDeepLink(window.location.origin, window.location.pathname, {
+                  tab: tabSlug,
+                  preset: JWT_PRESETS[cur] || 'standard',
+                });
+                // Pin the Studio God-Mode (enclave) view so the link opens this deck.
+                const url = base + (base.includes('?') ? '&' : '?') + 'deck=enclave';
+                copy(url, `View link copied: ${url}`);
+              } catch {
+                copy(window.location.href, 'View link copied');
+              }
+            }}
+            title="Copy shareable view link (?tab=&preset= — raw tokens never in URLs)"
+            sx={{
+              minHeight: 44,
+              fontFamily: mono,
+              fontSize: '0.74rem',
+              fontWeight: 700,
+              color: palette.gold,
+              borderColor: palette.gold,
+              bgcolor: palette.surfaceAlt,
+              '&:hover': { borderColor: palette.gold },
+            }}
+          >
+            {copiedKey ? 'Link Copied!' : 'Copy View Link'}
+          </Button>
         </Stack>
       </Paper>
 
@@ -415,7 +479,7 @@ export function JwtInspectorGodModeTool() {
       <SovereignBand
         seed={'jwt-inspector-guard'}
         eyebrow={'Security & Recon'}
-        caption={'JWT Inspector Guard v2.6.0'}
+        caption={'JWT Inspector Guard v2.7.0'}
         label={'JWT Inspector Guard — Zoth cryptographic visualisation'}
       />
 

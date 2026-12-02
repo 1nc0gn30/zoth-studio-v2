@@ -322,9 +322,16 @@ export default function RealToolWorkspacePage() {
   const [copiedRuntimePull, setCopiedRuntimePull] = useState(false);
   const [copiedMcp, setCopiedMcp] = useState(false);
   const [copiedTuiSpec, setCopiedTuiSpec] = useState(false);
-  const [localViewMode, setLocalViewMode] = useState(
-    toolId === 'zoth-swarm-multiplexer' ? 'enclave' : 'webapp',
-  );
+  const [localViewMode, setLocalViewMode] = useState(() => {
+    // ?deck=enclave|webapp shareable view link (raw tool state never in URLs).
+    try {
+      const dv = new URLSearchParams(window.location.search).get('deck');
+      if (dv === 'enclave' || dv === 'webapp') return dv;
+    } catch {
+      /* default view below */
+    }
+    return toolId === 'zoth-swarm-multiplexer' ? 'enclave' : 'webapp';
+  });
   const [localWebAppUp, setLocalWebAppUp] = useState(false);
   const [localProbeDone, setLocalProbeDone] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
