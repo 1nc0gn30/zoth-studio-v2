@@ -109,3 +109,30 @@ post-marathon enhancement; no locked score, verdict, or evidence row was modifie
   preset with its port filter, `Copy Share Link` rendered); desktop/tablet/mobile
   screenshots visually inspected; showcase `data/tools.json` regenerated via
   `scripts/build-showcase-data.py` (`169` rows).
+
+## 8. Post-Marathon Enhancement (Standalone ?target= Scan Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+Distinct from §7's Studio-route dork links — this wires the standalone `:8130`
+deck.
+
+- **Feature**: `?target=` replay-links the scanner — a `⧉ Copy scan link`
+  button (direct `addEventListener`, no new inline `onclick`) builds the URL
+  from the live target input; one-shot `applyScanFromURL()` (consume-guarded)
+  applies the character-allowlisted (`[A-Za-z0-9.\-:[\]]`), `≤ 253`-char
+  target as **prefill only** — when a replay target is applied the automatic
+  initial `performScan()` is deliberately skipped so the operator reviews the
+  target, then presses Audit Surface (a shared link can never auto-fire a
+  scan). Default `1.1.1.1` behavior unchanged otherwise.
+- **Tests**: new `tests/test_scan_links.py` (5 cases) pins the copy control +
+  wiring, the one-shot applier + no-auto-scan gate, the target allowlist +
+  cap, the no-new-inline-handler rule, and the preserved default.
+- **Verification**: `5/5` new tests pass; full suite `17/17` green
+  (`python3 -m pytest -q`); ephemeral staging on `:18310` (live `:8130` up
+  and untouched, torn down by exact PID after); exact-px headless capture
+  (`390×844`, `834×1112`, `1440×900`) of `?target=8.8.8.8` shows the
+  prefilled input with results intentionally idle (no auto-scan), plus the
+  copy control, no visible overflow; all screenshots visually inspected;
+  committed as `eba7303` and pushed to `origin/main`; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  (`169` rows).
