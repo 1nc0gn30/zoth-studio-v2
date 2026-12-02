@@ -13,7 +13,7 @@
  *  - Sanitized JSON, Markdown Brief, and CSV (formula-injection neutralized) export builders
  */
 
-export const CHRONICLE_SCHEMA_VERSION = '2.3.0';
+export const CHRONICLE_SCHEMA_VERSION = '2.4.0';
 
 export const CHRONICLE_QUICK_QUERIES = Object.freeze([
   'zoth-studio-v2',
@@ -936,4 +936,32 @@ export function normalizeSyncTimer(raw) {
     lastDurationSec: durRaw != null && Number.isFinite(Number(durRaw)) ? Number(durRaw) : null,
     memPeakMb: memRaw != null && Number.isFinite(Number(memRaw)) ? Number(memRaw) : null,
   };
+}
+
+export const CHRONICLE_TAB_COUNT = 4;
+export const CHRONICLE_QUERY_CAP = 200;
+
+export function parseChronicleDeepLink(search) {
+  const out = { tab: 0, q: '' };
+  let params = null;
+  try {
+    params = new URLSearchParams(String(search || ''));
+  } catch {
+    return out;
+  }
+  const t = Number.parseInt(params.get('tab') || '', 10);
+  if (Number.isInteger(t) && t >= 0 && t < CHRONICLE_TAB_COUNT) out.tab = t;
+  const q = String(params.get('q') || '').slice(0, CHRONICLE_QUERY_CAP);
+  if (q) out.q = q;
+  return out;
+}
+
+export function buildChronicleDeepLink(origin, pathname, opts = {}) {
+  const q = new URLSearchParams();
+  const t = Number.parseInt(String(opts.tab), 10);
+  if (Number.isInteger(t) && t >= 0 && t < CHRONICLE_TAB_COUNT) q.set('tab', String(t));
+  const query = String(opts.q || '').slice(0, CHRONICLE_QUERY_CAP);
+  if (query) q.set('q', query);
+  const qs = q.toString();
+  return `${String(origin || '')}${String(pathname || '')}${qs ? `?${qs}` : ''}`;
 }

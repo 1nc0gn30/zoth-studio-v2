@@ -6,6 +6,9 @@ import { fileURLToPath } from 'node:url';
 
 import {
   CHRONICLE_SCHEMA_VERSION,
+  CHRONICLE_TAB_COUNT,
+  buildChronicleDeepLink,
+  parseChronicleDeepLink,
   STUDIO_RELEASE_MILESTONES,
   SAMPLE_BROWSER_TRANSCRIPT_JSONL,
   SAMPLE_BROWSER_TRANSCRIPT_MD,
@@ -35,7 +38,7 @@ test('chronicleEngine.js and server/chronicle-engine.mjs are byte-identical', ()
   const clientBytes = fs.readFileSync(path.join(rootDir, 'src/utils/chronicleEngine.js'));
   const serverBytes = fs.readFileSync(path.join(rootDir, 'server/chronicle-engine.mjs'));
   assert.equal(Buffer.compare(clientBytes, serverBytes), 0, 'Client and server Chronicle engines must stay byte-identical');
-  assert.equal(CHRONICLE_SCHEMA_VERSION, '2.3.0');
+  assert.equal(CHRONICLE_SCHEMA_VERSION, '2.4.0');
 });
 
 test('formatChronicleTimestamp & formatChronicleDate handle float Unix epochs, ms epochs, ISO strings, numeric strings, and nullish safely', () => {
@@ -258,4 +261,17 @@ test('normalizeLastSync & normalizeSyncTimer sanitize host paths and handle unav
   assert.equal(timerOff.available, false);
   assert.equal(timerOff.active, false);
   assert.equal(timerOff.cadence, '30m');
+});
+
+test('parseChronicleDeepLink validates tab range and caps query', () => {
+  assert.deepEqual(parseChronicleDeepLink('?tab=2&q=pantheon'), { tab: 2, q: 'pantheon' });
+  assert.deepEqual(parseChronicleDeepLink('?tab=9&q=x'), { tab: 0, q: 'x' });
+  assert.deepEqual(parseChronicleDeepLink(''), { tab: 0, q: '' });
+  assert.deepEqual(parseChronicleDeepLink('?q=' + 'a'.repeat(300)).q.length, 200);
+  assert.equal(CHRONICLE_TAB_COUNT, 4);
+});
+
+test('buildChronicleDeepLink emits only validated tab and query params', () => {
+  assert.equal(buildChronicleDeepLink('http://127.0.0.1:3000', '/workstations/chronicle', { tab: 1, q: 'pantheon' }), 'http://127.0.0.1:3000/workstations/chronicle?tab=1&q=pantheon');
+  assert.equal(buildChronicleDeepLink('http://x', '/w', { tab: 9, q: '' }), 'http://x/w');
 });

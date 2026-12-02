@@ -209,3 +209,25 @@ Command: `cd ~/NullAITech/zoth-studio-v2 && npm test` → **`exit 0`**:
 | AX Audit & CLI | `GET /api/studio/ax/audit` + `node ./bin/zoth.js open chronicle --json` | `passingCount: 10/10`, `driftCount: 0`, **`zeroDriftScore: 100` (`A+`)**; CLI returns `ok: true`, `Zoth Chronicle Hub & Engineering Horizon`. |
 | CDP Matrix (`/tmp/whiteboard-remediation-023/`) | `node /tmp/whiteboard-remediation-023/verify_chronicle_023.mjs` | **`13/13 PASS`** (`online` & `offline` × `light` & `dark` × `390×844`, `820×1180`, `1440×900` + `/tools/chronicle`): `err=0`, `ext=0`, `ovf=0`, `wcagFail=0`, `unlab=0`, `smallTap=0`, `faq=true`, `coffee=1`, `sol=1`, `homeLeak=0`. |
 | Visual Inspection (`read_file`) | Inspected all Light/Dark, Mobile/Tablet/Desktop, Online/Offline, Search, Analyzer, Horizon, and Footer `.jpg` captures | Confirmed zero ErrorBoundary, crisp Editorial Ivory & Obsidian Gold contrast, balanced 6-tile KPI strip, full Pattern Radar cards with shifts, amber `DAEMON OFFLINE · BROWSER HYBRID ACTIVE` pill offline, and clean single Footer attribution. |
+
+## 7. Post-Marathon Enhancement (`v2.4.0` — Shareable Tab+Query Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?tab=&q=` deep-links the Chronicle Hub — a `Copy Deep Link` button
+  (MUI, `>= 44px`, clipboard `Copied` feedback) above the tab bar builds the URL from
+  the live tab + recall/archive query via new pure engine helpers `parseChronicleDeepLink` /
+  `buildChronicleDeepLink` in `src/utils/chronicleEngine.js` (mirrored byte-identical to
+  `server/chronicle-engine.mjs` per the enforced parity test); one-shot prefill applies
+  the validated tab (0–3) and `200`-char query (shared into recall + archive inputs) once
+  on mount, manual hub navigation wins after.
+- **Tests**: 2 new `node --test` cases in `scripts/test-chronicle-engine.mjs` pin tab
+  range, query cap, defaults, and link emission filtering.
+- **Verification**: `11/11` engine tests pass; `dist` rebuilt via `npm run build`
+  (177 prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`)
+  of live `:3000/workstations/chronicle` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?tab=1&q=pantheon` selects the FTS5
+  Archive Search tab with `252` live-fts5 records); desktop/tablet/mobile + scrolled deck
+  screenshots visually inspected; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).

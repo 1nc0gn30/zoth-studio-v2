@@ -46,6 +46,8 @@ import {
   searchTranscriptTurns,
   buildChronicleMarkdownBrief,
   buildChronicleCsvExport,
+  parseChronicleDeepLink,
+  buildChronicleDeepLink,
 } from '../../utils/chronicleEngine';
 
 const PURPLE_DARK = '#C084FC';
@@ -117,6 +119,7 @@ export default function ChronicleHubGodModeTool() {
 
   const { copied: copiedCli, copy: copyCli } = useCopy();
   const { copied: copiedTimerCli, copy: copyTimerCli } = useCopy();
+  const { copied: copiedLink, copy: copyLink } = useCopy();
   const fileInputRef = useRef(null);
   const alive = useRef(true);
 
@@ -287,6 +290,34 @@ export default function ChronicleHubGodModeTool() {
     refresh();
     return () => { alive.current = false; };
   }, [refresh]);
+
+  // One-shot deep-link prefill (?tab=&q=): validated tab + recall/archive query;
+  // manual hub navigation wins after.
+  const chronLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (chronLinkConsumed.current) return;
+    chronLinkConsumed.current = true;
+    try {
+      const link = parseChronicleDeepLink(window.location.search);
+      if (link.tab !== 0) setActiveTab(link.tab);
+      if (link.q) {
+        setRecallQuery(link.q);
+        setSearchQuery(link.q);
+      }
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyChronLink = () => {
+    try {
+      const url = buildChronicleDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { tab: activeTab, q: activeTab === 1 ? searchQuery : recallQuery }
+      );
+      copyLink(url);
+    } catch {}
+  };
 
   const handleUploadTranscript = (event) => {
     const file = event.target.files?.[0];
@@ -623,8 +654,21 @@ export default function ChronicleHubGodModeTool() {
       </Box>
 
       {/* 4-Tab Navigation Bar (44px+ touch targets, scrollable on mobile) */}
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+        <Button
+          variant="outlined"
+          size="small"
+          startIcon={copiedLink ? <CheckIcon fontSize="small" /> : <ContentCopyIcon fontSize="small" />}
+          onClick={handleCopyChronLink}
+          aria-label="Copy shareable deep link to this tab and query"
+          sx={{ minHeight: 44, fontFamily: MONO, fontSize: '0.76rem', fontWeight: 700, textTransform: 'none' }}
+        >
+          {copiedLink ? 'Link Copied' : 'Copy Deep Link'}
+        </Button>
+      </Box>
       <Box
         sx={{
+          mt: 1,
           mb: 2.25,
           borderRadius: 1.75,
           bgcolor: cardBg,
