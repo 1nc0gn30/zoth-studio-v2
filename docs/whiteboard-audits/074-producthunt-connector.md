@@ -77,3 +77,35 @@ The first guard-test edit corrupted `cockpit.py`'s class structure (an `edit_fil
 - No standing `:8139` listener exists (on-demand tool) — nothing to protect beyond the shared services.
 - Ephemeral `:18099` (verified repo-code server): probed, screenshotted, killed by socket-table-verified PID; port confirmed closed.
 - `:8094`, `:8799`, `:8188`, `:11434`, Studio `:3000` service, OBS (`pid=139364`): never signaled or reconfigured. Thermals nominal throughout.
+
+## 7. Post-Marathon Enhancement (`v1.1.1` — Shareable Checklist Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?checks=` deep-links the Product Hunt deck — a `Copy Share Link`
+  button (MUI, `>= 44px`, `Copied Share Link` feedback) under the export action bar builds the
+  URL from the live launch-readiness checklist via a new pure zero-dependency engine
+  module `src/utils/productHuntDeepLink.js` (mirrored byte-identically to
+  `server/product-hunt-deep-link.mjs` per the enforced parity test, wired into the `npm test`
+  chain as `test-product-hunt-deep-link`); one-shot prefill applies the validated checklist
+  (`gallery-1270x760|thumb-240x240|demo-video|maker-comment|schedule-pt|makers-linked`)
+  once on mount (defaults preserved when the param is absent), manual operator toggles win
+  after and are mirrored back to the URL via `replaceState`. Self-authored test caught a real
+  emission bug pre-commit (`?checks=` dangling on the empty set — now omitted). Deck version
+  advanced `1.1.0` → `1.1.1`; no Studio API schema changed, so no `test-serve.mjs` pin update
+  was required.
+- **Tests**: new `scripts/test-product-hunt-deep-link.mjs` (3 cases) pins mirror parity,
+  checklist allowlist, defaults, and link emission filtering.
+- **Verification**: `3/3` engine tests pass; `dist` rebuilt via `npm run build` (177
+  prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/tools/producthunt-connector` shows `overflowPx: 0`, `0` console errors, and live
+  prefill proven (`?checks=gallery-1270x760,demo-video` checks exactly those two readiness
+  items, `Copy Share Link` rendered); desktop/tablet/mobile screenshots visually inspected;
+  showcase `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
+  Egress note: the deep-link feature itself emits zero requests (identical request set with
+  and without `?checks=`), but the page carries 2 pre-existing `api.producthunt.com` badge
+  fetches (`featured.svg`, `product_review.svg`, both HTTP 200) from the on-demand `:8139`
+  iframe's server-rendered badge block — baseline tool behavior outside this diff, left
+  untouched to preserve the locked `v1` surface; flagged here for a future badge-owning
+  increment.

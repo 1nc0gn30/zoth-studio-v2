@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Box,
   Typography,
@@ -31,6 +31,7 @@ import {
   DISPLAY,
   rgba,
 } from '../sovereign';
+import { parseProductHuntDeepLink, buildProductHuntDeepLink, PRODUCT_HUNT_DEFAULT_CHECKS } from '../../utils/productHuntDeepLink';
 
 const ACCENT_DARK = '#DA552F';
 const ACCENT_LIGHT = '#B43B18';
@@ -205,14 +206,30 @@ How it works under the hood:
 I'd love honest feedback on the onboarding flow and which local connector you'd want built next.`,
   );
 
-  const [checkedIds, setCheckedIds] = useState({
-    'gallery-1270x760': true,
-    'thumb-240x240': true,
-    'demo-video': false,
-    'maker-comment': true,
-    'schedule-pt': false,
-    'makers-linked': true,
+  const [checkedIds, setCheckedIds] = useState(() => {
+    const base = {};
+    for (const it of CHECKLIST_ITEMS) base[it.id] = PRODUCT_HUNT_DEFAULT_CHECKS.indexOf(it.id) !== -1;
+    if (typeof window === 'undefined') return base;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (!params.has('checks')) return base;
+      const parsed = parseProductHuntDeepLink(window.location.search).checks;
+      const next = {};
+      for (const it of CHECKLIST_ITEMS) next[it.id] = parsed.indexOf(it.id) !== -1;
+      return next;
+    } catch {
+      return base;
+    }
   });
+
+  useEffect(() => {
+    try {
+      const ids = CHECKLIST_ITEMS.filter((it) => checkedIds[it.id]).map((it) => it.id);
+      window.history.replaceState(null, '', buildProductHuntDeepLink('', window.location.pathname, { checks: ids }));
+    } catch {
+      /* non-browser render — link stays unmirrored */
+    }
+  }, [checkedIds]);
 
   const taglineAnalysis = useMemo(() => analyzeTagline(tagline), [tagline]);
 
@@ -462,6 +479,11 @@ ${checklistMd}
       label: 'Download Kit Markdown',
       icon: <DownloadIcon fontSize="small" />,
       onClick: handleDownloadMd,
+    },
+    {
+      label: copied === 'link' ? 'Copied Share Link' : 'Copy Share Link',
+      icon: copied === 'link' ? <CheckIcon fontSize="small" /> : <ContentCopyIcon fontSize="small" />,
+      onClick: () => copy(buildProductHuntDeepLink(window.location.origin, window.location.pathname, { checks: CHECKLIST_ITEMS.filter((it) => checkedIds[it.id]).map((it) => it.id) }), 'link'),
     },
     {
       label: 'producthunt-connector on GitHub',
@@ -933,7 +955,7 @@ ${checklistMd}
         category="COMMERCE & LAUNCH · ZOTH-PH"
         title="Product Hunt Launch Kit Builder"
         subtitle="Character-enforced Product Hunt listing builder, deterministic tagline punchiness check, First Maker Comment editor, 12:01 AM PT checklist, and JSON/Markdown launch kit exporter."
-        version="1.1.0"
+        version="1.1.1"
         variant="bayer-field"
         accent={ACCENT_DARK}
         metrics={kpis}
