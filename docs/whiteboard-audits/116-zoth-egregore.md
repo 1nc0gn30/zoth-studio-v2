@@ -60,3 +60,36 @@
 | **Overall** | **9.7** | **PASS** |
 
 - No `X-Frame-Options` anywhere (rule — iframe embed); CSP `frame-ancestors` used instead.
+
+## Post-Marathon Enhancement (deck `v1.1.0` — Shareable Deliberation-View Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+Targets the standalone `:8147` workbench (`public/index.html`).
+
+- **Feature**: `?preset=&mode=` deep-links the deliberation workbench — a
+  `⧉ Copy View Link` button next to Convene Pantheon (own `btn-copy-view`
+  id, `addEventListener` wiring, Clipboard API with `execCommand` textarea
+  fallback) builds the URL from the live preset + mode select; one-shot
+  `__egregoreApplyView()` (consume-guarded via
+  `window.__egregoreViewConsumed`, runs in `DOMContentLoaded` after the
+  default consensus boot) applies only validated values (preset ∈
+  `consensus|design|security|motion`, mode ∈ `auto|probe|50|256|1000`)
+  through the app's own state (preset chips, prompt text, mode select) plus
+  a display-only `updateDeterministicRouting()` refresh. Prefill only —
+  never convenes, never dispatches, never touches keys. Pure
+  `public/egregore_share.js` UMD module (no DOM at import).
+- **Tests**: new `tests/test_egregore_share.mjs` (4 cases, `node --test`)
+  pins the allowlisted parser, the build→parse round trip, silent dropping
+  of invalid values, and the exact preset/mode lists. Full Python suite
+  `63/63` (`PYTHONPATH=src python3 -m pytest tests/ -q -p no:cacheprovider`).
+- **Verification**: `4/4` new tests pass; full suite `63/63` green;
+  ephemeral static staging on `:18168` (live `:8147` up; plain
+  `http.server` since the repo ships no port-flag server; torn down by
+  exact PID after) with HTTP 200 on `/index.html` and on
+  `?preset=security&mode=256`, which renders the security preset active
+  with its prompt, the 256 mode selected, and the Copy control visible;
+  settled captures at 1440×900 / 834×1112 / 390×844 show zero overflow,
+  zero console errors, zero external requests; all screenshots visually
+  inspected; committed as `144530d` and pushed to `origin/main`; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  (`169` rows).
