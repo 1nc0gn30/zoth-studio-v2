@@ -229,3 +229,33 @@ post-marathon enhancement; no locked score, verdict, or evidence row was modifie
   end-to-end download (`ghidra-inspection-report.md`) verified live against a
   temporary backend running the new code; showcase `data/tools.json`
   regenerated via `scripts/build-showcase-data.py` (`169` rows).
+
+## Post-Marathon Enhancement (deck `v1.1.0` — Shareable Tab-View Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+Targets the standalone `:8131` cockpit (`public/index.html`).
+
+- **Feature**: `?tab=` deep-links the five analysis views — a `⧉ Copy View
+  Link` chip in the tab row (own `btn-copy-view` id, `addEventListener`
+  wiring, Clipboard API with `execCommand` textarea fallback) builds the
+  URL from the live tab; one-shot `applyGhidraViewFromURL()`
+  (consume-guarded via `window.__ghidraViewConsumed`) applies the
+  allowlisted tab through a real `.click()` on the app's own tab button.
+  Prefill only — never loads a binary. Pure `public/ghidra_share.js` UMD
+  module (no DOM at import). The shared `.tab-btn` selector was scoped to
+  `.tab-btn:not(#btn-copy-view)` so the chip can never hijack tab state.
+- **Tests**: new `tests/test_ghidra_share.mjs` (4 cases, `node --test`)
+  pins the allowlisted parser, minimal-URL emission (default tab omitted),
+  the build→parse round trip, and the exact five-tab list. Full Python
+  suite `30/30` (`PYTHONPATH=src python3 -m pytest tests/ -q
+  -p no:cacheprovider`).
+- **Verification**: `4/4` new tests pass; full suite `30/30` green;
+  ephemeral staging on `:18167` (no live `:8131` daemon up; torn down by
+  exact PID after) with HTTP 200 on `/index.html` and on
+  `?tab=hex-panel`, which renders the Hex Dump panel active with the Copy
+  control visible; settled captures at 1440×900 / 834×1112 / 390×844 show
+  zero overflow, zero console errors, zero external requests; all
+  screenshots visually inspected; committed as `e80dce3` and pushed to the
+  personal fork (`origin`, after a `403` from `NullAITech` — same standing
+  pattern as the vault/webchat repos); showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
