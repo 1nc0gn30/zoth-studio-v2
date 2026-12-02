@@ -62,6 +62,34 @@ not audit evidence).
   full Contrast studio (9.23:1 live ratio, simulators, palettes),
   no overflow, CSP-active fonts/styles, zero console errors.
 
+## Post-Marathon Enhancement (`v2.6.0` — Shareable ?fg=&bg= View Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+
+- **Feature**: `?fg=`/`?bg=` deep-links the studio — a `⧉ Copy link` button
+  in the header toolbar (own `copyViewLinkBtn` id, `addEventListener`
+  wiring, zero inline handlers) builds the URL from live `state`;
+  `applyViewFromURL()` (consume-guarded via `window.__viewConsumed`, runs
+  after deck init) applies only `validReplayHex`-allowlisted colors
+  (`#rgb`/`#rrggbb`/`#rrggbbaa`) then calls the app's own `updateStudio()`.
+  Prefill only — no export, no auto-run. Clipboard API with `execCommand`
+  textarea fallback; `server.py --status` version pin `2.5.0` → `2.6.0`.
+- **Tests**: new `tests/test_view_links.js` (5 cases, `node --test`) pins
+  the hex allowlist, the one-shot applier (valid apply + `updateStudio`
+  call; invalid ignored; consume guard), the copy control + wiring + no
+  inline handler on the button, and the `2.6.0` pins. Full Python suite
+  `72/72` green (`PYTHONPATH=src python3 -m pytest -q`).
+- **Verification**: `5/5` new tests pass; full suite `72/72` green;
+  ephemeral staging on `:8571` (HTTP 200 on `/` and on a prefilled
+  `?fg=&bg=` URL, torn down after; standing daemons untouched); one
+  transient desktop-run 404 did not reproduce on re-probe; settled captures
+  at 1440×900 / 834×1112 / 390×844 show the prefilled `#C9A227`/`#0B0B0F`
+  pair at 8.12:1 PASS AAA with the Copy link control visible, zero
+  overflow, zero console errors; Google Fonts requests are pre-existing
+  page assets, untouched; all screenshots visually inspected; committed as
+  `343dc29` and pushed to `origin/main`; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
+
 ## Residual Notes
 
 - Health `version: "0.1.0"` vs package `2.5.0`: flagged, not changed.
