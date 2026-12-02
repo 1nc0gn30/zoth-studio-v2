@@ -80,3 +80,39 @@ published_done 169 / sync_drift 0`, public showcase
 broadcast/services units were never touched; their fixes ride their
 next natural restarts. Blocked pushes, archived upstreams, and
 owner-decision items are recorded per-report and in MARATHON-STATE.
+
+## Post-Marathon Enhancement (deck `v1.1.0` — Shareable View-Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+Targets the standalone `:8145` workstation (`public/index.html`). The `1.2.0`
+pins (package, JSON-LD, ISO filenames) name the immutable Live ISO release
+and were deliberately left untouched.
+
+- **Feature**: `?mood=&tab=` deep-links the Azoth mood + onboarding guide —
+  a `⧉ LINK` chip in the mood row (own `btn-copy-view` id, `addEventListener`
+  wiring, Clipboard API with `execCommand` textarea fallback) builds the URL
+  from the live active mood + guide tab; one-shot
+  `applyLiteViewFromURL()` (consume-guarded via
+  `window.__liteViewConsumed`, runs at the end of `init()` after all
+  workbench inits) applies only validated values (mood ∈ the 6
+  `data-mood` ids, tab ∈ the 5 `data-tab` ids) through real control
+  `.click()`s (the app's own handlers). Prefill only — never dispatches.
+  Pure `public/lite_share.js` UMD module (no DOM at import). The copy chip
+  carries no `data-mood`, so the mood toggle handler ignores it.
+- **Tests**: new `tests/test_lite_share.mjs` (4 cases, `node --test`) pins
+  the allowlisted parser (incl. strict id-vs-label matching), minimal-URL
+  emission with defaults omitted, the build→parse round trip, and the exact
+  mood/tab lists. One self-authored expectation was wrong on first run
+  (`?mood=guard` is *not* valid — labels are not ids); the implementation
+  was correct, the test was fixed, never the code. Full existing suite
+  `11/11` (`node --test tests/zothos-lite.test.mjs`).
+- **Verification**: `4/4` new tests pass; existing suite `11/11` green;
+  ephemeral staging on `:18169` (live `:8145` up and untouched, torn down
+  by exact PID after) with HTTP 200 on `/index.html` and on
+  `?mood=ALERT&tab=tabAI`, which renders the GUARD mood chip active with
+  its readout plus guide tab 2 selected with its panel; settled captures
+  at 1440×900 / 834×1112 / 390×844 show zero overflow, zero console errors,
+  only pre-existing Google Fonts requests; all screenshots visually
+  inspected; committed as `57ad064` and pushed to `origin/main`; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  (`169` rows).

@@ -18,6 +18,7 @@ import CheckIcon from '@mui/icons-material/Check';
 import DownloadIcon from '@mui/icons-material/Download';
 import SovereignBand from '../sovereign/SovereignBand.jsx';
 import { SovereignEyebrow } from '../sovereign/typography.jsx';
+import { parseSovereignBridgeDeepLink, buildSovereignBridgeDeepLink } from '../../utils/sovereignBridgeDeepLink';
 import { useCopy, downloadJson } from '../sovereign/hooks.js';
 import { isLocalRuntime } from '../../utils/sovereignRuntime';
 import { normalizeBridgeChannels } from '../../utils/busMonitorEngine';
@@ -146,7 +147,27 @@ export default function SovereignBridgeGodModeTool({ tool }) {
   }, [isDark]);
 
   const [channels, setChannels] = useState(DEFAULT_ADAPTERS);
-  const [selectedChannel, setSelectedChannel] = useState(isZothRelay ? 'webhook' : 'signal');
+  const getInitialSearch = () => {
+    try {
+      const s = window.location.search;
+      if (s && s.length > 1) return s;
+      const nav = performance.getEntriesByType('navigation')[0];
+      if (nav && nav.name) return new URL(nav.name).search || '';
+    } catch {
+      /* fall through to empty */
+    }
+    return '';
+  };
+  const [selectedChannel, setSelectedChannel] = useState(() => {
+    if (typeof window === 'undefined') return isZothRelay ? 'webhook' : 'signal';
+    try {
+      const qs = getInitialSearch();
+      if (!new URLSearchParams(qs).has('channel')) return isZothRelay ? 'webhook' : 'signal';
+      return parseSovereignBridgeDeepLink(qs).channel;
+    } catch {
+      return isZothRelay ? 'webhook' : 'signal';
+    }
+  });
   const [recipient, setRecipient] = useState(
     isZothRelay ? 'http://127.0.0.1:8102/webhook' : defaultRecipientForChannel('signal')
   );
@@ -214,10 +235,29 @@ export default function SovereignBridgeGodModeTool({ tool }) {
   }, []);
 
   useEffect(() => {
+    try {
+      const qs = typeof window === 'undefined' ? '' : window.location.search;
+      if (new URLSearchParams(qs).has('channel')) {
+        const parsed = parseSovereignBridgeDeepLink(qs);
+        setSelectedChannel(parsed.channel);
+        setRecipient(defaultRecipientForChannel(parsed.channel));
+        return;
+      }
+    } catch {
+      /* fall through to defaults */
+    }
     const chId = isZothRelay ? 'webhook' : 'signal';
     setSelectedChannel(chId);
     setRecipient(defaultRecipientForChannel(chId));
   }, [isZothRelay]);
+
+  useEffect(() => {
+    try {
+      window.history.replaceState(null, '', buildSovereignBridgeDeepLink('', window.location.pathname, { channel: selectedChannel }));
+    } catch {
+      /* non-browser render — link stays unmirrored */
+    }
+  }, [selectedChannel]);
 
   useEffect(() => {
     if (!isLocalRuntime()) {
@@ -576,6 +616,24 @@ export default function SovereignBridgeGodModeTool({ tool }) {
             }}
           >
             {copied === 'cli' ? 'CLI Copied' : 'Copy CLI Command'}
+          </Button>
+
+          <Button
+            size="small"
+            variant="outlined"
+            onClick={() => copy(buildSovereignBridgeDeepLink(window.location.origin, window.location.pathname, { channel: selectedChannel }), 'link')}
+            startIcon={copied === 'link' ? <CheckIcon sx={{ fontSize: 15 }} /> : <ContentCopyIcon sx={{ fontSize: 15 }} />}
+            sx={{
+              minHeight: 44,
+              fontFamily: mono,
+              fontSize: '0.72rem',
+              fontWeight: 800,
+              textTransform: 'none',
+              color: pal.inkPrimary,
+              borderColor: pal.border,
+            }}
+          >
+            {copied === 'link' ? 'Copied Share Link' : 'Copy Share Link'}
           </Button>
 
           <Button
