@@ -229,3 +229,33 @@ All P0, P1, and P2 findings documented in Sections 1–4 have been resolved, bui
 | `/workstations/connectors?theme=dark` | `820×1180` | `connectors-dark-tablet-{top,tab0,footer}.jpg` | `0` | `0` | `0` | `0` | `0` | `1` | Clean 2×2 KPI grid & scrollable tabs |
 | `/workstations/connectors?theme=dark` | `1440×900` | `connectors-dark-desktop-{top,tab0,tab1,tab2,tab3,tab1-body,tab2-body,tab3-body,docs,footer}.jpg` | `0` | `0` | `0` | `0` | `0` | `1` | All 4 tabs, live RTTs, `${ENV_VAR}` config forge & exports verified |
 | `/tools/connectors?theme=light` | `1440×900` | `tools_connectors-light-desktop-top.jpg` | `0` | `0` | `0` | `0` | `0` | `1` | Prerendered alias parity with `/workstations/connectors`, `FAQPage` present |
+
+## 7. Post-Marathon Enhancement (`v2.4.0` — Shareable Tab+Filter+Probe Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?tab=&filter=&q=&port=` deep-links the Connectors Hub — a `Copy Deep
+  Link` button (MUI, `>= 44px`, `Copied` feedback) in the header action row builds the
+  URL from the live tab + status filter + search + custom probe port via new pure
+  engine helpers `parseConnectorsDeepLink` / `buildConnectorsDeepLink` in
+  `src/utils/connectorsEngine.js` (mirrored byte-identical to
+  `server/connectors-engine.mjs` per the enforced parity test); one-shot prefill
+  applies the validated tab (0–3), filter (`ALL|ONLINE|OFFLINE`), `200`-char query,
+  and loopback-validated probe port (1024–65535) once on mount, manual input wins
+  after. Serve-test connectors pin advanced to `schemaVersion 2.4.0` alongside.
+- **Tests**: 2 new `node --test` cases in `scripts/test-connectors-engine.mjs` pin tab
+  range, filter allowlist, query cap, port-range validation, defaults, and link
+  emission filtering.
+- **Verification**: `8/8` engine tests pass; `dist` rebuilt via `npm run build`
+  (177 prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`)
+  of live `:3000/workstations/connectors` shows `overflowPx: 0`, `0` console errors,
+  `0` non-loopback requests, and live prefill proven
+  (`?tab=1&filter=ONLINE&q=ollama&port=11434` selects the MCP & Loopback Bridges tab
+  with probe port `11434`); desktop/tablet/mobile + scrolled deck screenshots visually
+  inspected; showcase `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  (`169` rows).
+- **Environment note**: the deck subtitle (`v2.3.0`) renders the live `:3000` API's
+  `schemaVersion`, and the standing `:3000` server still runs pre-bump code — the repo,
+  `dist`, and serve-test pins are at `2.4.0`; the subtitle flips on the next `:3000`
+  restart (owner scheduled, never restarted mid-stream).

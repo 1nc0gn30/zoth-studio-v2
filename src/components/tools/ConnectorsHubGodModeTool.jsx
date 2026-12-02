@@ -51,6 +51,8 @@ import {
   buildConnectorsJsonExport,
   buildConnectorsMarkdownExport,
   buildConnectorsCsvExport,
+  parseConnectorsDeepLink,
+  buildConnectorsDeepLink,
 } from '../../utils/connectorsEngine';
 
 const MONO = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
@@ -228,6 +230,33 @@ export default function ConnectorsHubGodModeTool() {
       aliveRef.current = false;
     };
   }, [refreshConnectors]);
+
+  // One-shot deep-link prefill (?tab=&filter=&q=&port=): validated tab, status
+  // filter, search query, and loopback probe port; manual input wins after.
+  const connLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (connLinkConsumed.current) return;
+    connLinkConsumed.current = true;
+    try {
+      const link = parseConnectorsDeepLink(window.location.search);
+      if (link.tab !== 0) setActiveTab(link.tab);
+      if (link.filter !== 'ALL') setStatusFilter(link.filter);
+      if (link.q) setSearchQuery(link.q);
+      if (link.port) setCustomPort(link.port);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyConnLink = () => {
+    try {
+      const url = buildConnectorsDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { tab: activeTab, filter: statusFilter, q: searchQuery, port: customPort }
+      );
+      copyWithFeedback(url, 'deep-link');
+    } catch {}
+  };
 
   const summary = useMemo(() => computeConnectorSummary(snapshot), [snapshot]);
   const isLive = snapshot.mode === 'loopback-live' && Boolean(snapshot.liveApiReachable);
@@ -474,6 +503,22 @@ export default function ConnectorsHubGodModeTool() {
               }}
             >
               {loading ? 'Probing…' : 'Refresh All'}
+            </Button>
+            <Button
+              variant="outlined"
+              startIcon={copiedKey === 'deep-link' ? <CheckIcon /> : <ContentCopyIcon />}
+              onClick={handleCopyConnLink}
+              aria-label="Copy shareable deep link to this tab, filter, search, and probe port"
+              sx={{
+                minHeight: 44,
+                px: 2,
+                fontFamily: MONO,
+                fontSize: '0.78rem',
+                fontWeight: 800,
+                textTransform: 'none',
+              }}
+            >
+              {copiedKey === 'deep-link' ? 'Link Copied' : 'Copy Deep Link'}
             </Button>
           </Stack>
         </Box>

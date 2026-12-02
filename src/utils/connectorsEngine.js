@@ -12,7 +12,7 @@
  *  - Honest offline browser fallback with zero fabricated latency or live telemetry
  */
 
-export const CONNECTORS_SCHEMA_VERSION = '2.3.0';
+export const CONNECTORS_SCHEMA_VERSION = '2.4.0';
 
 export const ALLOWED_LOOPBACK_HOSTS = Object.freeze([
   '127.0.0.1',
@@ -987,4 +987,50 @@ export function buildConnectorsCsvExport(snapshot) {
   }
 
   return `${rows.join('\n')}\n`;
+}
+
+export const CONNECTOR_TAB_COUNT = 4;
+export const CONNECTOR_QUERY_CAP = 200;
+
+function validProbePort(value) {
+  if (typeof value !== 'string' && typeof value !== 'number') return null;
+  const raw = String(value).trim();
+  if (!/^\d{4,5}$/.test(raw)) return null;
+  const port = Number(raw);
+  if (!Number.isInteger(port) || port < 1024 || port > 65535) return null;
+  return String(port);
+}
+
+export function parseConnectorsDeepLink(search) {
+  const out = { tab: 0, filter: 'ALL', q: '', port: null };
+  let params = null;
+  try {
+    params = new URLSearchParams(String(search || ''));
+  } catch {
+    return out;
+  }
+  const t = Number.parseInt(params.get('tab') || '', 10);
+  if (Number.isInteger(t) && t >= 0 && t < CONNECTOR_TAB_COUNT) out.tab = t;
+  const f = String(params.get('filter') || '').toUpperCase();
+  if (f === 'ALL' || f === 'ONLINE' || f === 'OFFLINE') out.filter = f;
+  const q = String(params.get('q') || '').slice(0, CONNECTOR_QUERY_CAP);
+  if (q) out.q = q;
+  const port = validProbePort(params.get('port') || '');
+  if (port) out.port = port;
+  return out;
+}
+
+export function buildConnectorsDeepLink(origin, pathname, opts = {}) {
+  const q = new URLSearchParams();
+  const t = Number.parseInt(String(opts.tab), 10);
+  if (Number.isInteger(t) && t >= 0 && t < CONNECTOR_TAB_COUNT) q.set('tab', String(t));
+  const f = String(opts.filter || '').toUpperCase();
+  if ((f === 'ONLINE' || f === 'OFFLINE') && f !== 'ALL') q.set('filter', f);
+  else if (f === 'ALL') { /* default omitted */ }
+  const query = String(opts.q || '').slice(0, CONNECTOR_QUERY_CAP);
+  if (query) q.set('q', query);
+  const port = validProbePort(opts.port || '');
+  if (port) q.set('port', port);
+  const qs = q.toString();
+  return `${String(origin || '')}${String(pathname || '')}${qs ? `?${qs}` : ''}`;
 }

@@ -24,6 +24,9 @@ import {
   buildConnectorsJsonExport,
   buildConnectorsMarkdownExport,
   buildConnectorsCsvExport,
+  CONNECTOR_TAB_COUNT,
+  parseConnectorsDeepLink,
+  buildConnectorsDeepLink,
 } from '../src/utils/connectorsEngine.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -35,7 +38,7 @@ test('connectorsEngine.js and server/connectors-engine.mjs are byte-identical', 
   const clientBytes = fs.readFileSync(path.join(rootDir, 'src/utils/connectorsEngine.js'));
   const serverBytes = fs.readFileSync(path.join(rootDir, 'server/connectors-engine.mjs'));
   assert.equal(Buffer.compare(clientBytes, serverBytes), 0, 'Client and server Connectors engines must remain byte-identical');
-  assert.equal(CONNECTORS_SCHEMA_VERSION, '2.3.0');
+  assert.equal(CONNECTORS_SCHEMA_VERSION, '2.4.0');
   assert.equal(AI_PROVIDER_CONNECTORS.length, 4);
   assert.equal(AGENT_HARNESS_CONNECTORS.length, 6);
   assert.equal(ZOTH_BRIDGE_CONNECTORS.length, 8);
@@ -245,4 +248,17 @@ test('JSON, Markdown, and formula-neutralized CSV exporters redact paths and neu
   assert.ok(csvOut.includes("'=EVIL_BRIDGE()"));
   assert.ok(csvOut.includes("'+INJECT"));
   assert.ok(!csvOut.includes(FAKE_HOME));
+});
+
+test('parseConnectorsDeepLink validates tab, filter, query cap, and loopback port', () => {
+  assert.deepEqual(parseConnectorsDeepLink('?tab=1&filter=online&q=ollama&port=11434'), { tab: 1, filter: 'ONLINE', q: 'ollama', port: '11434' });
+  assert.deepEqual(parseConnectorsDeepLink('?tab=9&filter=xx&q=&port=80'), { tab: 0, filter: 'ALL', q: '', port: null });
+  assert.deepEqual(parseConnectorsDeepLink(''), { tab: 0, filter: 'ALL', q: '', port: null });
+  assert.equal(parseConnectorsDeepLink('?q=' + 'a'.repeat(300)).q.length, 200);
+  assert.equal(CONNECTOR_TAB_COUNT, 4);
+});
+
+test('buildConnectorsDeepLink emits only validated tab, filter, query, and port params', () => {
+  assert.equal(buildConnectorsDeepLink('http://127.0.0.1:3000', '/workstations/connectors', { tab: 1, filter: 'ONLINE', q: 'ollama', port: '11434' }), 'http://127.0.0.1:3000/workstations/connectors?tab=1&filter=ONLINE&q=ollama&port=11434');
+  assert.equal(buildConnectorsDeepLink('http://x', '/w', { tab: 9, filter: 'xx', q: '', port: '80' }), 'http://x/w');
 });
