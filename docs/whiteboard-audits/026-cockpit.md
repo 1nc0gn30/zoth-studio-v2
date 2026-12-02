@@ -212,3 +212,26 @@ Command: `cd ~/NullAITech/zoth-studio-v2 && npm test` → **`exit 0`**:
 | `/workstations/cockpit?theme=dark` (`capture.mjs --wait 3400`) | `/tmp/whiteboard-audit-026-v2/dark-settled/workstations_cockpit_theme_dark_mobile.jpg` | `/tmp/whiteboard-audit-026-v2/dark-settled/workstations_cockpit_theme_dark_tablet.jpg` | `/tmp/whiteboard-audit-026-v2/dark-settled/workstations_cockpit_theme_dark_desktop.jpg` | `overflowPx: 0`, `errors: []`, `imgsMissingAlt: 0`, Obsidian Dark hero + eager Cockpit deck live (`30/88`). |
 | `/tools/cockpit?theme=dark` (`capture.mjs --wait 3400`) | `/tmp/whiteboard-audit-026-v2/dark-settled/tools_cockpit_theme_dark_mobile.jpg` | `/tmp/whiteboard-audit-026-v2/dark-settled/tools_cockpit_theme_dark_tablet.jpg` | `/tmp/whiteboard-audit-026-v2/dark-settled/tools_cockpit_theme_dark_desktop.jpg` | `overflowPx: 0`, `errors: []`, `imgsMissingAlt: 0`, zero blank lazy-chunk state. |
 | Interactive 4-Tab Deck & Footer (`verify_cockpit.mjs`) | `cockpit-tab0-{light,dark}-mobile.jpg` | `cockpit-tab0-{light,dark}-tablet.jpg` | `cockpit-tab0-{light,dark}-desktop.jpg`, `cockpit-tab1-fleet-{light,dark}.jpg`, `cockpit-tab2-palette-{light,dark}.jpg`, `cockpit-tab3-export-{light,dark}.jpg`, `cockpit-docs-footer-{light,dark}.jpg` | Verified live CPU/RAM/Disk/Thermal/GPU/Daemons (Tab 0), 88-port filterable Fleet Matrix (Tab 1), 136-entry Command Palette (Tab 2), Sanitized JSON/MD/CSV Export + high-contrast `ZOTH STUDIO` watermark (Tab 3), single Coffee + Solana buttons & Neal Frazier Tech attribution in Footer; `externalReqs: []`, `deckSmallTargets: 0`, `unlabeledInputs: 0`, `lowContrastCount: 0` settled across Light & Dark. |
+
+## 7. Post-Marathon Enhancement (`v2.4.0` — Shareable Tab+Query Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?tab=&q=` deep-links the Cockpit deck — a `Copy Deep Link` button
+  (MUI, `>= 44px`, `Copied` feedback) in the header action row builds the URL from the
+  live tab + fleet/palette query via new pure engine helpers `parseCockpitDeepLink` /
+  `buildCockpitDeepLink` in `src/utils/cockpitEngine.js` (mirrored byte-identical to
+  `server/cockpit-engine.mjs` per the enforced parity test); one-shot prefill applies
+  the validated tab (0–3) and `200`-char query (shared into fleet + palette inputs) once
+  on mount, manual operator input wins after. Serve-test cockpit pin advanced to
+  `schemaVersion 2.4.0` alongside.
+- **Tests**: 2 new `node --test` cases in `scripts/test-cockpit-engine.mjs` pin tab
+  range, query cap, defaults, and link emission filtering.
+- **Verification**: `9/9` engine tests pass; `dist` rebuilt via `npm run build`
+  (177 prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`)
+  of live `:3000/workstations/cockpit` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?tab=2&q=fleet` selects the Command
+  Palette tab with the `fleet` query); desktop/tablet/mobile + scrolled deck
+  screenshots visually inspected; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).

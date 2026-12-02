@@ -11,7 +11,7 @@
  *  - Sanitized JSON, Markdown, and formula-injection-neutralized CSV diagnostic snapshot exporters
  */
 
-export const COCKPIT_SCHEMA_VERSION = '2.3.0';
+export const COCKPIT_SCHEMA_VERSION = '2.4.0';
 
 const HOME_URI_RE = /file:\/\/\/(?:home|Users)\/[A-Za-z0-9._-]+\//gi;
 const HOME_PATH_RE = /\/(?:home|Users)\/[A-Za-z0-9._-]+\//g;
@@ -623,4 +623,32 @@ export function buildCockpitCsvReport(fleetServices = []) {
     );
   }
   return rows.join('\n');
+}
+
+export const COCKPIT_TAB_COUNT = 4;
+export const COCKPIT_QUERY_CAP = 200;
+
+export function parseCockpitDeepLink(search) {
+  const out = { tab: 0, q: '' };
+  let params = null;
+  try {
+    params = new URLSearchParams(String(search || ''));
+  } catch {
+    return out;
+  }
+  const t = Number.parseInt(params.get('tab') || '', 10);
+  if (Number.isInteger(t) && t >= 0 && t < COCKPIT_TAB_COUNT) out.tab = t;
+  const q = String(params.get('q') || '').slice(0, COCKPIT_QUERY_CAP);
+  if (q) out.q = q;
+  return out;
+}
+
+export function buildCockpitDeepLink(origin, pathname, opts = {}) {
+  const q = new URLSearchParams();
+  const t = Number.parseInt(String(opts.tab), 10);
+  if (Number.isInteger(t) && t >= 0 && t < COCKPIT_TAB_COUNT) q.set('tab', String(t));
+  const query = String(opts.q || '').slice(0, COCKPIT_QUERY_CAP);
+  if (query) q.set('q', query);
+  const qs = q.toString();
+  return `${String(origin || '')}${String(pathname || '')}${qs ? `?${qs}` : ''}`;
 }

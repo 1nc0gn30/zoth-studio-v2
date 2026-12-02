@@ -73,7 +73,7 @@ try {
   r = await req('/api/studio/chronicle/search?q=chronicle&limit=5');
   check('Chronicle search GET 200 JSON (no /home/ leak)', r.status === 200 && /"conversations":\[/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status} ${r.body.slice(0, 140)}`);
   r = await req('/api/studio/cockpit');
-  check('Cockpit API 200 JSON (host, fleet, daemons, no /home/ leak)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"schemaVersion":"2.3.0"/.test(r.body) && /"host":\{/.test(r.body) && /"fleet":\{/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status} ${r.body.slice(0, 140)}`);
+  check('Cockpit API 200 JSON (host, fleet, daemons, no /home/ leak)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"schemaVersion":"2.4.0"/.test(r.body) && /"host":\{/.test(r.body) && /"fleet":\{/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status} ${r.body.slice(0, 140)}`);
   r = await req('/api/studio/cockpit', { headers: { Host: 'evil.example.invalid' } });
   check('Cockpit GET DNS-rebinding blocked (403)', r.status === 403 && /Untrusted host blocked/.test(r.body), `${r.status} ${r.body.slice(0, 80)}`);
   r = await req('/api/studio/cyberpunk-hud');

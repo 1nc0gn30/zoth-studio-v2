@@ -6,6 +6,9 @@ import { fileURLToPath } from 'node:url';
 
 import {
   COCKPIT_SCHEMA_VERSION,
+  COCKPIT_TAB_COUNT,
+  parseCockpitDeepLink,
+  buildCockpitDeepLink,
   DEFAULT_OPERATOR_ACTIONS,
   sanitizeCockpitText,
   sanitizeCockpitPayload,
@@ -34,7 +37,7 @@ test('cockpitEngine.js and server/cockpit-engine.mjs are byte-identical', () => 
   const clientBytes = fs.readFileSync(path.join(rootDir, 'src/utils/cockpitEngine.js'));
   const serverBytes = fs.readFileSync(path.join(rootDir, 'server/cockpit-engine.mjs'));
   assert.equal(Buffer.compare(clientBytes, serverBytes), 0, 'Client and server Cockpit engines must stay byte-identical');
-  assert.equal(COCKPIT_SCHEMA_VERSION, '2.3.0');
+  assert.equal(COCKPIT_SCHEMA_VERSION, '2.4.0');
 });
 
 test('sanitizeCockpitText & sanitizeCockpitPayload redact /home/, /Users/, file:///home/, control chars, and secret shapes', () => {
@@ -201,10 +204,23 @@ test('JSON, Markdown, and CSV exporters redact home paths and neutralize spreads
   const jsonStr = buildCockpitJsonSnapshot(snap);
   assert.ok(!jsonStr.includes(FAKE_HOME));
   const parsed = JSON.parse(jsonStr);
-  assert.equal(parsed.schemaVersion, '2.3.0');
+  assert.equal(parsed.schemaVersion, '2.4.0');
 
   const md = buildCockpitMarkdownReport(snap);
   assert.ok(md.includes('# The Cockpit // Sovereign Operator Diagnostic Snapshot'));
   assert.ok(md.includes('Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Platform'));
   assert.ok(!md.includes(FAKE_HOME));
+});
+
+test('parseCockpitDeepLink validates tab range and caps query', () => {
+  assert.deepEqual(parseCockpitDeepLink('?tab=2&q=fleet'), { tab: 2, q: 'fleet' });
+  assert.deepEqual(parseCockpitDeepLink('?tab=9&q=x'), { tab: 0, q: 'x' });
+  assert.deepEqual(parseCockpitDeepLink(''), { tab: 0, q: '' });
+  assert.equal(parseCockpitDeepLink('?q=' + 'a'.repeat(300)).q.length, 200);
+  assert.equal(COCKPIT_TAB_COUNT, 4);
+});
+
+test('buildCockpitDeepLink emits only validated tab and query params', () => {
+  assert.equal(buildCockpitDeepLink('http://127.0.0.1:3000', '/workstations/cockpit', { tab: 2, q: 'fleet' }), 'http://127.0.0.1:3000/workstations/cockpit?tab=2&q=fleet');
+  assert.equal(buildCockpitDeepLink('http://x', '/w', { tab: 9, q: '' }), 'http://x/w');
 });

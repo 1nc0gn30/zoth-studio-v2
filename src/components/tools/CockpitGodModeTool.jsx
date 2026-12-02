@@ -40,6 +40,8 @@ import {
   buildCockpitJsonSnapshot,
   buildCockpitMarkdownReport,
   buildCockpitCsvReport,
+  parseCockpitDeepLink,
+  buildCockpitDeepLink,
 } from '../../utils/cockpitEngine';
 
 const MONO = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
@@ -173,6 +175,34 @@ export default function CockpitGodModeTool() {
     }, 8000);
     return () => clearInterval(id);
   }, [autoPoll, refreshTelemetry]);
+
+  // One-shot deep-link prefill (?tab=&q=): validated tab + fleet/palette query;
+  // manual operator input wins after.
+  const cockpitLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (cockpitLinkConsumed.current) return;
+    cockpitLinkConsumed.current = true;
+    try {
+      const link = parseCockpitDeepLink(window.location.search);
+      if (link.tab !== 0) setActiveTab(link.tab);
+      if (link.q) {
+        setFleetQuery(link.q);
+        setPaletteQuery(link.q);
+      }
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyCockpitLink = () => {
+    try {
+      const url = buildCockpitDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { tab: activeTab, q: activeTab === 2 ? paletteQuery : fleetQuery }
+      );
+      copyWithFeedback(url, 'deep-link');
+    } catch {}
+  };
 
   const isLive = snapshot.mode === 'loopback-live' && Boolean(snapshot.host);
   const host = snapshot.host;
@@ -326,6 +356,25 @@ export default function CockpitGodModeTool() {
         </Box>
 
         <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap>
+          <Button
+            type="button"
+            variant="outlined"
+            startIcon={copiedKey === 'deep-link' ? <CheckIcon sx={{ fontSize: 16 }} /> : <ContentCopyIcon sx={{ fontSize: 16 }} />}
+            onClick={handleCopyCockpitLink}
+            aria-label="Copy shareable deep link to this tab and query"
+            sx={{
+              minHeight: 44,
+              px: 1.75,
+              fontFamily: MONO,
+              fontSize: '0.74rem',
+              fontWeight: 800,
+              textTransform: 'none',
+              color: tk.ink,
+              borderColor: tk.border,
+            }}
+          >
+            {copiedKey === 'deep-link' ? 'Link Copied' : 'Copy Deep Link'}
+          </Button>
           <Button
             type="button"
             variant={autoPoll ? 'contained' : 'outlined'}
