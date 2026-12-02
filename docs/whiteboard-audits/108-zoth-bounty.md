@@ -64,3 +64,37 @@
 | **Overall** | **9.7** | **PASS** |
 
 - No `X-Frame-Options` anywhere (rule — iframe embed); CSP `frame-ancestors` used instead.
+
+## Post-Marathon Enhancement (deck `v1.1.0` — Shareable View-Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+Targets the standalone `:9494` workstation (`public/index.html`).
+
+- **Feature**: `?view=` deep-links the board filter — a `⧉ Copy View Link`
+  button in the toolbar (own `btn-copy-view` id, `addEventListener` wiring
+  via a second delegated document handler that only matches
+  `#btn-copy-view`, Clipboard API with `execCommand` textarea fallback)
+  builds the URL from the live `CURRENT_FILTER`; one-shot
+  `applyBountyViewFromURL()` (consume-guarded via
+  `window.__bountyViewConsumed`, runs in `loadState().finally(...)` after
+  the initial roster load) applies the allowlisted view through the app's
+  own `setFilter()`. Prefill only — pure client-side view state, no POST.
+  Pure `public/bounty_share.js` UMD module (no DOM at import).
+- **Tests**: new `tests/test_bounty_share.mjs` (4 cases, `node --test`)
+  pins the view allowlist, link emission, the build→parse round trip, and
+  the exact six-filter list. Full pytest `5/6` green with one pre-existing
+  environmental failure (`test_post_guards_413_400_and_scan_traversal`
+  expects a scan to run, but the repo's own thermal guard refuses scans
+  above 68 °C and the laptop was genuinely hot at 69–71 °C — verified the
+  failure reproduces with this diff stashed; the guard is working as
+  designed and was left untouched). Node suite `4/4` green.
+- **Verification**: `4/4` new tests pass; ephemeral staging on `:18167`
+  (live `:9494` up and untouched, torn down by exact PID after) with HTTP
+  200 on `/index.html` and on `?view=ongoing`, which renders the Ongoing
+  tab active with the filtered board and the Copy control visible;
+  settled captures at 1440×900 / 834×1112 / 390×844 show zero overflow,
+  zero console errors, only pre-existing Google Fonts requests; all
+  screenshots visually inspected; committed as `ff5b81f` and pushed to
+  `origin/main` (the `[zoth-ci-gate]` pre-push hook passed on a cooler
+  re-run); showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
