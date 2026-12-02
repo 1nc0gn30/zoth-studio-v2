@@ -117,7 +117,7 @@ try {
   r = await req('/api/studio/github/audit', { method: 'POST', headers: { Origin: base, 'Content-Type': 'application/json' }, body: JSON.stringify({ repo: 'demo-repo', remoteText: 'origin\thttps://github.com/NullAITech/demo-repo.git (fetch)\npersonal\thttps://github.com/1nc0gn30/demo-repo.git (fetch)', statusText: '# branch.head main\n# branch.ab +0 -0', logText: 'a1b2c3d feat(core): add offline audit\n# /home/operator/secret' }) });
   check('GitHub Studio offline audit POST 200 JSON (0 /home/ leaks)', r.status === 200 && /"ok":true/.test(r.body) && /"dualOrgReady":true/.test(r.body) && /"redacted":true/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status} ${r.body.slice(0, 160)}`);
   r = await req('/api/studio/ide');
-  check('IDE API GET 200 JSON (LIVE_HOST_WORKSPACE, 0 /home/ leaks)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"mode":"LIVE_HOST_WORKSPACE"/.test(r.body) && /"version":"2.3.0"/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status} ${r.body.slice(0, 160)}`);
+  check('IDE API GET 200 JSON (LIVE_HOST_WORKSPACE, 0 /home/ leaks)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"mode":"LIVE_HOST_WORKSPACE"/.test(r.body) && /"version":"2.4.0"/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status} ${r.body.slice(0, 160)}`);
   r = await req('/api/studio/ide/status');
   check('IDE status alias GET 200 JSON (0 /home/ leaks)', r.status === 200 && /"mode":"LIVE_HOST_WORKSPACE"/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status}`);
   r = await req('/api/studio/ide', { method: 'HEAD' });

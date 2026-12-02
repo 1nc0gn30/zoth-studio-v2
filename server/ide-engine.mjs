@@ -13,7 +13,7 @@
  *    recursive-descent expression evaluator.
  */
 
-export const IDE_ENGINE_VERSION = '2.3.0';
+export const IDE_ENGINE_VERSION = '2.4.0';
 
 export const EXPECTED_IDE_TOOLCHAINS = Object.freeze([
   { id: 'node', label: 'Node.js', category: 'Runtime', args: ['--version'], purpose: 'JavaScript / ESM runtime' },
@@ -1729,4 +1729,36 @@ export function buildLiveIdeSnapshot({ toolchains = [], repos = [], checkedAt = 
     repos: safeRepos,
     note: 'Read-only loopback host toolchain and ~/NullAITech/ workspace inspector active. Secret files (.env*, *.pem, *.key, id_rsa*, hosts.yml, *.db) are strictly blocked.',
   };
+}
+
+export const IDE_TAB_IDS = Object.freeze(['editor', 'linter', 'diff', 'workspace']);
+export const IDE_QUERY_CAP = 200;
+
+export function parseIdeDeepLink(search) {
+  const out = { tab: 'editor', file: null, repo: null };
+  let params = null;
+  try {
+    params = new URLSearchParams(String(search || ''));
+  } catch {
+    return out;
+  }
+  const t = String(params.get('tab') || '');
+  if (IDE_TAB_IDS.indexOf(t) !== -1) out.tab = t;
+  const f = String(params.get('file') || '').slice(0, IDE_QUERY_CAP);
+  if (f && isValidRelativeFilePath(f) && !isBlockedSecretPath(f)) out.file = f;
+  const r = String(params.get('repo') || '').slice(0, IDE_QUERY_CAP);
+  if (r && isValidRepoSlug(r)) out.repo = r.trim();
+  return out;
+}
+
+export function buildIdeDeepLink(origin, pathname, opts = {}) {
+  const q = new URLSearchParams();
+  const t = String(opts.tab || '');
+  if (IDE_TAB_IDS.indexOf(t) !== -1 && t !== 'editor') q.set('tab', t);
+  const f = String(opts.file || '').slice(0, IDE_QUERY_CAP);
+  if (f && isValidRelativeFilePath(f) && !isBlockedSecretPath(f)) q.set('file', f);
+  const r = String(opts.repo || '').slice(0, IDE_QUERY_CAP);
+  if (r && isValidRepoSlug(r)) q.set('repo', r.trim());
+  const qs = q.toString();
+  return `${String(origin || '')}${String(pathname || '')}${qs ? `?${qs}` : ''}`;
 }

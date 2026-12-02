@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   Box,
   Typography,
@@ -33,6 +33,8 @@ import {
   evaluatePureExpression,
   buildIdeExports,
   buildOfflineIdeSnapshot,
+  parseIdeDeepLink,
+  buildIdeDeepLink,
 } from '../../utils/ideEngine';
 
 const MONO = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
@@ -265,6 +267,32 @@ export default function SovereignIdeGodModeTool() {
     probeWorkspace(false);
   }, [probeWorkspace]);
 
+  // One-shot deep-link prefill (?tab=&file=&repo=): validated tab, secret-safe
+  // relative file path, and repo slug; manual IDE input wins after.
+  const ideLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (ideLinkConsumed.current) return;
+    ideLinkConsumed.current = true;
+    try {
+      const link = parseIdeDeepLink(window.location.search);
+      if (link.tab !== 'editor') setActiveTab(link.tab);
+      if (link.file) setSelectedFilePath(link.file);
+      if (link.repo) setSelectedRepo(link.repo);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyIdeLink = () => {
+    try {
+      const url = buildIdeDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { tab: activeTab, file: selectedFilePath, repo: selectedRepo }
+      );
+      handleCopy('deep-link', url);
+    } catch {}
+  };
+
   const currentRepoObj = useMemo(
     () => (workspaceData.repos || []).find((r) => r.slug === selectedRepo) || null,
     [workspaceData.repos, selectedRepo],
@@ -484,6 +512,22 @@ export default function SovereignIdeGodModeTool() {
             }}
           >
             {loadingWorkspace ? 'Probing...' : 'Refresh Host'}
+          </Button>
+          <Button
+            variant="outlined"
+            size="small"
+            onClick={handleCopyIdeLink}
+            startIcon={copiedId === 'deep-link' ? <CheckIcon /> : <ContentCopyIcon />}
+            aria-label="Copy shareable deep link to this tab, file, and repo"
+            sx={{
+              ...actionBtnSx,
+              color: tk.text,
+              borderColor: tk.border,
+              bgcolor: tk.card,
+              '&:hover': { borderColor: tk.gold, bgcolor: tk.subtle },
+            }}
+          >
+            {copiedId === 'deep-link' ? 'Link Copied' : 'Copy Deep Link'}
           </Button>
         </Box>
       </Box>

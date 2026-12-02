@@ -21,6 +21,9 @@ import {
   evaluatePureExpression,
   buildIdeExports,
   buildOfflineIdeSnapshot,
+  IDE_TAB_IDS,
+  parseIdeDeepLink,
+  buildIdeDeepLink,
 } from '../src/utils/ideEngine.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -30,7 +33,7 @@ test('src/utils/ideEngine.js and server/ide-engine.mjs are byte-identical', () =
   const clientBuf = fs.readFileSync(path.join(rootDir, 'src/utils/ideEngine.js'));
   const serverBuf = fs.readFileSync(path.join(rootDir, 'server/ide-engine.mjs'));
   assert.equal(Buffer.compare(clientBuf, serverBuf), 0, 'Client and server IDE engine mirrors drifted');
-  assert.equal(IDE_ENGINE_VERSION, '2.3.0');
+  assert.equal(IDE_ENGINE_VERSION, '2.4.0');
 });
 
 test('FIPS 180-4 SHA-256 matches standard NIST test vectors', () => {
@@ -212,4 +215,17 @@ test('exports neutralize CSV formulas and include deterministic SHA-256 receipt'
   assert.ok(exp.csv.includes("'=CMD|calc"), 'Leading = in CSV cell must be neutralized');
   assert.ok(exp.csv.includes("'+danger"), 'Leading + in CSV cell must be neutralized');
   assert.equal(buildOfflineIdeSnapshot().mode, 'BROWSER_OFFLINE_FALLBACK');
+});
+
+test('parseIdeDeepLink validates tab, secret-safe file path, and repo slug', () => {
+  assert.deepEqual(parseIdeDeepLink('?tab=diff&file=src%2Findex.ts&repo=zoth-studio-v2'), { tab: 'diff', file: 'src/index.ts', repo: 'zoth-studio-v2' });
+  assert.deepEqual(parseIdeDeepLink('?tab=xx&file=..%2Fsecret&repo=../evil'), { tab: 'editor', file: null, repo: null });
+  assert.deepEqual(parseIdeDeepLink('?file=.env'), { tab: 'editor', file: null, repo: null });
+  assert.deepEqual(parseIdeDeepLink(''), { tab: 'editor', file: null, repo: null });
+  assert.deepEqual(IDE_TAB_IDS, ['editor', 'linter', 'diff', 'workspace']);
+});
+
+test('buildIdeDeepLink emits only validated tab, file, and repo params', () => {
+  assert.equal(buildIdeDeepLink('http://127.0.0.1:3000', '/workstations/ide', { tab: 'diff', file: 'src/index.ts', repo: 'zoth-studio-v2' }), 'http://127.0.0.1:3000/workstations/ide?tab=diff&file=src%2Findex.ts&repo=zoth-studio-v2');
+  assert.equal(buildIdeDeepLink('http://x', '/w', { tab: 'xx', file: '../evil', repo: '../evil' }), 'http://x/w');
 });
