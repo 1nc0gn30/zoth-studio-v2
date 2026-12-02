@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   Box,
   Paper,
@@ -39,6 +39,8 @@ import {
   estimateTokens,
   utf8ByteLength,
   gradeFromScore,
+  parseAxDeepLink,
+  buildAxDeepLink,
 } from '../../utils/axContractEngine';
 import {
   SovereignBand,
@@ -184,6 +186,7 @@ export default function AxPowerhouseGodModeTool() {
   const { copied: copiedRaw, copy: copyRaw } = useCopy(1800);
   const { copied: copiedVal, copy: copyVal } = useCopy(1800);
   const { copied: copiedFile, copy: copyFile } = useCopy(1800);
+  const { copied: copiedLink, copy: copyLink } = useCopy(1800);
 
   useEffect(() => {
     try {
@@ -265,6 +268,32 @@ export default function AxPowerhouseGodModeTool() {
   useEffect(() => {
     runLiveAudit();
   }, [runLiveAudit]);
+
+  // One-shot deep-link prefill (?tab=&spec=): validated tab index + spec id,
+  // applied once before the user interacts; manual tab/spec changes win after.
+  const deepLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (deepLinkConsumed.current) return;
+    deepLinkConsumed.current = true;
+    try {
+      const link = parseAxDeepLink(window.location.search);
+      setActiveTab(link.tab);
+      handleSelectValidatorSpec(link.spec);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyDeepLink = () => {
+    try {
+      const url = buildAxDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        activeTab,
+        validatorSpec
+      );
+      copyLink(url);
+    } catch {}
+  };
 
   const mergedAuditRows = useMemo(() => {
     const serverByPath = new Map(
@@ -471,7 +500,7 @@ export default function AxPowerhouseGodModeTool() {
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1 }}>
             <Chip
               size="small"
-              label="AX CONTRACT STUDIO · v2.3.0"
+              label="AX CONTRACT STUDIO · v2.4.0"
               sx={{
                 fontFamily: mono,
                 fontWeight: 800,
@@ -561,7 +590,19 @@ export default function AxPowerhouseGodModeTool() {
       />
 
       {/* Primary 3-Tab Navigation (all >= 44px height) */}
-      <Box sx={{ borderBottom: `1px solid ${hairline}`, mt: 2, mb: 3 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+        <Button
+          variant="outlined"
+          size="small"
+          startIcon={copiedLink ? <CheckIcon /> : <ContentCopyIcon />}
+          onClick={handleCopyDeepLink}
+          aria-label="Copy shareable deep link to this tab and spec"
+          sx={{ minHeight: 44, fontFamily: mono, fontSize: '0.76rem', fontWeight: 700, textTransform: 'none' }}
+        >
+          {copiedLink ? 'Link Copied' : 'Copy Deep Link'}
+        </Button>
+      </Box>
+      <Box sx={{ borderBottom: `1px solid ${hairline}`, mt: 1, mb: 3 }}>
         <Tabs
           value={activeTab}
           onChange={(_, v) => setActiveTab(v)}

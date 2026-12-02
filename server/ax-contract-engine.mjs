@@ -611,6 +611,34 @@ export function validateAxSpec(spec, content, expectedCounts = null) {
   };
 }
 
+export const AX_DEEP_LINK_SPEC_CAP = 200;
+export const AX_TAB_COUNT = 3;
+
+export function parseAxDeepLink(search) {
+  const out = { tab: 0, spec: 'llms.txt' };
+  let params = null;
+  try {
+    params = new URLSearchParams(String(search || ''));
+  } catch {
+    return out;
+  }
+  const t = Number.parseInt(params.get('tab') || '', 10);
+  if (Number.isInteger(t) && t >= 0 && t < AX_TAB_COUNT) out.tab = t;
+  const s = String(params.get('spec') || '').slice(0, AX_DEEP_LINK_SPEC_CAP);
+  if (s && AX_SPEC_IDS.indexOf(s) !== -1) out.spec = s;
+  return out;
+}
+
+export function buildAxDeepLink(origin, pathname, tab, spec) {
+  const q = new URLSearchParams();
+  const t = Number.parseInt(String(tab), 10);
+  if (Number.isInteger(t) && t >= 0 && t < AX_TAB_COUNT) q.set('tab', String(t));
+  const s = String(spec || '').slice(0, AX_DEEP_LINK_SPEC_CAP);
+  if (s && AX_SPEC_IDS.indexOf(s) !== -1) q.set('spec', s);
+  const qs = q.toString();
+  return `${String(origin || '')}${String(pathname || '')}${qs ? `?${qs}` : ''}`;
+}
+
 export function compileAxBundle(inputConfig = {}) {
   const cfg = { ...DEFAULT_AX_COMPILER_CONFIG, ...inputConfig };
   const baseUrl = String(cfg.canonicalUrl || 'https://zoth.nullai.tech').replace(/\/+$/, '');

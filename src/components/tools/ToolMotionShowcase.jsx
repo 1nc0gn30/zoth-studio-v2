@@ -237,7 +237,7 @@ export const TOOL_MOTION_OVERRIDES = {
     badge: 'AX CONTRACT STUDIO',
     clip: 'ax',
     execLabel: 'HYBRID BROWSER ENGINE + /api/studio/ax/{audit,validate}',
-    telemetrySub: '10 Live Manifest Probes · 6-Spec Validator · 6-File Bundle Compiler · 85 Tools / 45 Workstations · v2.3.0.',
+    telemetrySub: '10 Live Manifest Probes · 6-Spec Validator · 6-File Bundle Compiler · 85 Tools / 45 Workstations · v2.4.0.',
   },
   'brand': {
     accent: '#D4AF37',

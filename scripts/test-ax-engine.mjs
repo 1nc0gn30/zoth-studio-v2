@@ -11,6 +11,10 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 import {
+  parseAxDeepLink,
+  buildAxDeepLink,
+  AX_SPEC_IDS,
+  AX_TAB_COUNT,
   validateLlmsTxt,
   validateAiTxt,
   validateRobotsTxt,
@@ -160,4 +164,22 @@ test('public/.well-known/{llms.txt,llms-full.txt,ai.txt} are byte-identical to r
     const wkBuf = fs.readFileSync(path.join(root, 'public', '.well-known', name));
     assert.equal(sha256(rootBuf), sha256(wkBuf), `.well-known/${name} diverged from public/${name}`);
   }
+});
+
+test('parseAxDeepLink validates tab range, spec allowlist, and 200-char cap', () => {
+  assert.deepEqual(parseAxDeepLink('?tab=2&spec=mcp.json'), { tab: 2, spec: 'mcp.json' });
+  assert.deepEqual(parseAxDeepLink('?tab=9&spec=evil'), { tab: 0, spec: 'llms.txt' });
+  assert.deepEqual(parseAxDeepLink(''), { tab: 0, spec: 'llms.txt' });
+  assert.deepEqual(parseAxDeepLink('?spec=' + 'a'.repeat(300)), { tab: 0, spec: 'llms.txt' });
+  assert.deepEqual(parseAxDeepLink('?tab=1&spec=jsonld'), { tab: 1, spec: 'jsonld' });
+  for (const id of AX_SPEC_IDS) {
+    assert.equal(parseAxDeepLink('?spec=' + id).spec, id);
+  }
+  assert.equal(AX_TAB_COUNT, 3);
+});
+
+test('buildAxDeepLink emits only validated tab and spec params', () => {
+  assert.equal(buildAxDeepLink('http://127.0.0.1:3000', '/workstations/ax-powerhouse', 2, 'mcp.json'), 'http://127.0.0.1:3000/workstations/ax-powerhouse?tab=2&spec=mcp.json');
+  assert.equal(buildAxDeepLink('http://x', '/ax', 9, 'evil'), 'http://x/ax');
+  assert.equal(buildAxDeepLink('http://x', '/ax', 0, 'llms.txt'), 'http://x/ax?tab=0&spec=llms.txt');
 });

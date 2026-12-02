@@ -227,3 +227,26 @@ Command: `cd ~/NullAITech/zoth-studio-v2 && npm test` (`exit 0`):
   - `/workstations/ax-powerhouse` & `/tools/ax-powerhouse`: `fetchedAxEndpoints: 11` (all `200 OK`), `SoftwareApplication` + `FAQPage` in JSON-LD, `0` console/net errors, `xssSafe: true`, `driftGrade: "F · 0/100"`, `apiVerifiedVisible: true`, `syncMsgVisible: true`, `previewHasFaq: true`, `0` unlabeled controls, `0/22` small mobile buttons.
   - `/ax` & `/ax/docs`: accurate titles, `FAQPage` on `/ax`, `0` raw backticks, `0` console/net errors, `0/17` (`/ax`) and `0/14` (`/ax/docs`) small mobile buttons.
   - Visual inspection via `read_file` confirmed clean Editorial Ivory Light & Obsidian Dark contrast on all 18 `capture.mjs` shots, all 6 interactive `AxPowerhouseGodModeTool` deck shots, and `webmcp-light-fixed.jpg`.
+
+## 7. Post-Marathon Enhancement (`v2.4.0` — Shareable Tab+Spec Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?tab=&spec=` deep-links the Powerhouse deck — a `Copy Deep Link`
+  button (MUI, `>= 44px`, clipboard `Copied` feedback) builds the URL from the live
+  tab + validator spec via new pure engine helpers `parseAxDeepLink` /
+  `buildAxDeepLink` in `src/utils/axContractEngine.js` (mirrored byte-identical to
+  `server/ax-contract-engine.mjs` per the enforced parity test); one-shot prefill
+  applies the validated tab (0–2) + spec (allowlisted `AX_SPEC_IDS`, `200`-char cap)
+  once on mount, manual tab/spec changes win after.
+- **Tests**: 2 new `node --test` cases in `scripts/test-ax-engine.mjs` pin tab-range,
+  spec-allowlist, cap clamping, defaults, and link-builder validation filtering.
+- **Verification**: `12/12` engine tests pass; `dist` rebuilt via `npm run build`
+  (177 prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`)
+  of live `:3000/workstations/ax-powerhouse` shows `overflowPx: 0`, `0` console
+  errors, `0` non-loopback requests, and live prefill proven
+  (`?tab=1&spec=mcp.json` selects the validator tab with the mcp.json payload and
+  all-RULE-CHECKLIST `PASS`); desktop/tablet/mobile + scrolled deck screenshots
+  visually inspected; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
