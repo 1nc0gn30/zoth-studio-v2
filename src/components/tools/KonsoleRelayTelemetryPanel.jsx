@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -20,6 +20,8 @@ import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import {
   buildOfflineKonsoleRelaySnapshot,
   KONSOLE_RELAY_CLI_PRESETS,
+  parseKonsoleDeepLink,
+  buildKonsoleDeepLink,
 } from '../../utils/konsoleRelayEngine';
 
 const MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace";
@@ -123,6 +125,30 @@ export default function KonsoleRelayTelemetryPanel({
     fetchStatus(ctl.signal, false);
     return () => ctl.abort();
   }, [fetchStatus]);
+
+  // One-shot deep-link prefill (?runbook=1): expands the maintenance runbook
+  // once on mount; manual collapse wins after.
+  const krLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (krLinkConsumed.current) return;
+    krLinkConsumed.current = true;
+    try {
+      const link = parseKonsoleDeepLink(window.location.search);
+      if (link.runbook) setShowRunbook(true);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyKrLink = () => {
+    try {
+      const url = buildKonsoleDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { runbook: true }
+      );
+      handleCopy('deep-link', url);
+    } catch {}
+  };
 
   const handleCopy = useCallback(async (id, text) => {
     try {
@@ -356,6 +382,24 @@ export default function KonsoleRelayTelemetryPanel({
           }}
         >
           {showRunbook ? 'Hide Maintenance Runbook' : `Maintenance Cutover Runbook (${steps.length} steps)`}
+        </Button>
+        <Button
+          size="small"
+          variant="outlined"
+          onClick={handleCopyKrLink}
+          startIcon={copiedId === 'deep-link' ? <CheckCircleOutlineIcon /> : <ContentCopyIcon />}
+          aria-label="Copy shareable deep link to the open runbook"
+          sx={{
+            minHeight: 44,
+            px: 1.25,
+            fontFamily: MONO,
+            fontSize: '0.72rem',
+            fontWeight: 700,
+            textTransform: 'none',
+            color: tk.gold,
+          }}
+        >
+          {copiedId === 'deep-link' ? 'Link Copied' : 'Copy Runbook Link'}
         </Button>
       </Box>
 

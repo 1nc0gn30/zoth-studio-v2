@@ -4,7 +4,7 @@
  * Strictly read-only: NEVER reads bearer tokens and NEVER invokes POST /send.
  */
 
-export const KONSOLE_RELAY_SCHEMA_VERSION = '2.1.0';
+export const KONSOLE_RELAY_SCHEMA_VERSION = '2.2.0';
 export const KONSOLE_RELAY_UNIT = 'konsole-relay.service';
 export const KONSOLE_RELAY_DEFAULT_PORT = 8797;
 
@@ -414,4 +414,24 @@ export function buildOfflineKonsoleRelaySnapshot() {
     maintenanceChecklist: synthesizeMaintenanceChecklist(posture),
     cliPresets: KONSOLE_RELAY_CLI_PRESETS,
   };
+}
+
+export function parseKonsoleDeepLink(search) {
+  const out = { runbook: false };
+  let params = null;
+  try {
+    params = new URLSearchParams(String(search || ''));
+  } catch {
+    return out;
+  }
+  const v = String(params.get('runbook') || '').toLowerCase();
+  if (v === '1' || v === 'true' || v === 'open') out.runbook = true;
+  return out;
+}
+
+export function buildKonsoleDeepLink(origin, pathname, opts = {}) {
+  const q = new URLSearchParams();
+  if (opts && opts.runbook) q.set('runbook', '1');
+  const qs = q.toString();
+  return `${String(origin || '')}${String(pathname || '')}${qs ? `?${qs}` : ''}`;
 }

@@ -15,6 +15,8 @@ import {
   synthesizeMaintenanceChecklist,
   synthesizeKonsoleRelayStatus,
   buildOfflineKonsoleRelaySnapshot,
+  parseKonsoleDeepLink,
+  buildKonsoleDeepLink,
 } from '../src/utils/konsoleRelayEngine.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -26,7 +28,7 @@ test('1. src/utils/konsoleRelayEngine.js and server/konsole-relay-engine.mjs are
 });
 
 test('2. schema metadata and safe read-only CLI presets', () => {
-  assert.equal(KONSOLE_RELAY_SCHEMA_VERSION, '2.1.0');
+  assert.equal(KONSOLE_RELAY_SCHEMA_VERSION, '2.2.0');
   assert.equal(KONSOLE_RELAY_UNIT, 'konsole-relay.service');
   assert.equal(KONSOLE_RELAY_DEFAULT_PORT, 8797);
   assert.ok(KONSOLE_RELAY_CLI_PRESETS.length >= 4);
@@ -167,4 +169,16 @@ test('10. buildOfflineKonsoleRelaySnapshot produces honest offline fallback with
   assert.equal(off.active, false);
   assert.equal(off.port, 8797);
   assert.ok(!/\/home\/[a-z0-9_-]+\//i.test(JSON.stringify(off)));
+});
+
+test('parseKonsoleDeepLink opens the runbook on 1/true/open only', () => {
+  assert.deepEqual(parseKonsoleDeepLink('?runbook=1'), { runbook: true });
+  assert.deepEqual(parseKonsoleDeepLink('?runbook=open'), { runbook: true });
+  assert.deepEqual(parseKonsoleDeepLink('?runbook=0'), { runbook: false });
+  assert.deepEqual(parseKonsoleDeepLink(''), { runbook: false });
+});
+
+test('buildKonsoleDeepLink emits ?runbook=1 only when requested', () => {
+  assert.equal(buildKonsoleDeepLink('http://127.0.0.1:3000', '/workstations/mission-control', { runbook: true }), 'http://127.0.0.1:3000/workstations/mission-control?runbook=1');
+  assert.equal(buildKonsoleDeepLink('http://x', '/w', {}), 'http://x/w');
 });

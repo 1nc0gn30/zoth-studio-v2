@@ -147,7 +147,7 @@ try {
   r = await req('/api/studio/fleet');
   check('Studio fleet includes hermes-webchat :8178 & konsole-relay :8797 (0 /home/ leaks)', r.status === 200 && /"id":"hermes-webchat"/.test(r.body) && /"port":8178/.test(r.body) && /"id":"konsole-relay"/.test(r.body) && /"port":8797/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status}`);
   r = await req('/api/studio/konsole-relay');
-  check('Konsole Relay status API GET 200 JSON (schemaVersion 2.1.0, readOnly, posture, 0 /home/ leaks)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"schemaVersion":"2.1.0"/.test(r.body) && /"readOnly":true/.test(r.body) && /"posture":\{/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status} ${r.body.slice(0, 160)}`);
+  check('Konsole Relay status API GET 200 JSON (schemaVersion 2.2.0, readOnly, posture, 0 /home/ leaks)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"schemaVersion":"2.2.0"/.test(r.body) && /"readOnly":true/.test(r.body) && /"posture":\{/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status} ${r.body.slice(0, 160)}`);
   r = await req('/api/studio/konsole-relay', { method: 'HEAD' });
   check('Konsole Relay status API HEAD 200 JSON headers', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')), `${r.status}`);
   r = await req('/api/studio/konsole-relay', { headers: { Host: 'evil.example.invalid' } });

@@ -184,3 +184,31 @@ Live `http://127.0.0.1:8797/` serves **no HTML UI** (`GET /` -> `401 {"error": "
 | Triple-viewport × dual-theme Chrome CDP capture (`12/12` shots via `read_file`) | `/workstations/connectors` & `/workstations/cockpit` at `390×844`, `820×1180`, `1440×900` × Light (`bodyLum=0.9393`) & Dark (`bodyLum=0.0025`): `overflowPx=0`, `consoleErrors=0`, `externalReqs=0`, `imgsMissingAlt=0`, `hasKonsolePanel=true`, `has88PortDrift=false` |
 | Live daemon protection check | `konsole-relay.service`: `MainPID=1528`, `ActiveState=active` (untouched); `PORT_18797_IDLE_CONFIRMED` |
 
+
+## 7. Post-Marathon Enhancement (`v2.2.0` — Shareable Runbook Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+The live `konsole-relay.service` daemon itself was never touched — all changes are
+in the Studio panel UI, the shared pure engine, and tests.
+
+- **Feature**: `?runbook=1` deep-links the Konsole Relay panel — a `Copy Runbook Link`
+  button (MUI, `>= 44px`, `Copied` feedback) next to the runbook toggle builds the URL
+  via new pure engine helpers `parseKonsoleDeepLink` / `buildKonsoleDeepLink` in
+  `src/utils/konsoleRelayEngine.js` (mirrored byte-identical to
+  `server/konsole-relay-engine.mjs` per the enforced parity test); one-shot prefill
+  expands the maintenance runbook once on mount, manual collapse wins after.
+  Serve-test konsole pin advanced to `schemaVersion 2.2.0` alongside.
+- **Tests**: 2 new `node --test` cases in `scripts/test-konsole-relay-engine.mjs` pin
+  the opt-in flag parsing and link emission filtering.
+- **Verification**: `12/12` engine tests pass; `dist` rebuilt via `npm run build`
+  (177 prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`)
+  of live `:3000/workstations/connectors` (host deck for the panel) shows
+  `overflowPx: 0`, `0` console errors, `0` non-loopback requests, and live prefill
+  proven (`?runbook=1` expands the 4-step cutover runbook with per-step Copy buttons);
+  desktop/tablet/mobile + scrolled panel screenshots visually inspected; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
+- **Environment note**: panel header chips render live `:3000` API versions, and the
+  standing `:3000` server still runs pre-bump code — repo, `dist`, and serve-test pins
+  are at `2.2.0`; labels flip on the next `:3000` restart (owner scheduled, never
+  restarted mid-stream).
