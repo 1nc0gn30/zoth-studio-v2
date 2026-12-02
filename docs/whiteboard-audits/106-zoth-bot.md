@@ -56,3 +56,33 @@
 | **Overall** | **9.7** | **PASS** |
 
 - No `X-Frame-Options` anywhere (rule — iframe embed); CSP `frame-ancestors` used instead.
+
+## Post-Marathon Enhancement (deck `v1.1.0` — Shareable Ring-View Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+Targets the standalone `:8146` cockpit (`public/index.html`).
+
+- **Feature**: `?ring=&harness=` deep-links the desk companion — a
+  `⧉ Copy Ring Link` button in the harness row (own `btn-copy-ring` id,
+  `addEventListener` wiring, Clipboard API with `execCommand` textarea
+  fallback) builds the URL from the live `activeRing` + `activeHarness`;
+  one-shot `applyRingViewFromURL()` (consume-guarded via
+  `window.__ringViewConsumed`, runs at script end after the default
+  selections) applies only validated values (ring ∈ 0–3, harness ∈
+  `hermes|grok|ollama|copilot`) through the app's own `selectRing()` +
+  `selectHarness()`. Prefill only — never dispatches a prompt. Pure
+  `public/zothbot_share.js` UMD module (no DOM at import).
+- **Tests**: new `tests/test_zothbot_share.mjs` (4 cases, `node --test`)
+  pins the allowlisted parser, the build→parse round trip, silent dropping
+  of invalid values, and the exact ring/harness key lists. Full pytest
+  suite `5/5` (`test_zoth_bot.py`) green.
+- **Verification**: `4/4` new tests pass; full suite `5/5` green;
+  ephemeral staging on `:18167` (live `:8146` up and untouched, torn down
+  by exact PID after) with HTTP 200 on `/index.html` and on
+  `?ring=2&harness=ollama`, which renders Ring 2 TOOLMASTER with the Local
+  Ollama chip active and the Copy control visible; settled captures at
+  1440×900 / 834×1112 / 390×844 show zero overflow, zero console errors,
+  only pre-existing Google Fonts requests; all screenshots visually
+  inspected; committed as `5abbc6d` and pushed to `origin/main`; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  (`169` rows).
