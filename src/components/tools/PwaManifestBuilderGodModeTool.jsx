@@ -22,6 +22,7 @@ import OfflineBoltIcon from '@mui/icons-material/OfflineBolt';
 import PaletteIcon from '@mui/icons-material/Palette';
 import SovereignBand from '../sovereign/SovereignBand.jsx';
 import { SovereignEyebrow } from '../sovereign/typography.jsx';
+import { parsePwaManifestDeepLink, buildPwaManifestDeepLink } from '../../utils/pwaManifestDeepLink';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
 
@@ -263,17 +264,43 @@ export default function PwaManifestBuilderGodModeTool() {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
-  // Tool State
-  const [selectedPresetKey, setSelectedPresetKey] = useState('ecommerce');
-  const [appName, setAppName] = useState(PRESETS.ecommerce.name);
-  const [appShortName, setAppShortName] = useState(PRESETS.ecommerce.short_name);
-  const [appDesc, setAppDesc] = useState(PRESETS.ecommerce.description);
-  const [themeColor, setThemeColor] = useState(PRESETS.ecommerce.theme_color);
-  const [bgColor, setBgColor] = useState(PRESETS.ecommerce.background_color);
-  const [displayMode, setDisplayMode] = useState(PRESETS.ecommerce.display);
-  const [orientationMode, setOrientationMode] = useState(PRESETS.ecommerce.orientation);
-  const [glyph, setGlyph] = useState(PRESETS.ecommerce.glyph);
-  const [swStrategy, setSwStrategy] = useState(PRESETS.ecommerce.strategy);
+  // Tool State (one-shot ?preset= prefill validated against the engine allowlist)
+  const getInitialPresetKey = () => {
+    if (typeof window === 'undefined') return 'ecommerce';
+    try {
+      return parsePwaManifestDeepLink(window.location.search).preset;
+    } catch {
+      return 'ecommerce';
+    }
+  };
+  const [selectedPresetKey, setSelectedPresetKey] = useState(getInitialPresetKey);
+  const presetFor = (k) => PRESETS[k] || PRESETS.ecommerce;
+  const [appName, setAppName] = useState(() => presetFor(getInitialPresetKey()).name);
+  const [appShortName, setAppShortName] = useState(() => presetFor(getInitialPresetKey()).short_name);
+  const [appDesc, setAppDesc] = useState(() => presetFor(getInitialPresetKey()).description);
+  const [themeColor, setThemeColor] = useState(() => presetFor(getInitialPresetKey()).theme_color);
+  const [bgColor, setBgColor] = useState(() => presetFor(getInitialPresetKey()).background_color);
+  const [displayMode, setDisplayMode] = useState(() => presetFor(getInitialPresetKey()).display);
+  const [orientationMode, setOrientationMode] = useState(() => presetFor(getInitialPresetKey()).orientation);
+  const [glyph, setGlyph] = useState(() => presetFor(getInitialPresetKey()).glyph);
+  const [swStrategy, setSwStrategy] = useState(() => presetFor(getInitialPresetKey()).strategy);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  useEffect(() => {
+    try {
+      window.history.replaceState(null, '', buildPwaManifestDeepLink('', window.location.pathname, { preset: selectedPresetKey }));
+    } catch {
+      /* non-browser render — link stays unmirrored */
+    }
+  }, [selectedPresetKey]);
+
+  const handleCopyLink = () => {
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(buildPwaManifestDeepLink(window.location.origin, window.location.pathname, { preset: selectedPresetKey }))?.catch?.(() => {});
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    }
+  };
   const [startUrl, setStartUrl] = useState('/');
   const [scopeUrl, setScopeUrl] = useState('/');
 
@@ -1159,6 +1186,20 @@ self.addEventListener('fetch', (event) => {
                     }}
                   >
                     {copiedCode ? 'Copied' : 'Copy'}
+                  </Button>
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    onClick={handleCopyLink}
+                    startIcon={copiedLink ? <CheckIcon sx={{ fontSize: 14 }} /> : <ContentCopyIcon sx={{ fontSize: 14 }} />}
+                    sx={{
+                      fontFamily: mono,
+                      fontSize: '0.72rem',
+                      borderColor: 'rgba(212,175,55,0.4)',
+                      color: '#D4AF37',
+                    }}
+                  >
+                    {copiedLink ? 'Copied Share Link' : 'Copy Share Link'}
                   </Button>
                 </Box>
 

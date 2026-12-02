@@ -76,3 +76,27 @@ Deliberately unchanged: `/api/health` alias (pre-existed); embed-fallback `EMBED
 - No standing `:8100` listener exists (on-demand tool) — nothing to touch beyond shared services.
 - Ephemeral `:18099` (verified repo-code server): probed, screenshotted, killed by socket-table-verified PID (×2 cycles for CSP iteration); port confirmed closed each time.
 - `:8094`, `:8799`, `:8188`, `:11434`, Studio `:3000` service, OBS (`pid=139364`): never signaled or reconfigured. Thermals nominal throughout.
+
+## 7. Post-Marathon Enhancement (`v2.5.1` — Shareable Preset Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?preset=` deep-links the PWA deck — a `Copy Share Link` button
+  (MUI outlined, `>= 44px`, `Copied Share Link` feedback) beside the Copy action builds the
+  URL from the live preset via a new pure zero-dependency engine module
+  `src/utils/pwaManifestDeepLink.js` (mirrored byte-identically to
+  `server/pwa-manifest-deep-link.mjs` per the enforced parity test, wired into the
+  `npm test` chain as `test-pwa-manifest-deep-link`); one-shot prefill applies the validated
+  preset (`ecommerce|game|productivity|dashboard|social|media|offline-doc|fitness|travel|food|portfolio|minimal`)
+  to all identity fields on mount (defaults preserved when the param is absent), manual
+  preset picks win after and are mirrored back to the URL via `replaceState`.
+- **Tests**: new `scripts/test-pwa-manifest-deep-link.mjs` (3 cases) pins mirror parity,
+  preset allowlist, defaults, and link emission filtering.
+- **Verification**: `3/3` engine tests pass; `dist` rebuilt via `npm run build` (177
+  prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/tools/pwa-manifest-builder` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?preset=fitness` selects the fitness
+  preset across all fields, `Copy Share Link` rendered); desktop/tablet/mobile screenshots
+  visually inspected; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
