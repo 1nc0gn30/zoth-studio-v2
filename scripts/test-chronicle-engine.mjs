@@ -275,3 +275,7 @@ test('buildChronicleDeepLink emits only validated tab and query params', () => {
   assert.equal(buildChronicleDeepLink('http://127.0.0.1:3000', '/workstations/chronicle', { tab: 1, q: 'pantheon' }), 'http://127.0.0.1:3000/workstations/chronicle?tab=1&q=pantheon');
   assert.equal(buildChronicleDeepLink('http://x', '/w', { tab: 9, q: '' }), 'http://x/w');
 });
+
+test('buildChronicleDeepLink serves the vault deck path with query only', () => {
+  assert.equal(buildChronicleDeepLink('http://127.0.0.1:3000', '/workstations/chronicle-vault', { tab: 0, q: 'sync' }), 'http://127.0.0.1:3000/workstations/chronicle-vault?tab=0&q=sync');
+});

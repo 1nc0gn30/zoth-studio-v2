@@ -181,3 +181,30 @@ Isolated temporary-directory sandbox probe (`/tmp/audit024_iso_*`, monkeypatchin
 | **L5** | **Documentation & Operational Honesty** | `3.6 / 10` | **`9.6 / 10`** | **`PASS`** | Complete concrete `chronicle-vault-sync.timer` runbooks across `zoth-memory-vault/README.md`, `toolsDocumentation.js`, and Obsidian `Workstation chronicle.md`; honest ingest-time redaction & multi-source coverage claims; `0` literal `/home/` paths; `0` secret leaks across `scan-secrets.sh`. |
 | — | **Weighted Composite** | `3.40 / 10` | **`9.64 / 10`** | **`PASS`** | **All 5 levels independently verified `>= 9.6 / 10` (`PASS`).** |
 
+## 7. Post-Marathon Enhancement (`v2.2.0` — Shareable Vault Query Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?q=` deep-links the Vault deck (shared recall/archive query) — a `Copy
+  Deep Link` button (MUI, `>= 44px`, clipboard `Copied` feedback) beside Copy Recall
+  CLI builds the URL via the shared pure engine helpers `parseChronicleDeepLink` /
+  `buildChronicleDeepLink` (owned by `src/utils/chronicleEngine.js`, mirrored
+  byte-identical to `server/chronicle-engine.mjs`); one-shot prefill applies the
+  validated `200`-char query into both query inputs once on mount, manual vault typing
+  wins after; CLI-button `Copied` feedback keyed strictly (`copied === true` vs
+  `'vault-link'`) so the two buttons never cross-fire.
+- **Tests**: 1 new `node --test` case in `scripts/test-chronicle-engine.mjs` pins the
+  vault-deck link shape (`tab=0` + query).
+- **Verification**: `12/12` engine tests pass; `dist` rebuilt via `npm run build`
+  (177 prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`)
+  of live `:3000/tools/zoth-memory-vault` shows `overflowPx: 0`, `0` console errors,
+  and live prefill proven (`?q=sync` fills the query inputs, `Copy Deep Link`
+  rendered); deck screenshots visually inspected; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
+- **Known pre-existing finding (out of scope)**: the shared tool-page shell renders a
+  Live Local App iframe to `:8161` when the daemon is up, and the daemon's own HTML
+  pulls Google Fonts (4 egress requests initiated by `127.0.0.1:8161`). Untouched —
+  fixing it requires editing the protected `:8161` daemon or the shared shell, both
+  out of bounds for this increment; this increment's own code emits zero requests.
+

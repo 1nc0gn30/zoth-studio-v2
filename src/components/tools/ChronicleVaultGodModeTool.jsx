@@ -35,6 +35,8 @@ import {
   formatChronicleDate,
   sanitizeChronicleText,
   buildChronicleMarkdownBrief,
+  parseChronicleDeepLink,
+  buildChronicleDeepLink,
 } from '../../utils/chronicleEngine';
 
 /**
@@ -154,6 +156,33 @@ export default function ChronicleVaultGodModeTool({ showSupportBar = false }) {
     refresh();
     return () => { alive.current = false; };
   }, [refresh]);
+
+  // One-shot deep-link prefill (?q=): validated recall/archive query shared into
+  // both inputs; manual vault typing wins after.
+  const vaultLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (vaultLinkConsumed.current) return;
+    vaultLinkConsumed.current = true;
+    try {
+      const link = parseChronicleDeepLink(window.location.search);
+      if (link.q) {
+        setRecallQuery(link.q);
+        setSearchQuery(link.q);
+      }
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyVaultLink = () => {
+    try {
+      const url = buildChronicleDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { tab: 0, q: recallQuery || searchQuery }
+      );
+      copy(url, 'vault-link');
+    } catch {}
+  };
 
   const runSearch = useCallback(async (q) => {
     const trimmed = (q || '').trim();
@@ -437,11 +466,20 @@ zoth-memory-vault mcp`}
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1.25 }}>
           <Button
             variant="outlined"
-            startIcon={copied ? <CheckIcon fontSize="small" /> : <ContentCopyIcon fontSize="small" />}
+            startIcon={copied === true ? <CheckIcon fontSize="small" /> : <ContentCopyIcon fontSize="small" />}
             onClick={() => copy('zoth-memory-vault recall "zoth-studio-v2"')}
             sx={{ minHeight: 44, px: 2, fontFamily: MONO, fontSize: 11.5, fontWeight: 700, color: accent, borderColor: rgba(accent, 0.45) }}
           >
-            {copied ? 'Copied CLI' : 'Copy Recall CLI'}
+            {copied === true ? 'Copied CLI' : 'Copy Recall CLI'}
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={copied === 'vault-link' ? <CheckIcon fontSize="small" /> : <ContentCopyIcon fontSize="small" />}
+            onClick={handleCopyVaultLink}
+            aria-label="Copy shareable deep link to this vault query"
+            sx={{ minHeight: 44, px: 2, fontFamily: MONO, fontSize: 11.5, fontWeight: 700, color: accent, borderColor: rgba(accent, 0.45) }}
+          >
+            {copied === 'vault-link' ? 'Link Copied' : 'Copy Deep Link'}
           </Button>
         </Box>
       </SovereignCard>
