@@ -75,3 +75,32 @@ Studio: `/tools/ufo-sacred-geometry` route added (dist page shipped);
 - MCP stdio + in-process engine calls trust their (agent-side) inputs by
   design; the HTTP boundary is the enforced perimeter — documented here.
 - `HEAD` unimplemented (stock handler → 501); GET verified instead.
+
+## Post-Marathon Enhancement (`v2.6.0` — Shareable ?shape/&cat/&params= View Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+
+- **Feature**: `?shape=&cat=&radius=&iter=&sym=&phi=` (+`stroke/rot/rings/fill`)
+  replay-links the CAD deck — a `⧉ Copy view link` control (direct
+  `addEventListener`, no new inline `onclick`) builds the URL from live
+  state; one-shot `applyViewFromURL()` (consume-guarded, independent
+  DOMContentLoaded listener) applies the shape against the **live PRESETS
+  array** (`PRESETS.some(p => p.id === shape)`, no hardcoded list to drift),
+  the category via the **real chip click path** (so presets, labels and
+  active states stay consistent), and slider values clamped to each
+  control's own min/max, then re-renders geometry + grid. Prefill only —
+  no auto-export, no network calls.
+- **Tests**: new `tests/test_view_links.py` (5 cases) pins the copy control
+  + wiring, the one-shot applier (+re-render), live PRESETS allowlist +
+  category allowlist, the no-new-inline-handler rule, and the `2.6.0`
+  pins. Full suite `110/110` green (`PYTHONPATH=. python3 -m pytest -q`).
+- **Verification**: ephemeral staging on `:18152` (live `:8083` up and
+  untouched, torn down by exact PID after); exact-px headless capture
+  (`390×844`, `834×1112`, `1440×900`) of
+  `?shape=metatrons_cube&cat=sacred&radius=320&iter=12&sym=8&phi=1.7` shows
+  Metatron's Cube rendered with D6 symmetry, sliders at 320/12/8/1.7, the
+  Sacred Classical chip active, and the copy control — zero console errors,
+  zero external requests, zero overflow; all screenshots visually inspected;
+  committed as `8171704` and pushed to `origin/main`; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  (`169` rows).
