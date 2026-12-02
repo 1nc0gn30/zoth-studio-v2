@@ -12,7 +12,7 @@
  *  - CSV formula-injection neutralization (=, +, -, @, tab, CR)
  */
 
-export const BUS_MONITOR_VERSION = '2.3.0';
+export const BUS_MONITOR_VERSION = '2.4.0';
 
 export const ALLOWED_LOOPBACK_HOSTS = Object.freeze([
   '127.0.0.1',
@@ -643,4 +643,36 @@ export function exportBusReportMarkdown(snapshot = {}) {
   }
 
   return md.join('\n') + '\n';
+}
+
+export const BUS_STATUS_FILTERS = Object.freeze(['ALL', 'ONLINE', 'OFFLINE']);
+export const BUS_LINK_QUERY_CAP = 200;
+
+export function parseBusDeepLink(search) {
+  const out = { filter: 'ALL', q: '', port: null };
+  let params = null;
+  try {
+    params = new URLSearchParams(String(search || ''));
+  } catch {
+    return out;
+  }
+  const f = String(params.get('filter') || '').toUpperCase();
+  if (BUS_STATUS_FILTERS.indexOf(f) !== -1) out.filter = f;
+  const q = String(params.get('q') || '').slice(0, BUS_LINK_QUERY_CAP);
+  if (q) out.q = q;
+  const portCheck = validateLoopbackPort(params.get('port') || '');
+  if (portCheck.valid) out.port = String(portCheck.port);
+  return out;
+}
+
+export function buildBusDeepLink(origin, pathname, opts = {}) {
+  const q = new URLSearchParams();
+  const f = String(opts.filter || '').toUpperCase();
+  if (BUS_STATUS_FILTERS.indexOf(f) !== -1 && f !== 'ALL') q.set('filter', f);
+  const query = String(opts.q || '').slice(0, BUS_LINK_QUERY_CAP);
+  if (query) q.set('q', query);
+  const portCheck = validateLoopbackPort(opts.port || '');
+  if (portCheck.valid) q.set('port', String(portCheck.port));
+  const qs = q.toString();
+  return `${String(origin || '')}${String(pathname || '')}${qs ? `?${qs}` : ''}`;
 }

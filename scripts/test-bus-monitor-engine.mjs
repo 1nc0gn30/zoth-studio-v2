@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Unit, Security & Parity Test Suite for Zoth Swarm NOC & Signal Bridge Engine (v2.3.0)
+ * Unit, Security & Parity Test Suite for Zoth Swarm NOC & Signal Bridge Engine (v2.4.0)
  * Run: node --test scripts/test-bus-monitor-engine.mjs
  */
 import test from 'node:test';
@@ -12,6 +12,9 @@ import { fileURLToPath } from 'node:url';
 
 import {
   BUS_MONITOR_VERSION,
+  BUS_STATUS_FILTERS,
+  buildBusDeepLink,
+  parseBusDeepLink,
   LOOPBACK_BUS_TARGETS,
   isLoopbackHostString,
   validateLoopbackPort,
@@ -36,7 +39,7 @@ test('src/utils/busMonitorEngine.js and server/bus-monitor-engine.mjs stay byte-
   const srcBuf = fs.readFileSync(path.join(root, 'src/utils/busMonitorEngine.js'));
   const srvBuf = fs.readFileSync(path.join(root, 'server/bus-monitor-engine.mjs'));
   assert.equal(sha256(srcBuf), sha256(srvBuf));
-  assert.equal(BUS_MONITOR_VERSION, '2.3.0');
+  assert.equal(BUS_MONITOR_VERSION, '2.4.0');
 });
 
 test('LOOPBACK_BUS_TARGETS has 12 unique targets with unique ports and unique 3-char codes', () => {
@@ -213,7 +216,7 @@ test('JSON, CSV (with formula-injection neutralization), and Markdown exporters 
 
   const jsonStr = exportBusReportJson(snapshot);
   const parsed = JSON.parse(jsonStr);
-  assert.equal(parsed.schemaVersion, '2.3.0');
+  assert.equal(parsed.schemaVersion, '2.4.0');
   assert.equal(parsed.summary.onlineCount, 1);
   assert.equal(parsed.summary.offlineCount, 1);
 
@@ -221,7 +224,22 @@ test('JSON, CSV (with formula-injection neutralization), and Markdown exporters 
   assert.ok(csvStr.includes(`"'=HYPERLINK(""evil"")"`), 'CSV must neutralize leading = formula');
 
   const mdStr = exportBusReportMarkdown(snapshot);
-  assert.ok(mdStr.includes('Zoth Swarm NOC & Signal Bridge Diagnostic Report (v2.3.0)'));
+  assert.ok(mdStr.includes('Zoth Swarm NOC & Signal Bridge Diagnostic Report (v2.4.0)'));
   assert.ok(mdStr.includes('127.0.0.1:3000'));
   assert.ok(mdStr.includes('**OFFLINE**'));
+});
+
+test('parseBusDeepLink validates filter allowlist, query cap, and loopback port range', () => {
+  assert.deepEqual(parseBusDeepLink('?filter=online&q=swarm&port=3000'), { filter: 'ONLINE', q: 'swarm', port: '3000' });
+  assert.deepEqual(parseBusDeepLink('?filter=xx&q=&port=80'), { filter: 'ALL', q: '', port: null });
+  assert.deepEqual(parseBusDeepLink(''), { filter: 'ALL', q: '', port: null });
+  assert.deepEqual(parseBusDeepLink('?filter=offline'), { filter: 'OFFLINE', q: '', port: null });
+  assert.deepEqual(parseBusDeepLink('?q=' + 'a'.repeat(300)).q.length, 200);
+  assert.deepEqual(BUS_STATUS_FILTERS, ['ALL', 'ONLINE', 'OFFLINE']);
+});
+
+test('buildBusDeepLink emits only validated filter, query, and loopback port params', () => {
+  assert.equal(buildBusDeepLink('http://127.0.0.1:3000', '/workstations/bus-monitor', { filter: 'OFFLINE', q: 'swarm', port: '3000' }), 'http://127.0.0.1:3000/workstations/bus-monitor?filter=OFFLINE&q=swarm&port=3000');
+  assert.equal(buildBusDeepLink('http://x', '/w', { filter: 'ALL', q: '', port: '80' }), 'http://x/w');
+  assert.equal(buildBusDeepLink('http://x', '/w', { filter: 'ONLINE', q: '', port: '' }), 'http://x/w?filter=ONLINE');
 });

@@ -247,3 +247,28 @@ Command: `cd ~/NullAITech/zoth-studio-v2 && npm test` → **`exit 0`**:
 | **L4** | **Triple-Viewport Dual-Theme UI, Visual & WCAG** | `4.0 / 10` | **`9.6 / 10`** | **`PASS`** | `0` contrast failures (`lowC=0`) across Light Editorial Ivory & Dark Obsidian Gold, `0` overflow, `0` unlabeled controls, `0` `<44 px` mobile tap targets, single deduplicated Coffee/Solana footer (`1` each), visually verified across all 3 viewports & themes via `read_file`. |
 | **L5** | **Copy, Honesty, Docs & Discoverability** | `3.2 / 10` | **`9.6 / 10`** | **`PASS`** | Repaired `/bridges` Python quickstarts & `toolsDocumentation.js`, reconciled `v2.3.0` versioning, removed all unimplemented WebSocket/Double-Ratchet/mock claims, added `FAQPage` JSON-LD on `/workstations/bus-monitor` & `/bridges`, synced `llms-full.txt` & `workstations.json`. |
 | — | **Weighted Composite** | **`3.74 / 10`** | **`9.64 / 10`** | **`PASS`** | **All 5 levels verified `>= 9.6 / 10` (`PASS`). Ready for coordinator spot-check and dual-org push.** |
+
+## 7. Post-Marathon Enhancement (`v2.4.0` — Shareable NOC Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?filter=&q=&port=` deep-links the Swarm NOC — a `Copy Deep Link`
+  button (MUI, `>= 44px`, clipboard `Copied` feedback) in the filter row builds the
+  URL from the live status filter + search + ping port via new pure engine helpers
+  `parseBusDeepLink` / `buildBusDeepLink` in `src/utils/busMonitorEngine.js` (mirrored
+  byte-identical to `server/bus-monitor-engine.mjs` per the enforced parity test);
+  one-shot prefill applies the validated filter (`ALL|ONLINE|OFFLINE`), `200`-char
+  query, and loopback-validated ping port (1024–65535 via `validateLoopbackPort`)
+  once on mount, manual NOC changes win after.
+- **Tests**: 2 new `node --test` cases in `scripts/test-bus-monitor-engine.mjs` pin
+  filter allowlist, query cap, port-range validation, defaults, and link emission
+  filtering; stale `2.3.0` pins advanced to `2.4.0`.
+- **Verification**: `10/10` engine tests pass; `dist` rebuilt via `npm run build`
+  (177 prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`)
+  of live `:3000/workstations/bus-monitor` shows `overflowPx: 0`, `0` console
+  errors, `0` non-loopback requests, and live prefill proven
+  (`?filter=OFFLINE&q=swarm&port=3000` activates the Offline filter, fills search
+  with `swarm`, sets ping port `3000`); desktop/tablet/mobile + scrolled deck
+  screenshots visually inspected; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).

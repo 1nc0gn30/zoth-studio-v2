@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   Box,
   Paper,
@@ -37,6 +37,8 @@ import {
   exportBusReportJson,
   exportBusReportCsv,
   exportBusReportMarkdown,
+  parseBusDeepLink,
+  buildBusDeepLink,
 } from '../../utils/busMonitorEngine';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
@@ -228,6 +230,32 @@ export default function BusMonitorGodModeTool() {
   useEffect(() => {
     runLiveSweep();
   }, [runLiveSweep]);
+
+  // One-shot deep-link prefill (?filter=&q=&port=): validated status filter,
+  // search text, and loopback ping port; manual NOC changes win after.
+  const busLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (busLinkConsumed.current) return;
+    busLinkConsumed.current = true;
+    try {
+      const link = parseBusDeepLink(window.location.search);
+      if (link.filter !== 'ALL') setStatusFilter(link.filter);
+      if (link.q) setSearchQuery(link.q);
+      if (link.port) setPingPortInput(link.port);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyBusLink = () => {
+    try {
+      const url = buildBusDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { filter: statusFilter, q: searchQuery, port: pingPortInput }
+      );
+      copy(url, 'deep-link');
+    } catch {}
+  };
 
   // Pre-compute an initial WebCrypto HMAC-SHA256 signature on mount so Verify MAC is immediately interactive
   useEffect(() => {
@@ -733,6 +761,23 @@ export default function BusMonitorGodModeTool() {
                       </Button>
                     );
                   })}
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    onClick={handleCopyBusLink}
+                    startIcon={copied === 'deep-link' ? <CheckIcon sx={{ fontSize: 15 }} /> : <ContentCopyIcon sx={{ fontSize: 15 }} />}
+                    aria-label="Copy shareable deep link to this filter, search, and ping port"
+                    sx={{
+                      minHeight: 44,
+                      minWidth: 64,
+                      fontFamily: mono,
+                      fontSize: '0.72rem',
+                      fontWeight: 700,
+                      textTransform: 'none',
+                    }}
+                  >
+                    {copied === 'deep-link' ? 'Link Copied' : 'Copy Deep Link'}
+                  </Button>
                 </Box>
               </Box>
 
