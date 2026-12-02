@@ -73,6 +73,38 @@ Deliberately unchanged: `MAX_UPLOAD_BYTES=50 MiB` (video/dossier uploads need he
 
 ---
 
+## Post-Marathon Enhancement (`v1.1.0` — Shareable Mirror-Preset Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+
+- **Feature**: `?res=&br=&fps=&audio=&screenoff=&record=&device=` deep-links
+  the Stream Configuration prefs — a `⧉ Copy Preset Link` button in the
+  card header (own `btnCopyPreset` id, `addEventListener` wiring, Clipboard
+  API with `execCommand` textarea fallback) builds the URL from live
+  controls; one-shot `applyPresetFromURL()` (consume-guarded via
+  `window.__presetConsumed`) applies only allowlisted values (`res` ∈
+  720/1080/1440, `br` ∈ 2M/4M/8M/16M, `fps` ∈ 30/60, booleans strictly
+  `0`/`1`, `device` strict IPv4 dotted-quad) then sets selects/checkboxes
+  silently. Prefill only — never launches a stream, never POSTs to the
+  daemon. Pure `public/preset_share.js` UMD module (no DOM at import);
+  `server.py` app + `/api/health` version pins `1.0.0` → `1.1.0`.
+- **Tests**: new `tests/test_preset_share.mjs` (5 cases, `node --test`)
+  pins the IPv4 validator, the allowlisted parser (full/partial/hostile),
+  the build→parse round-trip, and silent dropping of invalid values. Full
+  Python suite `22/22` green (`PYTHONPATH=src python3 -m pytest -q`).
+- **Verification**: `5/5` new tests pass; full suite `22/22` green;
+  ephemeral staging on `:18157` (live `:8148` up and untouched; one early
+  bind attempt hit an unrelated Nov-30 holder on `:8157` and shut down
+  cleanly — that PID left running, port re-picked; torn down by exact PID
+  after) with HTTP 200 on `/index.html` and a prefilled preset URL showing
+  `1440/16M/30 + audio-off/screenoff/record-on` applied with the Copy
+  control visible; one transient first-load 404 did not reproduce on
+  re-probe; settled captures at 1440×900 / 834×1112 / 390×844 show zero
+  overflow, zero console errors; Google Fonts requests are pre-existing
+  page assets, untouched; all screenshots visually inspected; committed as
+  `7ea4ecd` and pushed to `origin/main`; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
+
 ## 4. Standing-Service Safety Log
 
 - Ephemeral `:18098` (verified repo-code uvicorn): probed, screenshotted, killed by socket-table-verified PID; port confirmed closed. (One early run bound `:8148` because root `server.py` reads `HOST`/`PORT` from env, not argv — killed immediately, nothing listened there by design.)
