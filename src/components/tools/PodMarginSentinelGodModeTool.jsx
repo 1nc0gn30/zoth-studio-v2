@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { parsePodMarginDeepLink, buildPodMarginDeepLink } from '../../utils/podMarginDeepLink';
 import {
   Box,
   Typography,
@@ -204,6 +205,33 @@ export default function PodMarginSentinelGodModeTool() {
   const [targetMarginPct, setTargetMarginPct] = useState(PRODUCT_PRESETS[0].targetMarginPct);
   const [cvrPct, setCvrPct] = useState(PRODUCT_PRESETS[0].cvrPct);
 
+  // One-shot deep-link prefill (?preset=): validated product preset.
+  // Manual operator input wins after.
+  const podLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (podLinkConsumed.current) return;
+    podLinkConsumed.current = true;
+    try {
+      const link = parsePodMarginDeepLink(window.location.search);
+      if (link.preset !== PRODUCT_PRESETS[0].id) {
+        const found = PRODUCT_PRESETS.find((p) => p.id === link.preset);
+        if (found) loadPreset(found);
+      }
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyPodLink = () => {
+    try {
+      const url = buildPodMarginDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { preset: activePresetId }
+      );
+      copy(url, 'deep-link');
+    } catch {}
+  };
+
   const loadPreset = (p) => {
     setActivePresetId(p.id);
     setRetailPrice(p.retailPrice);
@@ -382,7 +410,7 @@ export default function PodMarginSentinelGodModeTool() {
   const auditJson = useMemo(
     () => ({
       tool: 'pod-margin-sentinel',
-      version: '2.5.0',
+      version: '2.5.1',
       feeScheduleYear: 2026,
       inputs: {
         retailPrice: Number(retailPrice) || 0,
@@ -540,6 +568,18 @@ pod-margin-sentinel mcp`;
             onReset={() => loadPreset(PRODUCT_PRESETS[0])}
             accent={ACCENT_RAW}
           />
+        </Box>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1.5 }}>
+          <Button
+            variant="outlined"
+            size="small"
+            onClick={handleCopyPodLink}
+            startIcon={copied === 'deep-link' ? <CheckIcon fontSize="small" /> : <ContentCopyIcon fontSize="small" />}
+            aria-label="Copy shareable deep link to this product preset"
+            sx={{ minHeight: 44, fontSize: '0.74rem', fontWeight: 700, textTransform: 'none' }}
+          >
+            {copied === 'deep-link' ? 'Link Copied' : 'Copy Deep Link'}
+          </Button>
         </Box>
 
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.25, mb: 1.75 }}>
@@ -1133,7 +1173,7 @@ pod-margin-sentinel mcp`;
         category="COMMERCE & MCP · FEE & MARGIN ENGINE (:8120)"
         title="POD Margin Sentinel & 2026 Multi-Channel Profit Solver"
         subtitle="Compare unit economics side-by-side across Etsy Organic, Etsy 15% Offsite Ads, Shopify Basic, Shopify Grow, and TikTok Shop — with reverse target-margin pricing, break-even ROAS, and CSV/JSON audit export."
-        version="2.5.0"
+        version="2.5.1"
         variant="bayer-field"
         accent={ACCENT_RAW}
         metrics={kpis}

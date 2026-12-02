@@ -80,3 +80,28 @@ Deliberately unchanged: embed-fallback-free static serving (no SPA fallback page
 - Ephemeral `:18099` (verified repo-code server): probed, screenshotted, killed by socket-table-verified PID; port confirmed closed.
 - `:8094`, `:8799`, `:8188`, `:11434`, Studio `:3000` service, OBS (`pid=139364`): never signaled or reconfigured. Thermals nominal throughout.
 - `server.py` reads `HOST`/`PORT` from argv (unlike #067's env-only runner) — noted for future ephemeral runs.
+
+## 7. Post-Marathon Enhancement (`v2.5.1` — Shareable Preset Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?preset=` deep-links the Margin Sentinel deck — a `Copy Deep Link`
+  button (MUI, `>= 44px`, `Link Copied` feedback) under the preset bar builds the URL from
+  the live product preset via a new pure zero-dependency engine module
+  `src/utils/podMarginDeepLink.js` (mirrored byte-identically to
+  `server/pod-margin-deep-link.mjs` per the enforced parity test, wired into the `npm test`
+  chain as `test-pod-margin-deep-link`); one-shot prefill applies the validated product
+  preset (`cc-1717-tee|japandi-poster-18x24|heavy-hoodie-18500|ceramic-mug-15oz`) once on
+  mount, manual operator input wins after. Shell, audit-JSON export, and catalog versions
+  advanced `2.5.0` → `2.5.1`; no Studio API schema changed, so no `test-serve.mjs` pin
+  update was required.
+- **Tests**: new `scripts/test-pod-margin-deep-link.mjs` (3 cases) pins mirror parity,
+  preset allowlist, defaults, and link emission filtering.
+- **Verification**: `3/3` engine tests pass; `dist` rebuilt via `npm run build` (177
+  prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/tools/pod-margin-sentinel` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?preset=ceramic-mug-15oz` selects the
+  Ceramic Mug preset with its costs loaded); desktop/tablet/mobile + scrolled deck
+  screenshots visually inspected; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).

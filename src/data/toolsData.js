@@ -1041,7 +1041,7 @@ export const microTools = [
     description: 'Autonomous real-time profit sentinel, break-even solver, and 2026 fee simulator across Etsy (Organic & 15% Ads), Shopify, and TikTok Shop.',
     localPort: 8120,
     localUrl: 'http://127.0.0.1:8120',
-    version: '2.5.0',
+    version: '2.5.1',
     pull: 'git clone https://github.com/1nc0gn30/pod-margin-sentinel.git && cd pod-margin-sentinel && python3 server.py --port 8120  # or: pod-margin-sentinel status',
   },
   {
