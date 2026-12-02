@@ -78,6 +78,40 @@ The first guard-test edit corrupted `cockpit.py`'s class structure (an `edit_fil
 - Ephemeral `:18099` (verified repo-code server): probed, screenshotted, killed by socket-table-verified PID; port confirmed closed.
 - `:8094`, `:8799`, `:8188`, `:11434`, Studio `:3000` service, OBS (`pid=139364`): never signaled or reconfigured. Thermals nominal throughout.
 
+## 8. Post-Marathon Enhancement (deck `v1.2.0` — Shareable Audit-View Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+Targets the standalone `:8139` cockpit (`public/index.html`), a different surface
+from the §7 Studio-deck checklist links.
+
+- **Feature**: `?view=simulated` deep-links the drift-audit view — a
+  `⧉ Copy Audit Link` button in the login card (own `copy-view` id,
+  `addEventListener` wiring, Clipboard API with `execCommand` textarea
+  fallback) builds the URL from the live view state; one-shot
+  `applyAuditViewFromURL()` (consume-guarded via
+  `window.__auditViewConsumed`) auto-renders the simulated drift audit
+  (pure client-side static render — no token submit, no POST, no fetch)
+  while a plain load keeps the live-status path untouched (initial
+  `loadStatus()` skipped only when the simulated view is requested).
+  Allowlist is strict (`live`|`simulated`; anything else falls back to
+  live). Pure `public/ph_share.js` UMD module (no DOM at import).
+- **Tests**: new `tests/test_ph_share.mjs` (4 cases, `node --test`) pins
+  the view allowlist, link emission, the build→parse round trip, and the
+  exact allowlist contents. Full Python suite `11/11` green
+  (`python3 -m pytest tests/ -q`; one transient single-test failure did not
+  reproduce on re-run or in the full suite).
+- **Verification**: `4/4` new tests pass; ephemeral staging on `:18159`
+  (live `:8139` up and untouched; torn down by exact PID after) with HTTP
+  200 on `/index.html` and on `?view=simulated`, which renders the drift
+  rows with the Copy control visible; live default renders the
+  desired-state rows (no clobber); settled captures at 1440×900 /
+  834×1112 / 390×844 show zero overflow (a 23px mobile overflow traced to
+  the unbroken `~/.config/…secret.json` token in a simulated comment is
+  fixed with `overflow-wrap:anywhere` on `.comment`), zero console errors,
+  zero external requests; all screenshots visually inspected; committed as
+  `9b9d60d` and pushed to `origin/main`; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
+
 ## 7. Post-Marathon Enhancement (`v1.1.1` — Shareable Checklist Deep Links, 2026-12-02)
 
 Locked `v2` scorecard above is unchanged. This section records a strictly additive
