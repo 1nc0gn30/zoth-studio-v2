@@ -20,6 +20,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import SovereignBand from '../sovereign/SovereignBand.jsx';
 import { SovereignEyebrow } from '../sovereign/typography.jsx';
+import { parseRegexDroidDeepLink, buildRegexDroidDeepLink } from '../../utils/regexDroidDeepLink';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
 
@@ -310,12 +311,57 @@ export function RegexDroidGodModeTool() {
   const voidDark = '#08080B';
   const cardBorder = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.08)';
 
-  // Operational State
-  const [pattern, setPattern] = useState(PRESETS[0].pattern);
-  const [flags, setFlags] = useState(PRESETS[0].flags);
-  const [testText, setTestText] = useState(PRESETS[0].testText);
-  const [activeTab, setActiveTab] = useState(0);
+  // Operational State (one-shot ?preset=&tab= prefill validated against the engine allowlist)
+  const getInitialPreset = () => {
+    if (typeof window === 'undefined') return PRESETS[0];
+    try {
+      const parsed = parseRegexDroidDeepLink(window.location.search);
+      return PRESETS.find((p) => p.id === parsed.preset) || PRESETS[0];
+    } catch {
+      return PRESETS[0];
+    }
+  };
+  const getInitialTab = () => {
+    if (typeof window === 'undefined') return 0;
+    try {
+      return parseRegexDroidDeepLink(window.location.search).tab;
+    } catch {
+      return 0;
+    }
+  };
+  const [selectedPresetId, setSelectedPresetId] = useState(() => getInitialPreset().id);
+  const [pattern, setPattern] = useState(() => getInitialPreset().pattern);
+  const [flags, setFlags] = useState(() => getInitialPreset().flags);
+  const [testText, setTestText] = useState(() => getInitialPreset().testText);
+  const [activeTab, setActiveTab] = useState(getInitialTab);
   const [copiedKey, setCopiedKey] = useState(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  useEffect(() => {
+    try {
+      window.history.replaceState(null, '', buildRegexDroidDeepLink('', window.location.pathname, { preset: selectedPresetId, tab: activeTab }));
+    } catch {
+      /* non-browser render — link stays unmirrored */
+    }
+  }, [selectedPresetId, activeTab]);
+
+  const handleCopyLink = () => {
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(buildRegexDroidDeepLink(window.location.origin, window.location.pathname, { preset: selectedPresetId, tab: activeTab }))?.catch?.(() => {});
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(null), 2000);
+    }
+  };
+
+  const handlePresetSelect = (id) => {
+    const p = PRESETS.find((pr) => pr.id === id);
+    if (p) {
+      setSelectedPresetId(p.id);
+      setPattern(p.pattern);
+      setFlags(p.flags);
+      setTestText(p.testText);
+    }
+  };
 
   const handleCopy = (text, key) => {
     navigator.clipboard?.writeText(text)?.catch?.(() => {});
@@ -537,15 +583,8 @@ export function RegexDroidGodModeTool() {
               <InputLabel sx={{ fontFamily: mono, fontSize: '0.8rem' }}>Load Curated Preset</InputLabel>
               <Select
                 label="Load Curated Preset"
-                value=""
-                onChange={(e) => {
-                  const p = PRESETS.find(pr => pr.id === e.target.value);
-                  if (p) {
-                    setPattern(p.pattern);
-                    setFlags(p.flags);
-                    setTestText(p.testText);
-                  }
-                }}
+                value={selectedPresetId}
+                onChange={(e) => handlePresetSelect(e.target.value)}
                 sx={{ fontFamily: mono, fontSize: '0.82rem' }}
               >
                 {PRESETS.map((p) => (
@@ -555,6 +594,15 @@ export function RegexDroidGodModeTool() {
                 ))}
               </Select>
             </FormControl>
+            <Button
+              size="small"
+              variant="outlined"
+              startIcon={copiedLink ? <CheckCircleIcon sx={{ fontSize: 14 }} /> : <ContentCopyIcon sx={{ fontSize: 14 }} />}
+              onClick={handleCopyLink}
+              sx={{ mt: 1.5, fontFamily: mono, fontSize: '0.72rem', borderColor: 'rgba(0,255,157,0.4)', color: '#00FF9D' }}
+            >
+              {copiedLink ? 'Copied Share Link' : 'Copy Share Link'}
+            </Button>
           </Grid>
         </Grid>
       </Paper>
