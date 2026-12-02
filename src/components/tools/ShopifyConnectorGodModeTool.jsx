@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Box,
   Typography,
@@ -32,6 +32,7 @@ import {
   rgba,
   resolveModeAccent,
 } from '../sovereign';
+import { parseShopifyDeepLink, buildShopifyDeepLink } from '../../utils/shopifyDeepLink';
 
 const ACCENT_RAW = SOV.emerald;
 const SHOPIFY_API_VERSION = '2025-01';
@@ -204,22 +205,50 @@ export default function ShopifyConnectorGodModeTool() {
   const accent = resolveModeAccent(ACCENT_RAW, isDark);
   const { copied, copy } = useCopy();
 
-  const [activePresetId, setActivePresetId] = useState(ETSY_PRESETS[0].id);
-  const [etsyTitle, setEtsyTitle] = useState(ETSY_PRESETS[0].etsyTitle);
-  const [etsyTags, setEtsyTags] = useState(ETSY_PRESETS[0].etsyTags);
-  const [etsyDescription, setEtsyDescription] = useState(ETSY_PRESETS[0].etsyDescription);
-  const [price, setPrice] = useState(ETSY_PRESETS[0].price);
-  const [compareAt, setCompareAt] = useState(ETSY_PRESETS[0].compareAt);
-  const [vendor, setVendor] = useState(ETSY_PRESETS[0].vendor);
-  const [productType, setProductType] = useState(ETSY_PRESETS[0].productType);
-  const [option1Name, setOption1Name] = useState(ETSY_PRESETS[0].option1Name);
-  const [option1Values, setOption1Values] = useState(ETSY_PRESETS[0].option1Values);
-  const [option2Name, setOption2Name] = useState(ETSY_PRESETS[0].option2Name);
-  const [option2Values, setOption2Values] = useState(ETSY_PRESETS[0].option2Values);
+  const getInitialSearch = () => {
+    try {
+      const s = window.location.search;
+      if (s && s.length > 1) return s;
+      const nav = performance.getEntriesByType('navigation')[0];
+      if (nav && nav.name) return new URL(nav.name).search || '';
+    } catch {
+      /* fall through to empty */
+    }
+    return '';
+  };
+  const getInitialPreset = () => {
+    if (typeof window === 'undefined') return ETSY_PRESETS[0];
+    try {
+      const parsed = parseShopifyDeepLink(getInitialSearch());
+      return ETSY_PRESETS.find((p) => p.id === parsed.preset) || ETSY_PRESETS[0];
+    } catch {
+      return ETSY_PRESETS[0];
+    }
+  };
+  const getInitialOp = () => {
+    if (typeof window === 'undefined') return 'productCreate';
+    try {
+      return parseShopifyDeepLink(getInitialSearch()).op;
+    } catch {
+      return 'productCreate';
+    }
+  };
+  const [activePresetId, setActivePresetId] = useState(() => getInitialPreset().id);
+  const [etsyTitle, setEtsyTitle] = useState(() => getInitialPreset().etsyTitle);
+  const [etsyTags, setEtsyTags] = useState(() => getInitialPreset().etsyTags);
+  const [etsyDescription, setEtsyDescription] = useState(() => getInitialPreset().etsyDescription);
+  const [price, setPrice] = useState(() => getInitialPreset().price);
+  const [compareAt, setCompareAt] = useState(() => getInitialPreset().compareAt);
+  const [vendor, setVendor] = useState(() => getInitialPreset().vendor);
+  const [productType, setProductType] = useState(() => getInitialPreset().productType);
+  const [option1Name, setOption1Name] = useState(() => getInitialPreset().option1Name);
+  const [option1Values, setOption1Values] = useState(() => getInitialPreset().option1Values);
+  const [option2Name, setOption2Name] = useState(() => getInitialPreset().option2Name);
+  const [option2Values, setOption2Values] = useState(() => getInitialPreset().option2Values);
 
   // GraphQL Workbench state
   const [storeDomain, setStoreDomain] = useState('your-store.myshopify.com');
-  const [activeOp, setActiveOp] = useState('productCreate');
+  const [activeOp, setActiveOp] = useState(getInitialOp);
   const [snippetTab, setSnippetTab] = useState('graphql');
   const [outputTab, setOutputTab] = useState('variables');
   const [productGid, setProductGid] = useState('gid://shopify/Product/8942105512241');
@@ -229,9 +258,17 @@ export default function ShopifyConnectorGodModeTool() {
   const [searchQuery, setSearchQuery] = useState('status:ACTIVE tag:japandi');
 
   // Margin comparator state
-  const [cogs, setCogs] = useState(ETSY_PRESETS[0].cogs);
-  const [buyerShipping, setBuyerShipping] = useState(ETSY_PRESETS[0].buyerShipping);
+  const [cogs, setCogs] = useState(() => getInitialPreset().cogs);
+  const [buyerShipping, setBuyerShipping] = useState(() => getInitialPreset().buyerShipping);
   const [monthlyOrders, setMonthlyOrders] = useState(120);
+
+  useEffect(() => {
+    try {
+      window.history.replaceState(null, '', buildShopifyDeepLink('', window.location.pathname, { preset: activePresetId, op: activeOp }));
+    } catch {
+      /* non-browser render — link stays unmirrored */
+    }
+  }, [activePresetId, activeOp]);
 
   const loadPreset = (p) => {
     setActivePresetId(p.id);
@@ -641,6 +678,11 @@ console.log(JSON.stringify(data, null, 2));`;
       label: copied === 'curl' ? 'Copied curl Command' : 'Copy Admin API curl',
       icon: copied === 'curl' ? <CheckIcon fontSize="small" /> : <ContentCopyIcon fontSize="small" />,
       onClick: () => copy(graphqlBundle.curlSnippet, 'curl'),
+    },
+    {
+      label: copied === 'link' ? 'Copied Share Link' : 'Copy Share Link',
+      icon: copied === 'link' ? <CheckIcon fontSize="small" /> : <ContentCopyIcon fontSize="small" />,
+      onClick: () => copy(buildShopifyDeepLink(window.location.origin, window.location.pathname, { preset: activePresetId, op: activeOp }), 'link'),
     },
     {
       label: 'shopify-connector on GitHub',

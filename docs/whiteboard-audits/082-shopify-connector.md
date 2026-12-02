@@ -83,3 +83,32 @@ assertion to the bound test port. **48 passed.**
 - Studio tree has a pre-existing unrelated `M public/api/workstations.json`
   (notes-reviewer lines); left uncommitted.
 - `HEAD` returns `501` (stock `BaseHTTPRequestHandler`); GET verified instead.
+
+## 7. Post-Marathon Enhancement (`v2.5.1` — Shareable Preset Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?preset=&op=` deep-links the Shopify deck — a `Copy Share Link`
+  button (MUI, `>= 44px`, `Copied Share Link` feedback) under the Copy Admin API curl
+  action builds the URL from the live preset + GraphQL operation via a new pure
+  zero-dependency engine module `src/utils/shopifyDeepLink.js` (mirrored byte-identically to
+  `server/shopify-deep-link.mjs` per the enforced parity test, wired into the
+  `npm test` chain as `test-shopify-deep-link`); one-shot prefill applies the validated
+  preset (`japandi-poster|heavyweight-hoodie|ceramic-mug-set`) to all listing fields plus
+  the validated operation (`productCreate|productUpdate|inventorySetQuantities|productsSearch`)
+  on mount (defaults preserved when params are absent), manual picks win after and are
+  mirrored back to the URL via `replaceState`. The prefill initializer falls back to the
+  immutable navigation-entry URL since the shell strips query params on deck switch; the
+  mirror effect is placed after all state it reads (a placement learned from a TDZ crash
+  during #081 review). No Studio API schema changed, so no `test-serve.mjs` pin update was
+  required.
+- **Tests**: new `scripts/test-shopify-deep-link.mjs` (3 cases) pins mirror parity,
+  preset/op allowlists, defaults, and link emission filtering.
+- **Verification**: `3/3` engine tests pass; `dist` rebuilt via `npm run build` (177
+  prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/tools/shopify-connector` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?preset=heavyweight-hoodie&op=inventorySetQuantities`
+  selects the hoodie preset with the inventory operation, `Copy Share Link` rendered);
+  desktop/tablet/mobile screenshots visually inspected; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
