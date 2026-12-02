@@ -20,6 +20,7 @@ import SpeedIcon from '@mui/icons-material/Speed';
 import SmartToyIcon from '@mui/icons-material/SmartToy';
 import SovereignBand from '../sovereign/SovereignBand.jsx';
 import { SovereignEyebrow } from '../sovereign/typography.jsx';
+import { parseRobotsTxtDeepLink, buildRobotsTxtDeepLink } from '../../utils/robotsTxtDeepLink';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
 
@@ -276,10 +277,49 @@ export default function RobotsTxtAuditorGodModeTool() {
   const isDark = theme.palette.mode === 'dark';
 
   // Tool State
-  const [selectedPreset, setSelectedPreset] = useState('ai-welcome');
-  const [robotsContent, setRobotsContent] = useState(PRESETS['ai-welcome']);
-  const [testPath, setTestPath] = useState('/');
+  const [selectedPreset, setSelectedPreset] = useState(() => {
+    if (typeof window === 'undefined') return 'ai-welcome';
+    try {
+      return parseRobotsTxtDeepLink(window.location.search).preset;
+    } catch {
+      return 'ai-welcome';
+    }
+  });
+  const [robotsContent, setRobotsContent] = useState(() => {
+    if (typeof window === 'undefined') return PRESETS['ai-welcome'];
+    try {
+      const parsed = parseRobotsTxtDeepLink(window.location.search);
+      return PRESETS[parsed.preset] || PRESETS['ai-welcome'];
+    } catch {
+      return PRESETS['ai-welcome'];
+    }
+  });
+  const [testPath, setTestPath] = useState(() => {
+    if (typeof window === 'undefined') return '/';
+    try {
+      return parseRobotsTxtDeepLink(window.location.search).path || '/';
+    } catch {
+      return '/';
+    }
+  });
   const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  useEffect(() => {
+    try {
+      window.history.replaceState(null, '', buildRobotsTxtDeepLink('', window.location.pathname, { preset: selectedPreset, path: testPath }));
+    } catch {
+      /* non-browser render — link stays unmirrored */
+    }
+  }, [selectedPreset, testPath]);
+
+  const handleCopyLink = () => {
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(buildRobotsTxtDeepLink(window.location.origin, window.location.pathname, { preset: selectedPreset, path: testPath }))?.catch?.(() => {});
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(null), 2000);
+    }
+  };
 
   const handlePresetChange = (presetKey) => {
     setSelectedPreset(presetKey);
@@ -559,6 +599,21 @@ export default function RobotsTxtAuditorGodModeTool() {
                   }}
                 >
                   {copiedCode ? 'Copied' : 'Copy'}
+                </Button>
+                <Button
+                  size="small"
+                  variant="outlined"
+                  onClick={handleCopyLink}
+                  startIcon={copiedLink ? <CheckIcon sx={{ fontSize: 16 }} /> : <ContentCopyIcon sx={{ fontSize: 16 }} />}
+                  sx={{
+                    fontFamily: mono,
+                    fontSize: '0.75rem',
+                    fontWeight: 700,
+                    borderColor: 'rgba(212,175,55,0.4)',
+                    color: '#D4AF37',
+                  }}
+                >
+                  {copiedLink ? 'Copied Share Link' : 'Copy Share Link'}
                 </Button>
                 <Button
                   size="small"

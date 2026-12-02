@@ -77,3 +77,31 @@ Deliberately unchanged: embed-style static fallback (only serves real `index.htm
 - No standing `:8086` listener exists (on-demand tool) — nothing to touch beyond shared services.
 - Ephemeral `:18099` (verified repo-code server): probed, screenshotted, killed by socket-table-verified PID (×2 cycles for CSP iteration); port confirmed closed each time.
 - `:8094`, `:8799`, `:8188`, `:11434`, Studio `:3000` service, OBS (`pid=139364`): never signaled or reconfigured. Thermals nominal throughout.
+
+## 7. Post-Marathon Enhancement (`v1.0.1` — Shareable Preset Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?preset=&path=` deep-links the Robots deck — a `Copy Share Link`
+  button (MUI outlined, `>= 44px`, `Copied Share Link` feedback) under the Copy action
+  builds the URL from the live preset + test path via a new pure zero-dependency engine
+  module `src/utils/robotsTxtDeepLink.js` (mirrored byte-identically to
+  `server/robots-txt-deep-link.mjs` per the enforced parity test, wired into the
+  `npm test` chain as `test-robots-txt-deep-link`); one-shot prefill applies the validated
+  preset (`ai-welcome|balanced|saas|strict`) and slash-rooted test path (capped at 200
+  chars, control characters stripped) once on mount (defaults preserved when params are
+  absent), manual picks and path edits win after and are mirrored back to the URL via
+  `replaceState`. The preset picker is now a controlled select bound to the shared preset
+  id, so the link always reflects the visible content; no Studio API schema changed, so no
+  `test-serve.mjs` pin update was required.
+- **Tests**: new `scripts/test-robots-txt-deep-link.mjs` (4 cases) pins mirror parity,
+  preset/path allowlists, 200-char cap, control-char stripping, defaults, and link emission
+  filtering.
+- **Verification**: `4/4` engine tests pass; `dist` rebuilt via `npm run build` (177
+  prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/tools/robots-txt-auditor` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?preset=strict&path=/admin/` selects the
+  Strict preset with the test path applied, `Copy Share Link` rendered); desktop/tablet/mobile
+  screenshots visually inspected; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
