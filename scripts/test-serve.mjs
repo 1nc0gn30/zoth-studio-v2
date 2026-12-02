@@ -49,7 +49,7 @@ try {
   r = await req('/api/studio/brand/tokens');
   check('Brand tokens API 200 JSON (6 seals + dual-theme)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"ghostbyte-sanctum"/.test(r.body) && /"#FAF8F3"/.test(r.body), `${r.status}`);
   r = await req('/api/studio/bus/telemetry');
-  check('Bus telemetry API 200 JSON (12 loopback nodes)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"schemaVersion":"2.3.0"/.test(r.body) && /"nodes":\[/.test(r.body), `${r.status}`);
+  check('Bus telemetry API 200 JSON (12 loopback nodes)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"schemaVersion":"2.4.0"/.test(r.body) && /"nodes":\[/.test(r.body), `${r.status}`);
   r = await req('/api/studio/bus/telemetry', { headers: { Host: 'evil.example.invalid' } });
   check('Bus telemetry GET DNS-rebinding blocked (403)', r.status === 403 && /Untrusted host blocked/.test(r.body), `${r.status} ${r.body.slice(0, 80)}`);
   r = await req('/api/studio/bridge', { headers: { Host: 'evil.example.invalid' } });
@@ -61,7 +61,7 @@ try {
   r = await req('/api/studio/bus/ping', { method: 'POST', headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' }, body: JSON.stringify({ port: PORT }) });
   check('Bus ping cross-origin blocked (403)', r.status === 403, `${r.status}`);
   r = await req('/api/studio/chronicle/summary');
-  check('Chronicle summary API 200 JSON (no /home/ leak)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"schemaVersion":"2.3.0"/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status} ${r.body.slice(0, 140)}`);
+  check('Chronicle summary API 200 JSON (no /home/ leak)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"schemaVersion":"2.4.0"/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status} ${r.body.slice(0, 140)}`);
   r = await req('/api/studio/chronicle/summary', { headers: { Host: 'evil.example.invalid' } });
   check('Chronicle summary GET DNS-rebinding blocked (403)', r.status === 403 && /Untrusted host blocked/.test(r.body), `${r.status} ${r.body.slice(0, 80)}`);
   r = await req('/api/studio/chronicle/recall', { method: 'POST', headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' }, body: '{"query":"zoth-studio-v2"}' });
