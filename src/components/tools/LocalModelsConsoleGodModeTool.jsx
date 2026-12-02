@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Box,
@@ -33,6 +33,8 @@ import {
   estimateGgufVramFit,
   formatModelsConsoleExports,
   synthesizeModelCommands,
+  parseModelsDeepLink,
+  buildModelsDeepLink,
 } from '../../utils/modelsConsoleEngine';
 
 const MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace";
@@ -49,7 +51,7 @@ function downloadTextFile(filename, content, mime) {
 }
 
 /**
- * Zoth Local Models Console (v2.4.0)
+ * Zoth Local Models Console (v2.4.1)
  * Pure-MUI Dual-Theme Workstation (Editorial Ivory Light + Obsidian Gold Dark).
  *
  * Unifies strictly read-only live Ollama (:11434 /api/tags + /api/ps),
@@ -131,6 +133,32 @@ export default function LocalModelsConsoleGodModeTool() {
   const [searchQuery, setSearchQuery] = useState('');
   const [providerFilter, setProviderFilter] = useState('ALL');
   const [fitFilter, setFitFilter] = useState('ALL');
+
+  // One-shot deep-link prefill (?tab=&provider=&q=): validated tab, provider
+  // filter, and catalog search query; manual operator input wins after.
+  const modelsLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (modelsLinkConsumed.current) return;
+    modelsLinkConsumed.current = true;
+    try {
+      const link = parseModelsDeepLink(window.location.search);
+      if (link.tab !== 0) setActiveTab(link.tab);
+      if (link.provider !== 'ALL') setProviderFilter(link.provider);
+      if (link.q) setSearchQuery(link.q);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyModelsLink = () => {
+    try {
+      const url = buildModelsDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { tab: activeTab, provider: providerFilter, q: searchQuery }
+      );
+      handleCopy('deep-link', url);
+    } catch {}
+  };
   const [selectedModelId, setSelectedModelId] = useState('ollama:qwen2.5:0.5b');
 
   // Tab 3: GGUF + KV-Cache VRAM Fit Calculator state
@@ -501,6 +529,18 @@ export default function LocalModelsConsoleGodModeTool() {
           <Tab icon={<CalculateIcon sx={{ fontSize: 18 }} />} iconPosition="start" label="GGUF Fit Calculator" />
           <Tab icon={<TerminalIcon sx={{ fontSize: 18 }} />} iconPosition="start" label="CLI, Modelfile & Exports" />
         </Tabs>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1.5 }}>
+          <Button
+            variant="outlined"
+            size="small"
+            onClick={handleCopyModelsLink}
+            startIcon={copiedId === 'deep-link' ? <CheckCircleOutlineIcon sx={{ fontSize: 16 }} /> : <ContentCopyIcon sx={{ fontSize: 16 }} />}
+            aria-label="Copy shareable deep link to this tab, provider filter, and search"
+            sx={{ minHeight: 44, fontFamily: MONO, fontSize: '0.74rem', fontWeight: 700, textTransform: 'none' }}
+          >
+            {copiedId === 'deep-link' ? 'Link Copied' : 'Copy Deep Link'}
+          </Button>
+        </Box>
 
         <Box sx={{ p: { xs: 1.75, sm: 2.25 } }}>
           {/* TAB 0: INSTALLED & LIVE CATALOG */}

@@ -11,7 +11,7 @@
  *     and synchronous FIPS 180-4 SHA-256 verification receipts.
  */
 
-export const MODELS_CONSOLE_SCHEMA_VERSION = '2.4.0';
+export const MODELS_CONSOLE_SCHEMA_VERSION = '2.4.1';
 
 export const PROVIDER_DEFINITIONS = Object.freeze([
   Object.freeze({
@@ -1073,4 +1073,37 @@ export function formatModelsConsoleExports(snapshot, estimate = null, commands =
   const csv = [csvHeader, ...csvRows].join('\n');
 
   return { json, markdown, csv, receiptSha256 };
+}
+
+export const MODELS_TAB_COUNT = 4;
+export const MODELS_PROVIDERS = Object.freeze(['ALL', 'ollama', 'agy-hermes']);
+export const MODELS_QUERY_CAP = 200;
+
+export function parseModelsDeepLink(search) {
+  const out = { tab: 0, provider: 'ALL', q: '' };
+  let params = null;
+  try {
+    params = new URLSearchParams(String(search || ''));
+  } catch {
+    return out;
+  }
+  const t = Number.parseInt(params.get('tab') || '', 10);
+  if (Number.isInteger(t) && t >= 0 && t < MODELS_TAB_COUNT) out.tab = t;
+  const p = String(params.get('provider') || '');
+  if (MODELS_PROVIDERS.indexOf(p) !== -1) out.provider = p;
+  const q = String(params.get('q') || '').slice(0, MODELS_QUERY_CAP);
+  if (q) out.q = q;
+  return out;
+}
+
+export function buildModelsDeepLink(origin, pathname, opts = {}) {
+  const q = new URLSearchParams();
+  const t = Number.parseInt(String(opts.tab), 10);
+  if (Number.isInteger(t) && t >= 1 && t < MODELS_TAB_COUNT) q.set('tab', String(t));
+  const p = String(opts.provider || '');
+  if (MODELS_PROVIDERS.indexOf(p) !== -1 && p !== 'ALL') q.set('provider', p);
+  const query = String(opts.q || '').slice(0, MODELS_QUERY_CAP);
+  if (query) q.set('q', query);
+  const qs = q.toString();
+  return `${String(origin || '')}${String(pathname || '')}${qs ? `?${qs}` : ''}`;
 }

@@ -2004,7 +2004,7 @@ export function generateSchemaGraph(path = '/') {
           'mainEntity': [
             {
               '@type': 'Question',
-              'name': 'Which local model runtimes and VRAM metrics does Local Models Console v2.4.0 inspect?',
+              'name': 'Which local model runtimes and VRAM metrics does Local Models Console v2.4.1 inspect?',
               'acceptedAnswer': {
                 '@type': 'Answer',
                 'text': 'Local Models Console aggregates strictly read-only loopback probes across Ollama (127.0.0.1:11434 /api/tags and /api/ps VRAM residency), AGY-Hermes Proxy (127.0.0.1:18000 /v1/models), optional LM Studio (:1234), vLLM (:8000), and llama.cpp (:8080) servers, plus read-only nvidia-smi GPU VRAM telemetry via GET /api/studio/models without ever triggering automatic model pulls or loads.'

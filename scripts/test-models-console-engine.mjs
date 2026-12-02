@@ -20,6 +20,10 @@ import {
   redactModelsText,
   sha256Hex,
   synthesizeModelCommands,
+  MODELS_TAB_COUNT,
+  MODELS_PROVIDERS,
+  parseModelsDeepLink,
+  buildModelsDeepLink,
 } from '../src/utils/modelsConsoleEngine.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -37,7 +41,7 @@ test('2. Pure engine invariants: zero eval, new Function, Math.random, or litera
   assert.doesNotMatch(src, /\bnew\s+Function\s*\(/);
   assert.doesNotMatch(src, /\bMath\.random\s*\(/);
   assert.doesNotMatch(src, /\/home\/[a-z0-9._-]+/i);
-  assert.equal(MODELS_CONSOLE_SCHEMA_VERSION, '2.4.0');
+  assert.equal(MODELS_CONSOLE_SCHEMA_VERSION, '2.4.1');
   assert.equal(PROVIDER_DEFINITIONS.length, 5);
   assert.equal(QUANTIZATION_PROFILES.length, 5);
   assert.ok(GPU_PRESETS.some((g) => g.id === 'quadro-p1000-4g' && g.vramGiB === 4));
@@ -251,4 +255,19 @@ test('14. Formula-safe CSV & bundle exporters neutralize spreadsheet injection (
   assert.ok(exported.markdown.includes(exported.receiptSha256));
   const parsed = JSON.parse(exported.json);
   assert.equal(parsed.receiptSha256, exported.receiptSha256);
+});
+
+test('15. parseModelsDeepLink validates tab, provider allowlist, and query cap', () => {
+  assert.deepEqual(parseModelsDeepLink('?tab=2&provider=ollama&q=qwen'), { tab: 2, provider: 'ollama', q: 'qwen' });
+  assert.deepEqual(parseModelsDeepLink('?tab=9&provider=xx&q='), { tab: 0, provider: 'ALL', q: '' });
+  assert.deepEqual(parseModelsDeepLink(''), { tab: 0, provider: 'ALL', q: '' });
+  assert.equal(parseModelsDeepLink('?q=' + 'a'.repeat(300)).q.length, 200);
+  assert.equal(MODELS_TAB_COUNT, 4);
+  assert.deepEqual([...MODELS_PROVIDERS], ['ALL', 'ollama', 'agy-hermes']);
+});
+
+test('16. buildModelsDeepLink emits only validated tab, provider, and query params', () => {
+  assert.equal(buildModelsDeepLink('http://127.0.0.1:3000', '/workstations/models', { tab: 2, provider: 'ollama', q: 'qwen' }), 'http://127.0.0.1:3000/workstations/models?tab=2&provider=ollama&q=qwen');
+  assert.equal(buildModelsDeepLink('http://x', '/w', { tab: 9, provider: 'xx', q: '' }), 'http://x/w');
+  assert.equal(buildModelsDeepLink('http://x', '/w', { tab: 0, provider: 'ALL', q: '' }), 'http://x/w');
 });

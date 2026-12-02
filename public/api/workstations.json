@@ -62,7 +62,7 @@
       "band": "Observe",
       "type": "cockpit",
       "executionType": "hybrid",
-      "version": "2.4.0",
+      "version": "2.4.1",
       "route": "/workstations/models",
       "path": "/workstations/models",
       "pullCommand": "zoth open models",

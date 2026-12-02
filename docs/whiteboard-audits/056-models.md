@@ -258,3 +258,31 @@
 - `scripts/test-models-console-engine.mjs`, `package.json`, `scripts/test-routes.mjs`, `scripts/test-serve.mjs`
 - Obsidian Vault bit-identical parity: `Studio/Workstations/Workstation models.md` & `Studio/Legacy/Legacy models.md` (chroot & host) + `~/NullAITech/zoth-os/tests/test_zoth_os_hygiene.py`
 
+
+## 7. Post-Marathon Enhancement (`v2.4.1` — Shareable Tab+Provider+Search Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?tab=&provider=&q=` deep-links the Models Console deck — a `Copy Deep Link`
+  button (MUI, `>= 44px`, `Link Copied` feedback) under the tab bar builds the URL from the
+  live tab + provider filter + catalog search query via new pure engine helpers
+  `parseModelsDeepLink` / `buildModelsDeepLink` in `src/utils/modelsConsoleEngine.js`
+  (mirrored byte-identical to `server/models-console-engine.mjs` per the enforced parity
+  test); one-shot prefill applies the validated tab (0–3), provider filter
+  (`ALL|ollama|agy-hermes`), and `200`-char query once on mount, manual operator input wins
+  after. `MODELS_CONSOLE_SCHEMA_VERSION` advanced `2.4.0` → `2.4.1` (engine, server
+  mirror, workstation manifest, `site.js` FAQ JSON-LD).
+- **Tests**: 2 new `node --test` cases in `scripts/test-models-console-engine.mjs` pin tab
+  range, provider allowlist, query cap, defaults, and link emission filtering.
+- **Verification**: `16/16` engine tests pass; `dist` rebuilt via `npm run build` (177
+  prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/workstations/models` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?tab=2&provider=ollama&q=qwen` selects
+  the GGUF Fit Calculator deck tab; `?tab=0&provider=ollama&q=qwen` fills the catalog
+  search box with the Ollama provider filter active against 16 live Ollama models);
+  desktop/tablet/mobile + scrolled deck screenshots visually inspected; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
+- **Environment note**: the standing `:3000` service serves the pre-restart API snapshot
+  from its startup-time module load; fresh servers spawned from this source report the new
+  schema version. The standing service is never restarted mid-stream (owner scheduled).
