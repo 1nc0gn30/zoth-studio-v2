@@ -86,3 +86,42 @@ code execution paths.
 - `HEAD` maps to `do_GET` and writes a body (stock-handler quirk);
   harmless, noted.
 - `server_version` removed the impersonating `Google-*` banner text.
+
+## 8. Post-Marathon Enhancement (deck `v1.1.0` — Shareable View Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+Targets the standalone `:8125` cockpit (`public/index.html`).
+
+- **Feature**: `?tab=&target=` deep-links the studio — a `⧉ Copy View Link`
+  button in the header toolbar (own `btn-copy-view` id, `addEventListener`
+  wiring, Clipboard API with `execCommand` textarea fallback) builds the URL
+  from the live tab + auditor target; one-shot
+  `applyGuardViewFromURL()` (consume-guarded via
+  `window.__guardViewConsumed`, runs in `DOMContentLoaded` after the default
+  renders) applies only validated values (tab ∈ the 8 studio tabs; target
+  must be `http(s)://`, ≤500 chars, no whitespace/control, no userinfo)
+  through the app's own `switchTab()` + input set. Prefill only — never
+  runs an audit. Pure `public/guard_share.js` UMD module (no DOM at import).
+- **Tests**: new `tests/test_guard_share.mjs` (5 cases, `node --test`) pins
+  the target validator, the allowlisted parser, the build→parse round trip,
+  silent dropping of invalid values, and the exact 8-tab list. Full Python
+  suite `315/315` green (`python3 -m pytest tests/ -q -p no:cacheprovider`)
+  after rolling three mock-cert `notAfter` fixtures `2026`→`2027` (see
+  below).
+- **Gate note**: the repo's `[zoth-ci-gate]` pre-push hook runs the Python
+  suite, which was red on a pre-existing time-bomb unrelated to this
+  diff — mock certs expiring Dec 31 2026 fell under the 30-day `A+`
+  threshold (today: 29 days left), capping the grade at `A`. Verified the
+  failure reproduces with this diff stashed. Fixed by rolling the three
+  mock `notAfter` dates to Dec 31 2027 (test fixtures modeling healthy
+  certs; no production logic touched), committed as `30d223c`.
+- **Verification**: `5/5` new tests pass; full suite `315/315` green;
+  ephemeral staging on `:18165` (live `:8125` up and untouched, torn down
+  by exact PID after) with HTTP 200 on `/index.html` and on
+  `?tab=tab-csp&target=https://example.com`, which renders the CSP Level 3
+  Builder with the target prefilled and the Copy control visible; settled
+  captures at 1440×900 / 834×1112 / 390×844 show zero overflow, zero
+  console errors, zero external requests; all screenshots visually
+  inspected; committed as `c375cda` (+`30d223c` gate fix) and pushed to
+  `origin/main`; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
