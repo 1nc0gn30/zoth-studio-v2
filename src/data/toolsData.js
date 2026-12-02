@@ -426,7 +426,7 @@ export const microTools = [
     stripeUrl: 'https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X',
     pricing: '100% Free & Open-Access',
     description: '100% in-browser social content formatting, viral thread splitter, virality scoring, MCP AI agent client hub, and procedural omni-beacon brand media with 100% free open-access execution.',
-    version: '2.5.0',
+    version: '2.5.1',
     pull: 'git clone https://github.com/1nc0gn30/omnipost-social-engine.git && cd omnipost-social-engine && python3 server.py --port 8091',
   },
   {

@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { parseOmniPostDeepLink, buildOmniPostDeepLink } from '../../utils/omniPostDeepLink';
 import {
   Box,
   Typography,
@@ -49,6 +50,35 @@ export default function OmniPostSocialGodModeTool() {
   const [rawContent, setRawContent] = useState(DEFAULT_ESSAY);
   const [platformTab, setPlatformTab] = useState(0); // 0: X Thread, 1: LinkedIn, 2: Bluesky, 3: MCP Payload
   const [copied, setCopied] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  // One-shot deep-link prefill (?platform=): validated platform tab.
+  // Manual operator input wins after.
+  const PLATFORM_ORDER = ['x', 'linkedin', 'bluesky', 'json'];
+  const omniLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (omniLinkConsumed.current) return;
+    omniLinkConsumed.current = true;
+    try {
+      const link = parseOmniPostDeepLink(window.location.search);
+      const idx = PLATFORM_ORDER.indexOf(link.platform);
+      if (idx > 0) setPlatformTab(idx);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyOmniLink = () => {
+    try {
+      const url = buildOmniPostDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { platform: PLATFORM_ORDER[platformTab] || 'x' }
+      );
+      navigator.clipboard?.writeText(url);
+    } catch {}
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
 
   // Real Client-Side Thread Splitter & Virality Scorer
   const analysis = useMemo(() => {
@@ -95,7 +125,7 @@ export default function OmniPostSocialGodModeTool() {
 
     const exportBundle = JSON.stringify(
       {
-        generator: 'OmniPost Social Engine v2.5.0',
+        generator: 'OmniPost Social Engine v2.5.1',
         viralityScore,
         hookDiagnostics: {
           quantifiedHook: hasNumbers,
@@ -157,6 +187,18 @@ export default function OmniPostSocialGodModeTool() {
         </Box>
       </Paper>
 
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <Button
+          variant="outlined"
+          size="small"
+          onClick={handleCopyOmniLink}
+          startIcon={copiedLink ? <CheckIcon /> : <ContentCopyIcon />}
+          aria-label="Copy shareable deep link to this platform tab"
+          sx={{ minHeight: 44, fontSize: '0.74rem', fontWeight: 700, textTransform: 'none' }}
+        >
+          {copiedLink ? 'Link Copied' : 'Copy Deep Link'}
+        </Button>
+      </Box>
       <SovereignEyebrow accent="#38BDF8" right="Automation">
         {"omnipost-social-engine"}
       </SovereignEyebrow>

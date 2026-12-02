@@ -81,3 +81,48 @@ Deliberately unchanged: npm/py version split (no canonical evidence); no `/opt` 
 - Ephemeral `:18098` (verified repo-code server): probed, screenshotted, killed by verified PID; port confirmed closed. (One probe shell matched its own `pgrep` pattern and self-terminated — no work lost; state re-verified from a fresh shell.)
 - Studio-spawned `:8091` child: cycled exactly once (`pid=464606`→`469882`, both verified `PPID=205461` + repo `cwd`) so the route suite exercised fixed code; Studio owns respawn.
 - `:8094`, `:8799`, `:8188`, `:11434`, OBS (`pid=139364`): never signaled. Thermals nominal throughout.
+
+## 7. Post-Marathon Enhancement (`v2.5.1` — Shareable Platform Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?platform=` deep-links the OmniPost deck — a `Copy Deep Link`
+  button (MUI, `>= 44px`, `Link Copied` feedback) above the panes builds the URL from the
+  live platform tab via a new pure zero-dependency engine module
+  `src/utils/omniPostDeepLink.js` (mirrored byte-identically to
+  `server/omni-post-deep-link.mjs` per the enforced parity test, wired into the `npm test`
+  chain as `test:omni-post-deep-link`); one-shot prefill applies the validated platform
+  (`x|linkedin|bluesky|json`) once on mount, manual operator input wins after. Export
+  bundle generator advanced `OmniPost Social Engine v2.5.0` → `v2.5.1`.
+- **Tests**: new `scripts/test-omni-post-deep-link.mjs` (3 cases) pins mirror parity,
+  platform allowlist, defaults, and link emission filtering.
+- **Verification**: `3/3` engine tests pass; `dist` rebuilt via `npm run build` (177
+  prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/tools/omnipost-social-engine` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?platform=bluesky` selects the Bluesky
+  composer tab); desktop/tablet/mobile + scrolled deck screenshots visually inspected;
+  showcase `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
+
+## 7. Post-Marathon Enhancement (`v2.5.1` — Shareable Platform Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?platform=` deep-links the OmniPost deck — a `Copy Deep Link`
+  button (MUI, `>= 44px`, `Link Copied` feedback) above the panes builds the URL from the
+  live platform tab via a new pure zero-dependency engine module
+  `src/utils/omniPostDeepLink.js` (mirrored byte-identically to
+  `server/omni-post-deep-link.mjs` per the enforced parity test, wired into the `npm test`
+  chain as `test:omni-post-deep-link`); one-shot prefill applies the validated platform
+  (`x|linkedin|bluesky|json`) once on mount, manual operator input wins after. Export
+  bundle generator advanced `OmniPost Social Engine v2.5.0` → `v2.5.1`; no Studio API
+  schema changed, so no `test-serve.mjs` pin update was required.
+- **Tests**: new `scripts/test-omni-post-deep-link.mjs` (3 cases) pins mirror parity,
+  platform allowlist, defaults, and link emission filtering.
+- **Verification**: `3/3` engine tests pass; `dist` rebuilt via `npm run build` (177
+  prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/tools/omnipost-social-engine` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?platform=bluesky` selects the Bluesky
+  composer tab); desktop/tablet/mobile + scrolled deck screenshots visually inspected;
+  showcase `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
