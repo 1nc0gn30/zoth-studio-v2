@@ -238,3 +238,34 @@ post-marathon enhancement; no locked score, verdict, or evidence row was modifie
   fixed-layout terminal canvas nodes (present identically before this change,
   which touches no layout); showcase `data/tools.json` regenerated via
   `scripts/build-showcase-data.py` (`169` rows).
+
+
+## 8. Post-Marathon Enhancement (Shareable Strike Links + v3.3.0 UI Unification, 2026-12-01)
+
+Locked `9.66 / 10` scorecard above is unchanged. This section records a strictly
+additive post-marathon feature; no locked score, verdict, or evidence row was
+modified.
+
+- **Feature**: Shareable Strike Links — a `⧉ Copy Strike Link` control copies
+  a `?pane=&target=&tool=&ports=` URL; opening it replays the exact sweep
+  setup via a one-shot `applyStrikeFromURL()` (pane allowlisted, tool
+  validated against the live catalog, ports restricted to digits/commas/
+  dashes/hyphens, target capped at 253 chars, runs after catalog load before
+  the boot sweep) with an `execCommand` fallback. All DOM writes use
+  `value`/`textContent`/existing togglers — the file carries zero `innerHTML`
+  sinks (pinned by test).
+- **Fix**: Unified the workbench UI from stale `v3.2` branding to the locked
+  `v3.3.0` release (`<title>`, OG/Twitter cards, JSON-LD, banner, sample text,
+  tutorial name) — no version bump, the UI was simply one release behind.
+- **Tests**: `tests/test_strike_links.py` (`6` tests) pins the Share wiring,
+  the once-guard + pre-sweep ordering, validation + caps, no-new-`innerHTML`,
+  and the `v3.3` UI unification; `README.md` documents the URL contract.
+- **Verification**: `17/17` pytest pass; live staging on a scratch port
+  (standing `:8138` untouched) proved `?pane=headers&target=127.0.0.1` end to
+  end (Header Auditor pane + tab active, target prefilled, live `70/100`
+  audit rendered); triple-viewport Playwright captures (`390×844`,
+  `834×1112`, `1440×900`) inspected — `0` console errors, `0` external
+  requests, `overflowPx: 0` on all three (one mobile favicon 404 closed with a
+  `data:` icon link, same as prior increments; page-designed Google Fonts
+  egress is pre-existing); showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
