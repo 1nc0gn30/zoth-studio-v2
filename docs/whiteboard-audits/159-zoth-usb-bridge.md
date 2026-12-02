@@ -60,6 +60,25 @@
 - Fix sites carry the threat-model rationale; report records the
   keep-alive desync the suite caught and the no-remote state.
 
+## Post-Marathon Enhancement (`v1.1.0` — Shareable UI-State Replay Links, 2026-12-02)
+
+Locked scorecard above is unchanged; additive only, no locked row modified.
+
+- **Feature**: `?tab=&cmd=` replay-links the workstation — a `⧉ Copy replay
+  link` button (`data-action` delegation) builds the URL from the active tab +
+  shell input; one-shot `applyReplayFromURL()` (consume-guarded) applies the
+  allowlisted tab (`shell|logcat|packages|screen`) and the `≤ 200`-char command
+  as prefill only — never auto-runs against hardware. Version pinned `v1.1.0`
+  (`package.json`, `server.mjs`, deck brand).
+- **Tests**: new `tests/usb_replay_links.test.mjs` (5 cases) pins the copy
+  control + delegation, the one-shot applier, tab allowlist + cmd bound, and
+  the `v1.1.0` pins. Full suite `13/13` green (`node --test tests/`).
+- **Verification**: ephemeral staging on `:18153` (live `:8153` down,
+  untouched); exact-px headless capture (`390×844`, `834×1112`, `1440×900`)
+  of `?tab=logcat&cmd=uname%20-a` + `?tab=shell&cmd=uname%20-a` shows the tab
+  switch + prefilled input with no auto-run, no visible overflow; all
+  screenshots visually inspected; committed locally as `ca3c394` (no remote).
+
 ## Files changed (local `c32a599` — NO remote configured, nothing to push)
 
 - `server.mjs` — fleet CORS/headers, POST gate, body drain, execCmd wiring.
