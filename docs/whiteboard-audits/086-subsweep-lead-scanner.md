@@ -63,6 +63,33 @@ shipped); **108/108 routes green**.
   full recon studio (score dial, KPIs, tabs, subdomain table), no overflow,
   CSP-active fonts/styles, zero console errors.
 
+## Post-Marathon Enhancement (`v2.6.0` — Shareable ?target/&preset= Scan Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+
+- **Feature**: `?target=&preset=` replay-links the recon deck — a
+  `⧉ Copy scan link` control (direct `addEventListener`, no new inline
+  `onclick`) builds the URL from the live target + preset; one-shot
+  `applyScanFromURL()` (consume-guarded) applies the `≤ 253`-char
+  allowlisted target (`[a-z0-9.\-:[\]]`) and the allowlisted preset
+  (`acme-cloud.io|stripe-checkout-demo.net|cyber-defense-labs.com|green-energy-tech.org`)
+  as **prefill only** — the recon simulation is never auto-run by a replayed
+  link; the operator reviews, then presses Run Recon. Version pinned to
+  `v2.6.0` (`package.json`, deck brand).
+- **Tests**: new `tests/test_scan_links.py` (5 cases) pins the copy control +
+  wiring, the one-shot applier + no-auto-run gate, target/preset bounds,
+  the no-new-inline-handler rule, and the `2.6.0` pins. Full suite `165/165`
+  green (`PYTHONPATH=. python3 -m pytest -q`).
+- **Verification**: ephemeral staging on `:18090` (live `:8090` up and
+  untouched, torn down by exact PID after); exact-px headless capture
+  (`390×844`, `834×1112`, `1440×900`) of
+  `?target=stripe-checkout-demo.net&preset=stripe-checkout-demo.net` shows
+  the prefilled target + preset with results idle (no auto-run), plus the
+  copy control, no visible overflow; all screenshots visually inspected;
+  committed as `d097344` and pushed to `origin/main`; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  (`169` rows).
+
 ## Residual Notes
 
 - Markdown export escaping favors share-safety over byte-fidelity; raw JSON
