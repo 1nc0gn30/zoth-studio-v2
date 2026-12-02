@@ -153,7 +153,7 @@ try {
   r = await req('/api/studio/konsole-relay', { headers: { Host: 'evil.example.invalid' } });
   check('Konsole Relay status GET DNS-rebinding blocked (403)', r.status === 403 && /Untrusted host blocked/.test(r.body), `${r.status} ${r.body.slice(0, 80)}`);
   r = await req('/api/studio/math-pillars');
-  check('Math Pillars API GET 200 JSON (schemaVersion 2.3.0, 6 pillars + BFT, stdpZeroNeutral, 0 /home/ leaks)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"schemaVersion":"2.3.0"/.test(r.body) && /"sixPillarsCount":6/.test(r.body) && /"stdpZeroNeutral":true/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status} ${r.body.slice(0, 160)}`);
+  check('Math Pillars API GET 200 JSON (schemaVersion 2.4.0, 6 pillars + BFT, stdpZeroNeutral, 0 /home/ leaks)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"schemaVersion":"2.4.0"/.test(r.body) && /"sixPillarsCount":6/.test(r.body) && /"stdpZeroNeutral":true/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status} ${r.body.slice(0, 160)}`);
   r = await req('/api/studio/math-pillars', { method: 'HEAD' });
   check('Math Pillars API HEAD 200 JSON headers', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')), `${r.status}`);
   r = await req('/api/studio/math-pillars', { headers: { Host: 'evil.example.invalid' } });

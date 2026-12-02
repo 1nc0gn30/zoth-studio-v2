@@ -21,6 +21,9 @@ import {
   exportEvaluationLatex,
   sanitizeCsvCell,
   getMathPillarsSummary,
+  MATH_EXPORT_TABS,
+  parseMathDeepLink,
+  buildMathDeepLink,
 } from '../src/utils/mathPillarsEngine.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -211,4 +214,17 @@ test('LaTeX exporter escapes dangerous control characters cleanly', () => {
   const tex = exportEvaluationLatex(res);
   assert.match(tex, /N \\ge 3f \+ 1/);
   assert.ok(!/\/home\/[a-z0-9_-]+\//i.test(tex));
+});
+
+test('parseMathDeepLink validates pillar allowlist and export tab', () => {
+  assert.deepEqual(parseMathDeepLink('?pillar=stdp&tab=csv'), { pillar: 'stdp', tab: 'csv' });
+  assert.deepEqual(parseMathDeepLink('?pillar=nope&tab=xml'), { pillar: 'linear', tab: 'markdown' });
+  assert.deepEqual(parseMathDeepLink(''), { pillar: 'linear', tab: 'markdown' });
+  assert.deepEqual(MATH_EXPORT_TABS, ['markdown', 'json', 'csv', 'latex']);
+});
+
+test('buildMathDeepLink emits only validated pillar and non-default tab', () => {
+  assert.equal(buildMathDeepLink('http://127.0.0.1:3000', '/workstations/math-pillars', { pillar: 'stdp', tab: 'csv' }), 'http://127.0.0.1:3000/workstations/math-pillars?pillar=stdp&tab=csv');
+  assert.equal(buildMathDeepLink('http://x', '/w', { pillar: 'linear', tab: 'markdown' }), 'http://x/w');
+  assert.equal(buildMathDeepLink('http://x', '/w', { pillar: 'nope', tab: 'xml' }), 'http://x/w');
 });

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import {
   Box,
@@ -39,6 +39,8 @@ import {
   exportEvaluationMarkdown,
   exportEvaluationCsv,
   exportEvaluationLatex,
+  parseMathDeepLink,
+  buildMathDeepLink,
 } from '../../utils/mathPillarsEngine';
 
 const MONO = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
@@ -381,6 +383,31 @@ export default function MathPillarsGodModeTool() {
       ctl.abort();
     };
   }, []);
+
+  // One-shot deep-link prefill (?pillar=&tab=): validated pillar + export tab;
+  // manual academy input wins after.
+  const mathLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (mathLinkConsumed.current) return;
+    mathLinkConsumed.current = true;
+    try {
+      const link = parseMathDeepLink(window.location.search);
+      if (link.pillar !== 'linear') setActivePillar(link.pillar);
+      if (link.tab !== 'markdown') setExportTab(link.tab);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyMathLink = () => {
+    try {
+      const url = buildMathDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { pillar: activePillar, tab: exportTab }
+      );
+      handleCopy(url, 'deep-link');
+    } catch {}
+  };
 
   const currentParams = paramsByPillar[activePillar] || {};
   const evaluation = useMemo(
@@ -963,6 +990,22 @@ export default function MathPillarsGodModeTool() {
         </Box>
 
         <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ gap: 1 }}>
+          <Button
+            variant="outlined"
+            onClick={handleCopyMathLink}
+            startIcon={copiedKey === 'deep-link' ? <CheckIcon /> : <ContentCopyIcon />}
+            aria-label="Copy shareable deep link to this pillar and export tab"
+            sx={{
+              minHeight: 44,
+              borderColor: tk.border,
+              color: tk.ink,
+              fontWeight: 700,
+              textTransform: 'none',
+              '&:hover': { borderColor: tk.goldBorder, bgcolor: tk.goldSoft },
+            }}
+          >
+            {copiedKey === 'deep-link' ? 'Link Copied' : 'Copy Deep Link'}
+          </Button>
           <Button
             component={RouterLink}
             to="/docs/math"

@@ -11,7 +11,7 @@
  *  - Formula-safe CSV / Markdown / LaTeX / JSON exporters + FIPS 180-4 SHA-256 receipts
  */
 
-export const MATH_PILLARS_ENGINE_VERSION = '2.3.0';
+export const MATH_PILLARS_ENGINE_VERSION = '2.4.0';
 
 export const PILLAR_IDS = Object.freeze([
   'linear',
@@ -1107,4 +1107,32 @@ export function getMathPillarsSummary() {
       bftSevenTwoSafe: solveBftQuorum({ nodes: 7, faulty: 2 }).data.safetyHolds === true,
     },
   };
+}
+
+export const MATH_EXPORT_TABS = Object.freeze(['markdown', 'json', 'csv', 'latex']);
+export const MATH_LINK_PILLAR_CAP = 200;
+
+export function parseMathDeepLink(search) {
+  const out = { pillar: 'linear', tab: 'markdown' };
+  let params = null;
+  try {
+    params = new URLSearchParams(String(search || ''));
+  } catch {
+    return out;
+  }
+  const p = String(params.get('pillar') || '');
+  if (PILLAR_IDS.indexOf(p) !== -1) out.pillar = p;
+  const t = String(params.get('tab') || '');
+  if (MATH_EXPORT_TABS.indexOf(t) !== -1) out.tab = t;
+  return out;
+}
+
+export function buildMathDeepLink(origin, pathname, opts = {}) {
+  const q = new URLSearchParams();
+  const p = String(opts.pillar || '');
+  if (PILLAR_IDS.indexOf(p) !== -1 && p !== 'linear') q.set('pillar', p);
+  const t = String(opts.tab || '');
+  if (MATH_EXPORT_TABS.indexOf(t) !== -1 && t !== 'markdown') q.set('tab', t);
+  const qs = q.toString();
+  return `${String(origin || '')}${String(pathname || '')}${qs ? `?${qs}` : ''}`;
 }

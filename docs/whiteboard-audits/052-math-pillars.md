@@ -281,3 +281,26 @@
   - `/docs/math` (`light` & `dark` × `390×844`, `820×1180`, `1440×900`): `ovf=0`, `h1=1`, `skips=[]`, `wcagF=0`, `darkSlabs=0`, `unlab=0`, `taps=0/36`, `faq=true`, `coffee=1`, `err=0/0/0`, `phantom=false`
   - `/docs/math/stdp` (`light` & `dark` × `390×844`, `820×1180`, `1440×900`) & `/docs/math/linear` (`light` `1440×900`): `ovf=0`, `h1=1`, `skips=[]`, `wcagF=0`, `darkSlabs=0`, `unlab=0`, `taps=0/27`, `faq=true`, `coffee=1`, `err=0/0/0`, `phantom=false`
   - `/docs/math/nonexistent-pillar` (`light` `1440×900`): renders explicit `<h1>Unknown Mathematical Pillar</h1>` recovery view (`ovf=0`, `h1=1`, `skips=[]`, `wcagF=0`, `darkSlabs=0`, `err=0/0/0`).
+
+## 7. Post-Marathon Enhancement (`v2.4.0` — Shareable Pillar+Export Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?pillar=&tab=` deep-links the Math Pillars Academy — a `Copy Deep Link`
+  button (MUI, `>= 44px`, `Copied` feedback) in the header action row builds the URL
+  from the live pillar + export tab via new pure engine helpers `parseMathDeepLink` /
+  `buildMathDeepLink` in `src/utils/mathPillarsEngine.js` (mirrored byte-identical to
+  `server/math-pillars-engine.mjs` per the enforced parity test); one-shot prefill
+  applies the validated pillar (7-pillar allowlist) + export tab
+  (`markdown|json|csv|latex`) once on mount, manual academy input wins after.
+  Serve-test math pin advanced to `schemaVersion 2.4.0` alongside.
+- **Tests**: 2 new `node --test` cases in `scripts/test-math-pillars-engine.mjs` pin
+  pillar allowlist, tab allowlist, defaults, and link emission filtering.
+- **Verification**: `16/16` engine tests pass; `dist` rebuilt via `npm run build` (177 prerendered routes);
+  exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/workstations/math-pillars` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?pillar=stdp&tab=csv` selects the
+  Neuromorphic STDP pillar with the CSV Table export tab); desktop/tablet/mobile +
+  scrolled deck screenshots visually inspected; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
