@@ -39,6 +39,7 @@ import {
   rgba,
   resolveModeAccent,
 } from '../sovereign';
+import { parseShodanDeepLink, buildShodanDeepLink } from '../../utils/shodanDeepLink';
 
 const ACCENT_DARK = '#F59E0B';
 const ACCENT_LIGHT = '#B45309';
@@ -395,14 +396,62 @@ export default function ShodanSurfaceSentinelGodModeTool() {
     return () => ctrl.abort();
   }, []);
 
-  // 1. Shodan Dork Composer state
-  const [filters, setFilters] = useState(DORK_PRESETS[0].filters);
-  const [activePresetId, setActivePresetId] = useState(DORK_PRESETS[0].id);
+  // 1. Shodan Dork Composer state (one-shot ?dork= prefill validated against the engine allowlist)
+  // The shell strips query params when switching views, so fall back to the
+  // immutable navigation entry, which always carries the originally shared URL.
+  const getInitialSearch = () => {
+    try {
+      const s = window.location.search;
+      if (s && s.length > 1) return s;
+      const nav = performance.getEntriesByType('navigation')[0];
+      if (nav && nav.name) return new URL(nav.name).search || '';
+    } catch {
+      /* fall through to empty */
+    }
+    return '';
+  };
+  const getInitialDork = () => {
+    if (typeof window === 'undefined') return DORK_PRESETS[0];
+    try {
+      const parsed = parseShodanDeepLink(getInitialSearch());
+      return DORK_PRESETS.find((p) => p.id === parsed.dork) || DORK_PRESETS[0];
+    } catch {
+      return DORK_PRESETS[0];
+    }
+  };
+  const [filters, setFilters] = useState(() => ({ ...getInitialDork().filters }));
+  const [activePresetId, setActivePresetId] = useState(() => getInitialDork().id);
+
 
   // 2. InternetDB JSON Risk Matrix state
-  const [selectedDbPreset, setSelectedDbPreset] = useState(INTERNETDB_PRESETS[0].id);
-  const [jsonInput, setJsonInput] = useState(() => JSON.stringify(INTERNETDB_PRESETS[0].record, null, 2));
+  const [selectedDbPreset, setSelectedDbPreset] = useState(() => {
+    if (typeof window === 'undefined') return INTERNETDB_PRESETS[0].id;
+    try {
+      const parsed = parseShodanDeepLink(getInitialSearch());
+      return INTERNETDB_PRESETS.some((p) => p.id === parsed.db) ? parsed.db : INTERNETDB_PRESETS[0].id;
+    } catch {
+      return INTERNETDB_PRESETS[0].id;
+    }
+  });
+  const [jsonInput, setJsonInput] = useState(() => {
+    if (typeof window === 'undefined') return JSON.stringify(INTERNETDB_PRESETS[0].record, null, 2);
+    try {
+      const parsed = parseShodanDeepLink(getInitialSearch());
+      const found = INTERNETDB_PRESETS.find((p) => p.id === parsed.db);
+      return JSON.stringify((found || INTERNETDB_PRESETS[0]).record, null, 2);
+    } catch {
+      return JSON.stringify(INTERNETDB_PRESETS[0].record, null, 2);
+    }
+  });
   const [checkedRemediation, setCheckedRemediation] = useState({});
+
+  useEffect(() => {
+    try {
+      window.history.replaceState(null, '', buildShodanDeepLink('', window.location.pathname, { dork: activePresetId, db: selectedDbPreset }));
+    } catch {
+      /* non-browser render — link stays unmirrored */
+    }
+  }, [activePresetId, selectedDbPreset]);
 
   // 3. CLI & Export Tab state
   const [cliTab, setCliTab] = useState('curl'); // 'curl' | 'shodan' | 'daemon' | 'markdown'
@@ -632,6 +681,11 @@ export default function ShodanSurfaceSentinelGodModeTool() {
       icon: copied === 'query' ? <CheckIcon fontSize="small" /> : <ContentCopyIcon fontSize="small" />,
       onClick: () => copy(composed.query || '', 'query'),
       primary: true,
+    },
+    {
+      label: copied === 'link' ? 'Copied Share Link' : 'Copy Share Link',
+      icon: copied === 'link' ? <CheckIcon fontSize="small" /> : <ContentCopyIcon fontSize="small" />,
+      onClick: () => copy(buildShodanDeepLink(window.location.origin, window.location.pathname, { dork: activePresetId, db: selectedDbPreset }), 'link'),
     },
     {
       label: 'Download Audit (.md)',

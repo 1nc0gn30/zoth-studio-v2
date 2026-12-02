@@ -78,3 +78,34 @@ Deliberately unchanged: live InternetDB path (the tool's purpose; loopback-gated
 - No standing `:8130` listener exists (on-demand tool) — nothing to touch beyond shared services.
 - Ephemeral `:18099` (verified repo-code server): probed, screenshotted, killed by socket-table-verified PID (×2 cycles for CSP iteration); port confirmed closed each time.
 - `:8094`, `:8799`, `:8188`, `:11434`, Studio `:3000` service, OBS (`pid=139364`): never signaled or reconfigured. Thermals nominal throughout.
+
+## 7. Post-Marathon Enhancement (`v3.5.2` — Shareable Dork Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?dork=` deep-links the Shodan deck — a `Copy Share Link`
+  button (MUI, `>= 44px`, `Copied Share Link` feedback) under the Copy Shodan Query
+  action builds the URL from the live dork preset via a new pure zero-dependency engine
+  module `src/utils/shodanDeepLink.js` (mirrored byte-identically to
+  `server/shodan-deep-link.mjs` per the enforced parity test, wired into the
+  `npm test` chain as `test-shodan-deep-link`); one-shot prefill applies the validated
+  dork (`exposed-admin|unencrypted-db|self-signed-tls|stale-ssh-nginx`) to all filter
+  fields plus the validated InternetDB record (`staging-db|legacy-elastic|rdp-bastion|hardened-edge`)
+  to the risk matrix on mount (defaults preserved when params are absent), manual preset
+  picks and hand edits (which flip the deck to `custom`, correctly dropping the param) win
+  after and are mirrored back to the URL via `replaceState`. Hardening: the shell strips
+  query params when switching deck views, so prefill falls back to the immutable
+  navigation-entry URL; fixed a self-inflicted TDZ crash in review (mirror effect placed
+  above the state it reads) and a wrong-preset-family bug (`rdp-bastion` is an InternetDB
+  record, not a dork — the two families validate separately). No Studio API schema changed,
+  so no `test-serve.mjs` pin update was required.
+- **Tests**: new `scripts/test-shodan-deep-link.mjs` (3 cases) pins mirror parity,
+  dork allowlist, defaults, and link emission filtering.
+- **Verification**: `3/3` engine tests pass; `dist` rebuilt via `npm run build` (177
+  prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/tools/shodan-surface-sentinel` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?dork=rdp-bastion` selects the RDP
+  preset with its port filter, `Copy Share Link` rendered); desktop/tablet/mobile
+  screenshots visually inspected; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
