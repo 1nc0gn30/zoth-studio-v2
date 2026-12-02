@@ -5,7 +5,7 @@
  * Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Platform.
  */
 
-export const MCP_LENS_VERSION = '2.6.0';
+export const MCP_LENS_VERSION = '2.6.1';
 export const MCP_LENS_LOCAL_BASE = 'http://127.0.0.1:8109';
 
 export const PRESET_SCHEMAS = {
@@ -385,4 +385,37 @@ export function formatLiveBridgeFrame(rawFrame) {
     params: parsed.params || (parsed.method ? {} : { frame_id: rawFrame?.frame_id }),
     result: parsed.result || parsed.error || { raw: rawFrame?.raw_payload || '' },
   };
+}
+
+export const MCP_TAB_COUNT = 3;
+export const MCP_FILTERS = Object.freeze(['ALL', 'tools', 'resources', 'initialize']);
+export const MCP_QUERY_CAP = 200;
+
+export function parseMcpDeepLink(search) {
+  const out = { tab: 0, filter: 'ALL', q: '' };
+  let params = null;
+  try {
+    params = new URLSearchParams(String(search || ''));
+  } catch {
+    return out;
+  }
+  const t = Number.parseInt(params.get('tab') || '', 10);
+  if (Number.isInteger(t) && t >= 0 && t < MCP_TAB_COUNT) out.tab = t;
+  const f = String(params.get('filter') || '');
+  if (MCP_FILTERS.indexOf(f) !== -1) out.filter = f;
+  const q = String(params.get('q') || '').slice(0, MCP_QUERY_CAP);
+  if (q) out.q = q;
+  return out;
+}
+
+export function buildMcpDeepLink(origin, pathname, opts = {}) {
+  const q = new URLSearchParams();
+  const t = Number.parseInt(String(opts.tab), 10);
+  if (Number.isInteger(t) && t >= 1 && t < MCP_TAB_COUNT) q.set('tab', String(t));
+  const f = String(opts.filter || '');
+  if (MCP_FILTERS.indexOf(f) !== -1 && f !== 'ALL') q.set('filter', f);
+  const query = String(opts.q || '').slice(0, MCP_QUERY_CAP);
+  if (query) q.set('q', query);
+  const qs = q.toString();
+  return `${String(origin || '')}${String(pathname || '')}${qs ? `?${qs}` : ''}`;
 }

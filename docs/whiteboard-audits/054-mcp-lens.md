@@ -218,3 +218,31 @@ Full raw JSON saved in `/tmp/whiteboard-audit-054/cdp-report.json` and `/tmp/whi
   - `mcp-lens.desktop`: `c4bfd29955b48209f11c09d0684db97bb72eed925ec73644baa9f40af11a2dd3` (repo / chroot / `~/.local/share/applications` / `/usr/share/applications`)
   - `mcp-lens.service`: `029637b19c4b51ab7d5ab33a9a6b3537c95d810ea3e13350c2f677ce30c6da7f` (repo / chroot / `/etc/systemd/system`)
 - **Chrome CDP & Teardown**: `PORT_8109_IDLE_CONFIRMED`; all standalone & Studio Light/Dark × triple-viewport captures + regenerated brand PNGs visually inspected via `read_file`.
+
+## 7. Post-Marathon Enhancement (`v2.6.1` — Shareable Tab+Filter+Search Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?tab=&filter=&q=` deep-links the MCP Lens deck — a `Copy Deep Link`
+  button (MUI, `>= 44px`, `Copied` feedback) under the tab bar builds the URL from the
+  live tab + method filter + search query via new pure engine helpers
+  `parseMcpDeepLink` / `buildMcpDeepLink` in `src/utils/mcpLensEngine.js` (mirrored
+  byte-identical to `server/mcp-lens-engine.mjs` per the enforced parity test);
+  one-shot prefill applies the validated tab (0–2), method filter
+  (`ALL|tools|resources|initialize`), and `200`-char query once on mount, manual
+  lens input wins after. No serve-test pin changes were needed (no version-gated
+  MCP Lens API assertion exists).
+- **Tests**: 2 new `node --test` cases in `scripts/test-mcp-lens-engine.mjs` pin tab
+  range, filter allowlist, query cap, defaults, and link emission filtering.
+- **Verification**: `11/11` engine tests pass; `dist` rebuilt via `npm run build`
+  (177 prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`)
+  of live `:3000/workstations/mcp-lens` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?tab=2&...` selects the CLI & Stdio
+  deck tab; `?tab=0&filter=tools&q=base64` fills the search box with the tools filter
+  active); desktop/tablet/mobile + scrolled deck screenshots visually inspected;
+  showcase `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  (`169` rows).
+- **Environment note**: the deck header shows the live `:8109` daemon version
+  (`v2.6.0`); repo, `dist`, and engine are at `2.6.1` — labels sync on the next
+  `:8109` daemon restart (owner scheduled; never restarted mid-stream).

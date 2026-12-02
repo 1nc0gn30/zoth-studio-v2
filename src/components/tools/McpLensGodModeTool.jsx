@@ -25,6 +25,8 @@ import {
   minifySchemaDocument,
   buildDeterministicReplayFrame,
   formatLiveBridgeFrame,
+  parseMcpDeepLink,
+  buildMcpDeepLink,
 } from '../../utils/mcpLensEngine.js';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
@@ -109,6 +111,32 @@ export default function McpLensGodModeTool() {
     syncLiveDaemon();
     return () => { active = false; };
   }, [syncLiveDaemon]);
+
+  // One-shot deep-link prefill (?tab=&filter=&q=): validated tab, method filter,
+  // and search query; manual lens input wins after.
+  const lensLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (lensLinkConsumed.current) return;
+    lensLinkConsumed.current = true;
+    try {
+      const link = parseMcpDeepLink(window.location.search);
+      if (link.tab !== 0) setActiveTab(link.tab);
+      if (link.filter !== 'ALL') setMethodFilter(link.filter);
+      if (link.q) setSearchQuery(link.q);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyLensLink = () => {
+    try {
+      const url = buildMcpDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { tab: activeTab, filter: methodFilter, q: searchQuery }
+      );
+      copyToClipboard(url, 'deep-link');
+    } catch {}
+  };
 
   const handleMinifySchema = useCallback(async () => {
     try {
@@ -332,7 +360,7 @@ mcp-lens mcp`;
               overflowWrap: 'anywhere',
             }}
           >
-            <span>MCP Lens v2.6.0 Workstation Deck</span>
+            <span>MCP Lens v2.6.1 Workstation Deck</span>
             <Typography component="span" sx={{ fontSize: '0.84rem', color: 'text.secondary', fontWeight: 500 }}>
               (Model Context Protocol JSON-RPC Sniffer, Token Optimizer &amp; 6-Tool Stdio MCP Server)
             </Typography>
@@ -456,6 +484,18 @@ mcp-lens mcp`;
           <Tab icon={<StorageIcon sx={{ fontSize: 18 }} />} iconPosition="start" label="CLI & Stdio MCP Recipes" />
         </Tabs>
       </Paper>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
+        <Button
+          variant="outlined"
+          size="small"
+          onClick={handleCopyLensLink}
+          startIcon={copiedKey === 'deep-link' ? <CheckIcon sx={{ fontSize: 16 }} /> : <ContentCopyIcon sx={{ fontSize: 16 }} />}
+          aria-label="Copy shareable deep link to this tab, filter, and search"
+          sx={{ minHeight: 44, fontFamily: mono, fontSize: '0.74rem', fontWeight: 700, textTransform: 'none' }}
+        >
+          {copiedKey === 'deep-link' ? 'Link Copied' : 'Copy Deep Link'}
+        </Button>
+      </Box>
 
       {/* TAB 0: JSON-RPC WATERFALL SNIFFER */}
       {activeTab === 0 && (

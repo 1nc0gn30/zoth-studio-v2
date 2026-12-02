@@ -9,10 +9,14 @@ import {
   minifySchemaDocument,
   buildDeterministicReplayFrame,
   formatLiveBridgeFrame,
+  MCP_TAB_COUNT,
+  MCP_FILTERS,
+  parseMcpDeepLink,
+  buildMcpDeepLink,
 } from '../src/utils/mcpLensEngine.js';
 
-test('MCP_LENS_VERSION is unified at 2.6.0', () => {
-  assert.equal(MCP_LENS_VERSION, '2.6.0');
+test('MCP_LENS_VERSION is unified at 2.6.1', () => {
+  assert.equal(MCP_LENS_VERSION, '2.6.1');
 });
 
 test('estimateTokens returns 0 for empty input and positive integer for JSON', () => {
@@ -105,4 +109,19 @@ test('formatLiveBridgeFrame maps daemon :8109 frame shape accurately', () => {
   assert.equal(row.method, 'ping');
   assert.equal(row.tokens, 14);
   assert.equal(row.status, '200 OK');
+});
+
+test('parseMcpDeepLink validates tab, filter allowlist, and query cap', () => {
+  assert.deepEqual(parseMcpDeepLink('?tab=2&filter=tools&q=base64'), { tab: 2, filter: 'tools', q: 'base64' });
+  assert.deepEqual(parseMcpDeepLink('?tab=9&filter=xx&q='), { tab: 0, filter: 'ALL', q: '' });
+  assert.deepEqual(parseMcpDeepLink(''), { tab: 0, filter: 'ALL', q: '' });
+  assert.equal(parseMcpDeepLink('?q=' + 'a'.repeat(300)).q.length, 200);
+  assert.equal(MCP_TAB_COUNT, 3);
+  assert.deepEqual(MCP_FILTERS, ['ALL', 'tools', 'resources', 'initialize']);
+});
+
+test('buildMcpDeepLink emits only validated tab, filter, and query params', () => {
+  assert.equal(buildMcpDeepLink('http://127.0.0.1:3000', '/workstations/mcp-lens', { tab: 2, filter: 'tools', q: 'base64' }), 'http://127.0.0.1:3000/workstations/mcp-lens?tab=2&filter=tools&q=base64');
+  assert.equal(buildMcpDeepLink('http://x', '/w', { tab: 9, filter: 'xx', q: '' }), 'http://x/w');
+  assert.equal(buildMcpDeepLink('http://x', '/w', { tab: 0, filter: 'ALL', q: '' }), 'http://x/w');
 });
