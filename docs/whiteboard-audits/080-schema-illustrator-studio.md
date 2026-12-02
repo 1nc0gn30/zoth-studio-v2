@@ -75,3 +75,28 @@ Deliberately unchanged: `/api/health` alias (pre-existed); traversal containment
 - No standing `:8099` listener exists (on-demand tool) — nothing to touch beyond shared services.
 - Ephemeral `:18099` (verified repo-code server): probed, screenshotted, killed by socket-table-verified PID (×2 cycles for CSP iteration); port confirmed closed each time.
 - `:8094`, `:8799`, `:8188`, `:11434`, Studio `:3000` service, OBS (`pid=139364`): never signaled or reconfigured. Thermals nominal throughout.
+
+## 7. Post-Marathon Enhancement (`v1.0.1` — Shareable Sample Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?sample=&lang=` deep-links the Schema deck — a `Copy Share Link`
+  button (MUI outlined, `>= 44px`, `Copied Share Link` feedback) beside the Copy action
+  builds the URL from the live sample + transpiler target via a new pure zero-dependency
+  engine module `src/utils/schemaIllustratorDeepLink.js` (mirrored byte-identically to
+  `server/schema-illustrator-deep-link.mjs` per the enforced parity test, wired into the
+  `npm test` chain as `test-schema-illustrator-deep-link`); one-shot prefill applies the
+  validated sample (`ecommerce|auth|social`) and target (`typescript|pydantic|prisma|sql|graphql|mermaid`)
+  once on mount (defaults preserved when params are absent), manual picks win after and are
+  mirrored back to the URL via `replaceState`; no Studio API schema changed, so no
+  `test-serve.mjs` pin update was required.
+- **Tests**: new `scripts/test-schema-illustrator-deep-link.mjs` (3 cases) pins mirror parity,
+  sample/lang allowlists, defaults, and link emission filtering.
+- **Verification**: `3/3` engine tests pass; `dist` rebuilt via `npm run build` (177
+  prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/tools/schema-illustrator-studio` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?sample=auth&lang=prisma` selects the Auth
+  sample with the Prisma target, `Copy Share Link` rendered); desktop/tablet/mobile screenshots
+  visually inspected; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).

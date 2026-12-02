@@ -21,6 +21,7 @@ import TransformIcon from '@mui/icons-material/Transform';
 import SpeedIcon from '@mui/icons-material/Speed';
 import SovereignBand from '../sovereign/SovereignBand.jsx';
 import { SovereignEyebrow } from '../sovereign/typography.jsx';
+import { parseSchemaDeepLink, buildSchemaDeepLink } from '../../utils/schemaIllustratorDeepLink';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
 
@@ -506,11 +507,50 @@ export default function SchemaIllustratorGodModeTool() {
   const isDark = theme.palette.mode === 'dark';
 
   // Tool State
-  const [selectedSample, setSelectedSample] = useState('ecommerce');
-  const [schemaCode, setSchemaCode] = useState(SAMPLES.ecommerce.code);
-  const [targetLang, setTargetLang] = useState('typescript');
+  const [selectedSample, setSelectedSample] = useState(() => {
+    if (typeof window === 'undefined') return 'ecommerce';
+    try {
+      return parseSchemaDeepLink(window.location.search).sample;
+    } catch {
+      return 'ecommerce';
+    }
+  });
+  const [schemaCode, setSchemaCode] = useState(() => {
+    if (typeof window === 'undefined') return SAMPLES.ecommerce.code;
+    try {
+      const key = parseSchemaDeepLink(window.location.search).sample;
+      return (SAMPLES[key] || SAMPLES.ecommerce).code;
+    } catch {
+      return SAMPLES.ecommerce.code;
+    }
+  });
+  const [targetLang, setTargetLang] = useState(() => {
+    if (typeof window === 'undefined') return 'typescript';
+    try {
+      return parseSchemaDeepLink(window.location.search).lang;
+    } catch {
+      return 'typescript';
+    }
+  });
   const [viewTab, setViewTab] = useState(0); // 0: Interactive ERD, 1: Transpiler Code, 2: Schema Complexity
   const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  useEffect(() => {
+    try {
+      window.history.replaceState(null, '', buildSchemaDeepLink('', window.location.pathname, { sample: selectedSample, lang: targetLang }));
+    } catch {
+      /* non-browser render — link stays unmirrored */
+    }
+  }, [selectedSample, targetLang]);
+
+  const handleCopyLink = () => {
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(buildSchemaDeepLink(window.location.origin, window.location.pathname, { sample: selectedSample, lang: targetLang }))?.catch?.(() => {});
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(null), 2000);
+    }
+  };
 
   const handleSampleSelect = (key) => {
     setSelectedSample(key);
@@ -864,6 +904,20 @@ export default function SchemaIllustratorGodModeTool() {
                     }}
                   >
                     {copiedCode ? 'Copied' : 'Copy'}
+                  </Button>
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    onClick={handleCopyLink}
+                    startIcon={copiedLink ? <CheckIcon sx={{ fontSize: 14 }} /> : <ContentCopyIcon sx={{ fontSize: 14 }} />}
+                    sx={{
+                      fontFamily: mono,
+                      fontSize: '0.72rem',
+                      borderColor: 'rgba(212,175,55,0.4)',
+                      color: '#D4AF37',
+                    }}
+                  >
+                    {copiedLink ? 'Copied Share Link' : 'Copy Share Link'}
                   </Button>
 
                   <Button
