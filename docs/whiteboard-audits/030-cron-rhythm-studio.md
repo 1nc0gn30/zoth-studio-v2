@@ -270,3 +270,24 @@ post-marathon enhancement; no locked score, verdict, or evidence row was modifie
   (`390×844`, `820×1180`, `1440×900`) shows `overflowPx: 0`, `0` console errors,
   `0` non-loopback requests with the `.ics` button rendered and inspected;
   showcase `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
+
+## 8. Post-Marathon Enhancement (`v2.8.0` — Shareable Schedule Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?expr=&tz=` deep-links any schedule — a `Copy Schedule Link`
+  button (`#btnCopySchedLink`, clipboard + `execCommand` fallback, toast on
+  denial/absence) beside the transpiler controls builds the URL from the live
+  `#cronExpr` value and the `UTC/Local` toggle state; `applySchedFromURL()`
+  consumes the params exactly once before the boot `evaluateSchedule()` call
+  (allowlisted `CRON_TZS`, `200`-char cap, `input` event re-parse after set).
+- **Tests**: `tests/test_sched_links.py` (`8` tests) pins the copy control and
+  delegated wiring, the one-shot prefill applier running before boot evaluation,
+  allowlist/cap validation, zero `innerHTML` sinks, and `2.8.0` version pins.
+- **Verification**: `139` Python tests pass; exact-px CDP capture (`390×844`,
+  `834×1112`, `1440×900`) shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?expr=0+9+*+*+1-5&tz=local`
+  renders `0 9 * * 1-5` with `TZ: Local`, weekday heatmap + transpiler);
+  desktop + mobile screenshots visually inspected; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
