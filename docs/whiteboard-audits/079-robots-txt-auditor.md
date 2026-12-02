@@ -105,3 +105,37 @@ post-marathon enhancement; no locked score, verdict, or evidence row was modifie
   Strict preset with the test path applied, `Copy Share Link` rendered); desktop/tablet/mobile
   screenshots visually inspected; showcase `data/tools.json` regenerated via
   `scripts/build-showcase-data.py` (`169` rows).
+
+## 8. Post-Marathon Enhancement (deck `v1.1.0` — Shareable Audit-View Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+Targets the standalone `:8086` cockpit (`public/index.html`), a different surface
+from the §7 Studio-deck preset links.
+
+- **Feature**: `?preset=&path=` deep-links the audit — a `⧉ Copy Audit Link`
+  button in the editor card toolbar (own `btnCopyAuditLink` id,
+  `addEventListener` wiring, Clipboard API with the existing `fallbackCopy`
+  textarea path) builds the URL from the live preset select + test path;
+  one-shot `applyAuditViewFromURL()` (consume-guarded via
+  `window.__auditViewConsumed`, runs after `init()` inside the existing
+  `DOMContentLoaded` listener) applies only allowlisted values (preset ∈
+  `ai-welcome|balanced|saas|strict`, path rooted `/`, ≤200 chars, no
+  whitespace/control) via the app's own `loadPreset()` + `runSimulation()`.
+  Prefill only — pure client-side render, no fetch, no POST. Pure
+  `public/audit_share.js` UMD module (no DOM at import).
+- **Tests**: new `tests/test_audit_share.mjs` (5 cases, `node --test`) pins
+  the path validator, the allowlisted parser, the build→parse round trip,
+  silent dropping of invalid values, and the exact preset key list. Full
+  Python suite `15/15` green (`python3 -m pytest tests/ -q`).
+- **Verification**: `5/5` new tests pass; full suite `15/15` green;
+  ephemeral staging on `:18161` (live `:8086` up and untouched, torn down
+  by exact PID after) with HTTP 200 on `/index.html` and on
+  `?preset=strict&path=/admin/secret`, which renders the Strict preset with
+  `/admin/secret` in the tester and the matrix re-evaluated; settled
+  captures at 1440×900 / 834×1112 / 390×844 show zero overflow (a 23px
+  mobile overflow traced to the unbroken secret path in a comment is fixed
+  with `overflow-wrap:anywhere` on `.comment`), zero console errors, only
+  pre-existing Google Fonts requests; all screenshots visually inspected;
+  committed as `82d3d5c` and pushed to `origin/main`; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  (`169` rows).
