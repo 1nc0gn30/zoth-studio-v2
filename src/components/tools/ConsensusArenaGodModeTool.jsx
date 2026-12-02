@@ -47,6 +47,8 @@ import {
   buildConsensusJsonExport,
   buildConsensusMarkdownExport,
   buildConsensusCsvExport,
+  parseConsensusDeepLink,
+  buildConsensusDeepLink,
 } from '../../utils/consensusEngine';
 
 const MONO = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
@@ -235,6 +237,37 @@ export default function ConsensusArenaGodModeTool() {
       aliveRef.current = false;
     };
   }, [refreshModels]);
+
+  // One-shot deep-link prefill (?tab=&preset=&nodes=&faulty=): validated tab,
+  // preset (with proposal text), node/fault counts; manual input wins after.
+  const consLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (consLinkConsumed.current) return;
+    consLinkConsumed.current = true;
+    try {
+      const link = parseConsensusDeepLink(window.location.search);
+      if (link.tab !== 0) setActiveTab(link.tab);
+      if (link.preset) {
+        const tpl = STARTER_PRESETS.find((x) => x.id === link.preset);
+        if (tpl) handleSelectPreset(tpl);
+        else if (link.preset === 'custom') setActivePresetId('custom');
+      }
+      if (link.nodes !== null) setNodeCount(link.nodes);
+      if (link.faulty !== null) setFaultyCount(link.faulty);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyConsLink = () => {
+    try {
+      const url = buildConsensusDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { tab: activeTab, preset: activePresetId, nodes: nodeCount, faulty: faultyCount }
+      );
+      handleCopy(url, 'deep-link');
+    } catch {}
+  };
 
   const previewBounds = useMemo(
     () => computeBftBounds(nodeCount, Math.max(faultyCount, injectedFaultIds.length)),
@@ -480,6 +513,26 @@ export default function ConsensusArenaGodModeTool() {
             }}
           >
             {runningRound ? 'Running Quorum…' : 'Run Quorum Round'}
+          </Button>
+          <Button
+            variant="outlined"
+            size="small"
+            startIcon={copiedKey === 'deep-link' ? <CheckIcon /> : <ContentCopyIcon />}
+            onClick={handleCopyConsLink}
+            aria-label="Copy shareable deep link to this tab, preset, and quorum size"
+            sx={{
+              minHeight: 44,
+              px: 2,
+              fontFamily: MONO,
+              fontWeight: 700,
+              fontSize: '0.74rem',
+              textTransform: 'none',
+              color: tk.ink,
+              borderColor: tk.border,
+              bgcolor: tk.card,
+            }}
+          >
+            {copiedKey === 'deep-link' ? 'Link Copied' : 'Copy Deep Link'}
           </Button>
         </Box>
       </Stack>

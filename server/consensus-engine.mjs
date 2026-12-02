@@ -13,7 +13,7 @@
  *   5. Home-path redaction and formula-neutralized JSON / Markdown / CSV audit exports
  */
 
-export const CONSENSUS_SCHEMA_VERSION = '2.3.0';
+export const CONSENSUS_SCHEMA_VERSION = '2.4.0';
 
 export const ALLOWED_LOCAL_PROVIDERS = Object.freeze({
   'agy-hermes': { id: 'agy-hermes', name: 'AGY-Hermes Proxy', host: '127.0.0.1', port: 18000 },
@@ -1055,4 +1055,49 @@ export function buildConsensusCsvExport(roundResult) {
       .join(',')
   );
   return [header.join(','), ...rows].join('\n');
+}
+
+export const CONSENSUS_TAB_COUNT = 4;
+export const CONSENSUS_QUERY_CAP = 200;
+
+function validNodeInt(value, min, max) {
+  if (typeof value !== 'string' && typeof value !== 'number') return null;
+  const raw = String(value).trim();
+  if (!/^\d{1,3}$/.test(raw)) return null;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < min || n > max) return null;
+  return n;
+}
+
+export function parseConsensusDeepLink(search) {
+  const out = { tab: 0, preset: null, nodes: null, faulty: null };
+  let params = null;
+  try {
+    params = new URLSearchParams(String(search || ''));
+  } catch {
+    return out;
+  }
+  const t = Number.parseInt(params.get('tab') || '', 10);
+  if (Number.isInteger(t) && t >= 0 && t < CONSENSUS_TAB_COUNT) out.tab = t;
+  const p = String(params.get('preset') || '').slice(0, CONSENSUS_QUERY_CAP);
+  if (p && (p === 'custom' || STARTER_PRESETS.some((x) => x.id === p))) out.preset = p;
+  const nodes = validNodeInt(params.get('nodes') || '', 1, 99);
+  if (nodes !== null) out.nodes = nodes;
+  const faulty = validNodeInt(params.get('faulty') || '', 0, 99);
+  if (faulty !== null) out.faulty = faulty;
+  return out;
+}
+
+export function buildConsensusDeepLink(origin, pathname, opts = {}) {
+  const q = new URLSearchParams();
+  const t = Number.parseInt(String(opts.tab), 10);
+  if (Number.isInteger(t) && t >= 0 && t < CONSENSUS_TAB_COUNT) q.set('tab', String(t));
+  const p = String(opts.preset || '').slice(0, CONSENSUS_QUERY_CAP);
+  if (p && (p === 'custom' || STARTER_PRESETS.some((x) => x.id === p))) q.set('preset', p);
+  const nodes = validNodeInt(opts.nodes ?? '', 1, 99);
+  if (nodes !== null) q.set('nodes', String(nodes));
+  const faulty = validNodeInt(opts.faulty ?? '', 0, 99);
+  if (faulty !== null) q.set('faulty', String(faulty));
+  const qs = q.toString();
+  return `${String(origin || '')}${String(pathname || '')}${qs ? `?${qs}` : ''}`;
 }

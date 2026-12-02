@@ -24,16 +24,19 @@ import {
   buildConsensusJsonExport,
   buildConsensusMarkdownExport,
   buildConsensusCsvExport,
+  CONSENSUS_TAB_COUNT,
+  parseConsensusDeepLink,
+  buildConsensusDeepLink,
 } from '../src/utils/consensusEngine.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-describe('Consensus Battle Arena Pure Engine (v2.3.0)', () => {
+describe('Consensus Battle Arena Pure Engine (v2.4.0)', () => {
   it('mirrors src/utils/consensusEngine.js and server/consensus-engine.mjs byte-identically', () => {
     const clientSrc = fs.readFileSync(path.join(root, 'src/utils/consensusEngine.js'), 'utf8');
     const serverSrc = fs.readFileSync(path.join(root, 'server/consensus-engine.mjs'), 'utf8');
     assert.equal(clientSrc, serverSrc);
-    assert.equal(CONSENSUS_SCHEMA_VERSION, '2.3.0');
+    assert.equal(CONSENSUS_SCHEMA_VERSION, '2.4.0');
   });
 
   it('computes exact FIPS 180-4 SHA-256 digests matching node:crypto', async () => {
@@ -195,5 +198,20 @@ describe('Consensus Battle Arena Pure Engine (v2.3.0)', () => {
     assert.ok(!/\/home\/operator\//.test(csvOut));
     assert.ok(mdOut.includes('Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Platform'));
     assert.ok(csvOut.startsWith('validator_id,name,role,source,vote,score,latency_ms,verdict,merkle_root,rationale'));
+  });
+});
+
+describe('Consensus shareable deep links (?tab=&preset=&nodes=&faulty=)', () => {
+  it('parses validated tab, preset allowlist, and node bounds', () => {
+    assert.deepEqual(parseConsensusDeepLink('?tab=2&preset=hardened-loopback-diff&nodes=7&faulty=2'), { tab: 2, preset: 'hardened-loopback-diff', nodes: 7, faulty: 2 });
+    assert.deepEqual(parseConsensusDeepLink('?tab=9&preset=evil&nodes=0&faulty=999'), { tab: 0, preset: null, nodes: null, faulty: null });
+    assert.deepEqual(parseConsensusDeepLink(''), { tab: 0, preset: null, nodes: null, faulty: null });
+    assert.deepEqual(parseConsensusDeepLink('?preset=custom'), { tab: 0, preset: 'custom', nodes: null, faulty: null });
+    assert.equal(CONSENSUS_TAB_COUNT, 4);
+  });
+
+  it('emits only validated tab, preset, and node params', () => {
+    assert.equal(buildConsensusDeepLink('http://127.0.0.1:3000', '/workstations/consensus', { tab: 0, preset: 'hardened-loopback-diff', nodes: 7, faulty: 2 }), 'http://127.0.0.1:3000/workstations/consensus?tab=0&preset=hardened-loopback-diff&nodes=7&faulty=2');
+    assert.equal(buildConsensusDeepLink('http://x', '/w', { tab: 9, preset: 'evil', nodes: 0, faulty: 999 }), 'http://x/w');
   });
 });

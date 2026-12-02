@@ -267,7 +267,7 @@ try {
   r = await req('/api/studio/connectors/probe', { method: 'POST', headers: { Origin: base, 'Content-Type': 'application/json' }, body: JSON.stringify({ port: PORT, path: '/api/studio/status' }) });
   check('Connectors probe local loopback port (200 online)', r.status === 200 && /"online":true/.test(r.body) && /"host":"127.0.0.1"/.test(r.body), `${r.status} ${r.body.slice(0, 140)}`);
   r = await req('/api/studio/consensus/models');
-  check('Consensus models API 200 JSON (0 /home/ leaks)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"schemaVersion":"2.3.0"/.test(r.body) && /"providers":\[/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status} ${r.body.slice(0, 140)}`);
+  check('Consensus models API 200 JSON (0 /home/ leaks)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"schemaVersion":"2.4.0"/.test(r.body) && /"providers":\[/.test(r.body) && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status} ${r.body.slice(0, 140)}`);
   r = await req('/api/studio/consensus/models', { headers: { Host: 'evil.example.invalid' } });
   check('Consensus models GET DNS-rebinding blocked (403)', r.status === 403 && /Untrusted host blocked/.test(r.body), `${r.status} ${r.body.slice(0, 80)}`);
   r = await req('/api/studio/consensus/run', { method: 'POST', headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' }, body: JSON.stringify({ proposal: 'test', mode: 'in-browser-deterministic' }) });

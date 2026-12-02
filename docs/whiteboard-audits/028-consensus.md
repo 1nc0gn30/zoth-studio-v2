@@ -213,3 +213,27 @@ Command: `cd ~/NullAITech/zoth-studio-v2 && npm test` → **`exit 0`**:
 | `/tools/consensus?theme=light` | `1440×900` | `0` | `0` | `0` | `0` | `0` | `1` / `1` | `0` / `0` | Matches `/workstations/consensus` bit-for-bit; prerendered `<title>`, `canonical`, `SoftwareApplication`, and `FAQPage` verified. |
 | `/consensus?theme=light` & `?theme=dark` | `1440×900` | `0` | `0` | `0` | `0` | `0` | `1` / `1` | `0` / `0` | Single Footer Coffee/Solana bar (`showSupportStrip={false}`), direct `Open Consensus Battle Arena` CTA to `/workstations/consensus`, zero literal Markdown backticks, `FAQPage` emitted. |
 | `/arena?theme=light` | `1440×900` | `0` | `0` | `0` | `0` | `0` | `1` / `1` | `0` / `0` | Cleanly redirects via React Router `<Navigate replace>` to `/workstations/consensus`. |
+
+## 7. Post-Marathon Enhancement (`v2.4.0` — Shareable Tab+Preset+Quorum Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?tab=&preset=&nodes=&faulty=` deep-links the Consensus Arena — a `Copy
+  Deep Link` button (MUI, `>= 44px`, `Copied` feedback) in the header action row builds
+  the URL from the live tab + preset + quorum size via new pure engine helpers
+  `parseConsensusDeepLink` / `buildConsensusDeepLink` in `src/utils/consensusEngine.js`
+  (mirrored byte-identical to `server/consensus-engine.mjs` per the enforced parity
+  test); one-shot prefill applies the validated tab (0–3), preset id (starter-preset
+  allowlist + `custom`, proposal text loaded), and node/fault counts (1–99 / 0–99) once
+  on mount, manual arena input wins after. Serve-test consensus pins advanced to
+  `schemaVersion 2.4.0` alongside.
+- **Tests**: 2 new `node --test` cases in `scripts/test-consensus-engine.mjs` pin tab
+  range, preset allowlist, node/fault bounds, defaults, and link emission filtering.
+- **Verification**: `9/9` engine tests pass; `dist` rebuilt via `npm run build`
+  (177 prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`)
+  of live `:3000/workstations/consensus` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?tab=0&preset=hardened-loopback-diff&nodes=7&faulty=2`
+  loads the preset proposal with 7 nodes); desktop/tablet/mobile + scrolled deck
+  screenshots visually inspected; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
