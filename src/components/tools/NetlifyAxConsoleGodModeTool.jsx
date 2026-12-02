@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Box,
@@ -37,6 +37,8 @@ import {
   simulateNetlifyRequest,
   synthesizeHardenedConfigs,
   synthesizeNetlifyCliPlaybook,
+  parseNetlifyAxDeepLink,
+  buildNetlifyAxDeepLink,
 } from '../../utils/netlifyAxEngine';
 
 const MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace";
@@ -53,7 +55,7 @@ function downloadTextFile(filename, content, mime) {
 }
 
 /**
- * Zoth Netlify AX & Serverless Edge Console (v2.4.0)
+ * Zoth Netlify AX & Serverless Edge Console (v2.4.1)
  * Pure-MUI Dual-Theme Workstation (Editorial Ivory Light + Obsidian Gold Dark).
  *
  * Unifies strictly read-only loopback repo inspection (GET /api/studio/netlify-ax),
@@ -131,6 +133,8 @@ export default function NetlifyAxConsoleGodModeTool() {
 
   // Tab 0: Editable config & preset switcher
   const [presetId, setPresetId] = useState('repo-production');
+  // Deep-linked preset wins over the live-fetch reset below.
+  const presetLockedRef = useRef(false);
   const [tomlText, setTomlText] = useState(DEFAULT_REPO_NETLIFY_TOML);
   const [redirectsText, setRedirectsText] = useState('');
   const [headersText, setHeadersText] = useState('');
@@ -156,10 +160,12 @@ export default function NetlifyAxConsoleGodModeTool() {
       const data = await resp.json();
       if (data && data.ok && data.config) {
         setSnapshot(data);
-        setPresetId('repo-production');
-        setTomlText(data.config.toml || DEFAULT_REPO_NETLIFY_TOML);
-        setRedirectsText(data.config.redirects || '');
-        setHeadersText(data.config.headers || '');
+        if (!presetLockedRef.current) {
+          setPresetId('repo-production');
+          setTomlText(data.config.toml || DEFAULT_REPO_NETLIFY_TOML);
+          setRedirectsText(data.config.redirects || '');
+          setHeadersText(data.config.headers || '');
+        }
       }
     } catch {
       setSnapshot((prev) => (prev.mode === 'LIVE_LOOPBACK' ? prev : buildOfflineNetlifyAxSnapshot()));
@@ -192,6 +198,35 @@ export default function NetlifyAxConsoleGodModeTool() {
     },
     [snapshot],
   );
+
+  // One-shot deep-link prefill (?tab=&preset=): validated tab and config
+  // preset; locks the preset against the live-fetch reset above. Manual
+  // operator input wins after.
+  const axLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (axLinkConsumed.current) return;
+    axLinkConsumed.current = true;
+    try {
+      const link = parseNetlifyAxDeepLink(window.location.search);
+      if (link.tab !== 0) setActiveTab(link.tab);
+      if (link.preset !== 'repo-production') {
+        presetLockedRef.current = true;
+        applyPreset(link.preset);
+      }
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyAxLink = () => {
+    try {
+      const url = buildNetlifyAxDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { tab: activeTab, preset: presetId }
+      );
+      handleCopy('deep-link', url);
+    } catch {}
+  };
 
   const liveAudit = useMemo(() => {
     return auditNetlifyConfig({
@@ -533,6 +568,18 @@ export default function NetlifyAxConsoleGodModeTool() {
           <Tab icon={<CloudQueueIcon sx={{ fontSize: 18 }} />} iconPosition="start" label="Edge & Serverless" />
           <Tab icon={<TerminalIcon sx={{ fontSize: 18 }} />} iconPosition="start" label="CLI & Exports" />
         </Tabs>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1.5 }}>
+          <Button
+            variant="outlined"
+            size="small"
+            onClick={handleCopyAxLink}
+            startIcon={copiedId === 'deep-link' ? <CheckCircleOutlineIcon sx={{ fontSize: 16 }} /> : <ContentCopyIcon sx={{ fontSize: 16 }} />}
+            aria-label="Copy shareable deep link to this tab and config preset"
+            sx={{ minHeight: 44, fontFamily: MONO, fontSize: '0.74rem', fontWeight: 700, textTransform: 'none' }}
+          >
+            {copiedId === 'deep-link' ? 'Link Copied' : 'Copy Deep Link'}
+          </Button>
+        </Box>
 
         <Box sx={{ p: { xs: 1.75, sm: 2.25 } }}>
           {/* TAB 0: CONFIG & 14-POINT GUARDRAILS */}

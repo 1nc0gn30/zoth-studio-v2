@@ -13,7 +13,7 @@
  *     and synchronous FIPS 180-4 SHA-256 verification receipts.
  */
 
-export const NETLIFY_AX_SCHEMA_VERSION = '2.4.0';
+export const NETLIFY_AX_SCHEMA_VERSION = '2.4.1';
 
 export const VALID_REDIRECT_STATUSES = Object.freeze([200, 301, 302, 303, 307, 308, 404, 410, 451]);
 
@@ -1865,4 +1865,32 @@ export function buildOfflineNetlifyAxSnapshot() {
     offlineNotice:
       'Loopback :3000 Studio API not detected — running 100% client-side with the curated Zoth Studio v2 netlify.toml snapshot. All parser, redirect loop/shadow, router simulator, 14-point guardrail, and export tools work offline.',
   });
+}
+
+export const NETLIFY_AX_TAB_COUNT = 4;
+export const NETLIFY_AX_PRESET_IDS = Object.freeze(['repo-production', 'broken-loop-shadow', 'hardened-aeo-coop']);
+
+export function parseNetlifyAxDeepLink(search) {
+  const out = { tab: 0, preset: 'repo-production' };
+  let params = null;
+  try {
+    params = new URLSearchParams(String(search || ''));
+  } catch {
+    return out;
+  }
+  const t = Number.parseInt(params.get('tab') || '', 10);
+  if (Number.isInteger(t) && t >= 0 && t < NETLIFY_AX_TAB_COUNT) out.tab = t;
+  const p = String(params.get('preset') || '');
+  if (NETLIFY_AX_PRESET_IDS.indexOf(p) !== -1) out.preset = p;
+  return out;
+}
+
+export function buildNetlifyAxDeepLink(origin, pathname, opts = {}) {
+  const q = new URLSearchParams();
+  const t = Number.parseInt(String(opts.tab), 10);
+  if (Number.isInteger(t) && t >= 1 && t < NETLIFY_AX_TAB_COUNT) q.set('tab', String(t));
+  const p = String(opts.preset || '');
+  if (NETLIFY_AX_PRESET_IDS.indexOf(p) !== -1 && p !== 'repo-production') q.set('preset', p);
+  const qs = q.toString();
+  return `${String(origin || '')}${String(pathname || '')}${qs ? `?${qs}` : ''}`;
 }

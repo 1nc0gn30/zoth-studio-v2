@@ -66,3 +66,31 @@
 - **Hardened Loopback API:** `server/studio-api.mjs` (`GET`/`HEAD /api/studio/netlify-ax`, `POST /api/studio/netlify-ax/audit`, hardened `GET`/`HEAD /api/studio/netlify-spec` & `/api/studio/platform`)
 - **Registry, Docs, SEO/AEO & Workbench Parity:** `src/data/workstations.js`, `public/api/workstations.json`, `src/data/toolsDocumentation.js`, `src/data/zeroEgress.js`, `src/config/site.js`, `public/api/netlify-ax.json`, `public/api/netlify-ax-mcp.json`, `public/api/netlify-expert-prompt.md`, `public/api/netlify-rules-ontology.json`, `public/llms.txt`, `public/.well-known/llms.txt`, `public/llms-full.txt`, `public/.well-known/llms-full.txt`, `public/.well-known/mcp.json`, `src/components/tools/ToolMotionShowcase.jsx`, `src/components/tools/SovereignToolOutputWorkbench.jsx`
 - **Automated Tests & Vault/Chroot Parity:** `scripts/test-netlify-ax-engine.mjs`, `package.json`, `scripts/test-routes.mjs`, `scripts/test-serve.mjs`, `~/Documents/Obsidian Vault/Studio/Workstations/Workstation netlify-ax.md`, `~/NullAITech/zoth-os/config/includes.chroot/etc/skel/Documents/Obsidian Vault/Studio/Workstations/Workstation netlify-ax.md`, `~/NullAITech/zoth-os/tests/test_zoth_os_hygiene.py`
+
+## 7. Post-Marathon Enhancement (`v2.4.1` — Shareable Tab+Preset Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?tab=&preset=` deep-links the Netlify AX deck — a `Copy Deep Link`
+  button (MUI, `>= 44px`, `Link Copied` feedback) under the tab bar builds the URL from the
+  live tab + config preset via new pure engine helpers `parseNetlifyAxDeepLink` /
+  `buildNetlifyAxDeepLink` in `src/utils/netlifyAxEngine.js` (mirrored byte-identical to
+  `server/netlify-ax-engine.mjs` per the enforced parity test); one-shot prefill applies
+  the validated tab (0–3) and preset (`repo-production|broken-loop-shadow|hardened-aeo-coop`)
+  once on mount, locking the preset against the live-fetch reset; manual operator input
+  wins after. `NETLIFY_AX_SCHEMA_VERSION` advanced `2.4.0` → `2.4.1` (engine, server
+  mirror, workstation manifest, `site.js` FAQ JSON-LD, `test-serve.mjs` API assertion).
+- **Tests**: 2 new `node --test` cases in `scripts/test-netlify-ax-engine.mjs` pin tab
+  range, preset allowlist, defaults, and link emission filtering.
+- **Verification**: `15/15` engine tests pass; `test-serve.mjs` green against a fresh
+  ephemeral server; `dist` rebuilt via `npm run build` (177 prerendered routes);
+  exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/workstations/netlify-ax` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?tab=1&preset=broken-loop-shadow`
+  selects the Redirects & Simulator deck tab with the Broken Loop preset applied);
+  desktop/tablet/mobile + scrolled deck screenshots visually inspected; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
+- **Environment note**: the standing `:3000` service serves the pre-restart API snapshot
+  from its startup-time module load; fresh servers spawned from this source report the new
+  schema version. The standing service is never restarted mid-stream (owner scheduled).

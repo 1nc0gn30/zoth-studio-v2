@@ -26,6 +26,10 @@ import {
   simulateNetlifyRequest,
   synthesizeHardenedConfigs,
   synthesizeNetlifyCliPlaybook,
+  NETLIFY_AX_TAB_COUNT,
+  NETLIFY_AX_PRESET_IDS,
+  parseNetlifyAxDeepLink,
+  buildNetlifyAxDeepLink,
 } from '../src/utils/netlifyAxEngine.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -46,7 +50,7 @@ test('2. Pure engine & UI invariants: zero eval, new Function, Math.random, or l
     assert.doesNotMatch(src, /\bMath\.random\s*\(/);
     assert.doesNotMatch(src, /\/home\/[a-z0-9._-]+/i);
   }
-  assert.equal(NETLIFY_AX_SCHEMA_VERSION, '2.4.0');
+  assert.equal(NETLIFY_AX_SCHEMA_VERSION, '2.4.1');
   assert.equal(NETLIFY_AX_PRESETS.length, 3);
 });
 
@@ -223,4 +227,18 @@ test('13. Deterministic offline fallback snapshot produces stable SHA-256 receip
   const sLive = buildNetlifyAxSnapshot({ mode: 'LIVE_LOOPBACK', checkedAt: '2026-11-28T07:00:00.000Z' });
   assert.equal(sLive.mode, 'LIVE_LOOPBACK');
   assert.equal(sLive.readOnly, true);
+});
+
+test('N. parseNetlifyAxDeepLink validates tab and preset allowlist', () => {
+  assert.deepEqual(parseNetlifyAxDeepLink('?tab=1&preset=broken-loop-shadow'), { tab: 1, preset: 'broken-loop-shadow' });
+  assert.deepEqual(parseNetlifyAxDeepLink('?tab=9&preset=xx'), { tab: 0, preset: 'repo-production' });
+  assert.deepEqual(parseNetlifyAxDeepLink(''), { tab: 0, preset: 'repo-production' });
+  assert.equal(NETLIFY_AX_TAB_COUNT, 4);
+  assert.deepEqual([...NETLIFY_AX_PRESET_IDS], ['repo-production', 'broken-loop-shadow', 'hardened-aeo-coop']);
+});
+
+test('N+1. buildNetlifyAxDeepLink emits only validated tab and preset params', () => {
+  assert.equal(buildNetlifyAxDeepLink('http://127.0.0.1:3000', '/workstations/netlify-ax', { tab: 1, preset: 'broken-loop-shadow' }), 'http://127.0.0.1:3000/workstations/netlify-ax?tab=1&preset=broken-loop-shadow');
+  assert.equal(buildNetlifyAxDeepLink('http://x', '/w', { tab: 9, preset: 'xx' }), 'http://x/w');
+  assert.equal(buildNetlifyAxDeepLink('http://x', '/w', { tab: 0, preset: 'repo-production' }), 'http://x/w');
 });

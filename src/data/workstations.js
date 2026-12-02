@@ -179,7 +179,7 @@ export const workstations = [
     band: "Build",
     type: "cockpit",
     executionType: "hybrid",
-    version: "2.4.0",
+    version: "2.4.1",
     pullCommand: "zoth open netlify-ax",
     description: "Hybrid Netlify AX & Serverless Edge workstation uniting read-only loopback inspection of netlify.toml, Edge Functions, Serverless Functions, AEO discovery files, and dist/ budgets (/api/studio/netlify-ax) with an offline browser TOML/_redirects/_headers linter, redirect loop & splat-shadow detector, request router simulator, 14-point pre-deploy guardrail auditor, copy-only safe CLI playbooks, and SHA-256 verified exports.",
     alsoInApp: "/workstations/netlify-ax"

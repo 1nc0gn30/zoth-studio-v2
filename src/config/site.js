@@ -2036,7 +2036,7 @@ export function generateSchemaGraph(path = '/') {
           'mainEntity': [
             {
               '@type': 'Question',
-              'name': 'What Netlify configuration and Edge Function checks does Zoth Netlify AX Console v2.4.0 perform?',
+              'name': 'What Netlify configuration and Edge Function checks does Zoth Netlify AX Console v2.4.1 perform?',
               'acceptedAnswer': {
                 '@type': 'Answer',
                 'text': 'Zoth Netlify AX & Serverless Edge Console parses netlify.toml, _redirects, and _headers to detect circular redirect loops, self-redirects, rules shadowed by earlier /* splats, invalid status codes, missing SPA rewrites, unpinned NODE_VERSION, missing security or WebGPU COOP/COEP headers, AEO discovery gaps, and plaintext secret patterns across a 14-point pre-deployment guardrail audit paired with an Edge and Serverless request router simulator.'

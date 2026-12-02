@@ -192,7 +192,7 @@
       "band": "Build",
       "type": "cockpit",
       "executionType": "hybrid",
-      "version": "2.4.0",
+      "version": "2.4.1",
       "route": "/workstations/netlify-ax",
       "path": "/workstations/netlify-ax",
       "pullCommand": "zoth open netlify-ax",
