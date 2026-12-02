@@ -76,6 +76,34 @@ pre-existing unrelated notes-reviewer diff — left uncommitted as before.)
   full L1 cockpit (54k+ signed blocks, live balances, escrows, DAG map),
   no overflow, CSP-active, zero console errors.
 
+## Post-Marathon Enhancement (`v1.1.0` — Shareable ?tab/&shader= View Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+
+- **Feature**: `?tab=&shader=` deep-links the workstation deck — a
+  `⧉ Copy view link` chip (delegated, tab-guard skips chipless buttons)
+  builds the URL from the live tab + shader pill; one-shot
+  `applyViewFromURL()` (consume-guarded, own DOMContentLoaded listener, no
+  fetch dependency) applies the DOM-validated tab (clicked only when a
+  matching `.tab-btn[data-tab]` exists) and the allowlisted shader
+  (`bayer-ascii|braille-field|amber-crt`, applied directly with the same
+  active-class + ramp text the pill handler sets). Version pinned to `1.1.0`
+  (`package.json`).
+- **Tests**: new `test/test_view_links.js` (5 cases, `node test/view_links.js`)
+  pins the copy control + wiring, the one-shot applier, tab-DOM validation +
+  shader allowlist, the no-hijack tab guard, and the `1.1.0` pin. Full suite
+  green (`npm test`: guardrails + lattice + view-links).
+- **Verification**: `5/5` new tests pass; ephemeral staging on `:18140` with
+  isolated state (live `:8140` untouched, torn down by exact PID after);
+  load-time DOM dump proves `pouwTab` carries `active` and the ramp shows
+  the braille string from a single load; desktop/tablet/mobile screenshots
+  show the braille stream live, the copy control, and zero overflow;
+  inspected and committed as `275eced`, pushed to `origin/main`; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  (`169` rows). Note: headless load-time DOM dumps race the dashboard's
+  own `await apiCall('/api/state')` init gate, so verification leaned on
+  settled renders + a fetch-independent applier design (see handler notes).
+
 ## Residual Notes
 
 - Created the missing public repo `1nc0gn30/vaelor-network` + `origin`
