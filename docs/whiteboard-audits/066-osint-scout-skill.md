@@ -80,3 +80,25 @@ The page performs client-side DNS-over-HTTPS to `https://dns.google` per recon r
 - Ephemeral `:18099` (verified repo-code server): probed, screenshotted, killed by verified PID; port confirmed closed from a fresh shell.
 - One probe shell matched its own `pgrep` pattern and self-terminated — re-verified state cleanly afterward; no evidence lost.
 - `:8094`, `:8799`, `:8188`, `:11434`, Studio `:3000` service, OBS (`pid=139364`): never signaled or reconfigured. Thermals nominal.
+
+## 7. Post-Marathon Enhancement (`v2.5.1` — Shareable Pivot Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?pivot=` deep-links the OSINT Scout deck — a `Copy Deep Link`
+  button (MUI, `>= 44px`, `Link Copied` feedback) under the pivot chips builds the URL from
+  the live recon pivot via a new pure zero-dependency engine module
+  `src/utils/osintDeepLink.js` (mirrored byte-identically to `server/osint-deep-link.mjs`
+  per the enforced parity test, wired into the `npm test` chain as `test-osint-deep-link`);
+  one-shot prefill applies the validated pivot (`ct|doh|rdap|github|headers`) once on
+  mount, manual operator input wins after. No Studio API schema changed, so no
+  `test-serve.mjs` pin update was required.
+- **Tests**: new `scripts/test-osint-deep-link.mjs` (3 cases) pins mirror parity,
+  pivot allowlist, defaults, and link emission filtering.
+- **Verification**: `3/3` engine tests pass; `dist` rebuilt via `npm run build` (177
+  prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/tools/osint-scout-skill` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?pivot=rdap` selects the RDAP / WHOIS
+  pivot); desktop/tablet/mobile + scrolled deck screenshots visually inspected; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).

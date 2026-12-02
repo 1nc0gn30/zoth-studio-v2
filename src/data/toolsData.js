@@ -1173,7 +1173,7 @@ export const microTools = [
     description: '100% in-browser passive domain intelligence & attack surface reconnaissance engine auditing Certificate Transparency logs, DoH DNS records, and SPF/DMARC posture — free to use; optional tips welcome.',
     localPort: 8085,
     localUrl: 'http://127.0.0.1:8085',
-    version: '2.5.0',
+    version: '2.5.1',
     pull: 'git clone https://github.com/NullAITech/osint-scout-skill.git && cd osint-scout-skill && python3 server.py --port 8085  # or: osint-scout --status',
   },
   {

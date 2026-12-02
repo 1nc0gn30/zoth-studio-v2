@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { parseOsintDeepLink, buildOsintDeepLink } from '../../utils/osintDeepLink';
 import {
   Box,
   Typography,
@@ -446,6 +447,30 @@ export default function OsintScoutSkillGodModeTool() {
   const [domainInput, setDomainInput] = useState('example.com');
   const [pivotTab, setPivotTab] = useState('ct'); // 'ct' | 'doh' | 'rdap' | 'github' | 'headers'
 
+  // One-shot deep-link prefill (?pivot=): validated recon pivot.
+  // Manual operator input wins after.
+  const osintLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (osintLinkConsumed.current) return;
+    osintLinkConsumed.current = true;
+    try {
+      const link = parseOsintDeepLink(window.location.search);
+      if (link.pivot !== 'ct') setPivotTab(link.pivot);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyOsintLink = () => {
+    try {
+      const url = buildOsintDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { pivot: pivotTab }
+      );
+      copy(url, 'deep-link');
+    } catch {}
+  };
+
   // 2. SPF / DMARC Posture Analyzer state
   const [emailPresetId, setEmailPresetId] = useState(EMAIL_PRESETS[1].id);
   const [spfInput, setSpfInput] = useState(EMAIL_PRESETS[1].spf);
@@ -788,6 +813,19 @@ export default function OsintScoutSkillGodModeTool() {
               />
             );
           })}
+        </Box>
+
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1.5 }}>
+          <Button
+            variant="outlined"
+            size="small"
+            onClick={handleCopyOsintLink}
+            startIcon={copied === 'deep-link' ? <CheckIcon fontSize="small" /> : <ContentCopyIcon fontSize="small" />}
+            aria-label="Copy shareable deep link to this recon pivot"
+            sx={{ minHeight: 44, fontFamily: MONO, fontSize: '0.74rem', fontWeight: 700, textTransform: 'none' }}
+          >
+            {copied === 'deep-link' ? 'Link Copied' : 'Copy Deep Link'}
+          </Button>
         </Box>
 
         <SovereignCodeBlock
