@@ -228,3 +228,24 @@ Full machine-readable probe transcript saved at `/tmp/whiteboard-audit-014/isola
 - **Visual Captures Inspected via `read_file` (`/tmp/whiteboard-audit-014-v2/`)**:
   - `:18000/` & `:18000/docs` Light & Dark (`mobile`/`tablet`/`desktop`): `overflowPx: 0`, `errors: []`, `externalRequests: []`, `smallTargetCount: 0` (`47/47` and `7/7` `>= 44 px`), polished `<code>` typography and mobile search placeholder.
   - Studio `/tools/agent-composer` & `/workstations/connectors` Light & Dark (`mobile`/`tablet`/`desktop` + scrolled `connectors_strip_{light,dark}.jpg`): live green **`● AGY-Hermes · 27 models`** pill in Composer and **`● AGY-Hermes Proxy (:18000) · v2.0.0 · 27 models`** pill in Connectors, `overflowPx: 0`, `errors: []`, `imgsMissingAlt: 0`.
+
+## 6. Post-Marathon Enhancement (`v2.1.0` — Cockpit Shareable Model Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?model=<id>` deep-links the Operator Cockpit model catalog — every
+  model card ships a `Link` button (clipboard copy with `Copied` feedback) building
+  the URL from `location.origin + pathname`; `applyModelFromURL()` consumes the param
+  exactly once before the first `renderModels()` (exact catalog-ID match, `200`-char
+  cap, family filter reset to `all`), fills the search box, outlines the linked card
+  (`.model-card.linked` + `scrollIntoView`), and clears link state on manual search input.
+- **Tests**: `tests/test_model_links.py` (`7` tests) pins the Link controls, one-shot
+  prefill ordering, catalog-match validation/cap, highlight rule, state clearing, and
+  `2.1.0` pins; stale `2.0.0` pins in `tests/test_proxy.py` advanced to `2.1.0`.
+- **Verification**: `22` pytest tests pass; exact-px CDP capture (`390×844`, `834×1112`,
+  `1440×900`) against staging `:18001` (live `:18000` untouched) shows `overflowPx: 0`,
+  `0` console errors, `0` non-loopback requests, and live prefill proven
+  (`?model=gemini-4-neon-high` filters to 1 gold-outlined card); desktop + tablet
+  screenshots visually inspected; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
