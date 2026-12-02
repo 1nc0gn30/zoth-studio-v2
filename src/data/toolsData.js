@@ -311,7 +311,7 @@ export const microTools = [
     stripeUrl: 'https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X',
     pricing: '100% Free & Open-Access',
     description: '100% in-browser multi-framework project scaffolder (13 frameworks), AST component transpiler, and client-side PKZIP compressor.',
-    version: '2.5.0',
+    version: '2.5.1',
     pull: 'git clone https://github.com/1nc0gn30/polyglot-framework-exporter.git && cd polyglot-framework-exporter && python3 -m http.server 8126 --directory public',
     localPort: 8126,
     localUrl: 'http://127.0.0.1:8126',
@@ -984,7 +984,7 @@ export const microTools = [
     priceCents: 0,
     stripeUrl: 'https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X',
     pricing: '100% Free & Open-Access',
-    version: '2.5.0',
+    version: '2.5.1',
     pull: 'git clone https://github.com/1nc0gn30/pod-smart-router.git && cd pod-smart-router && python3 server.py --port 8117  # or: pod-smart-router status',
   },
   {

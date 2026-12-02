@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { parsePolyglotDeepLink, buildPolyglotDeepLink } from '../../utils/polyglotDeepLink';
 import {
   Box, Typography, Paper, Chip, Button, Unstable_Grid2 as Grid, Stack, TextField,
   Card, CardContent, IconButton, Tooltip, Tabs, Tab, Alert, InputAdornment, Dialog,
@@ -250,6 +251,33 @@ export function PolyglotStudioGodModeTool() {
 
   // Operational State
   const [selectedFw, setSelectedFw] = useState(FRAMEWORKS[0]);
+
+  // One-shot deep-link prefill (?fw=): validated framework scaffold.
+  // Manual operator input wins after.
+  const polyLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (polyLinkConsumed.current) return;
+    polyLinkConsumed.current = true;
+    try {
+      const link = parsePolyglotDeepLink(window.location.search);
+      if (link.fw !== FRAMEWORKS[0].id) {
+        const found = FRAMEWORKS.find((f) => f.id === link.fw);
+        if (found) setSelectedFw(found);
+      }
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyPolyLink = () => {
+    try {
+      const url = buildPolyglotDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { fw: selectedFw.id }
+      );
+      handleCopy(url, 'deep-link');
+    } catch {}
+  };
   const [projectName, setProjectName] = useState('sovereign-app');
   const [projectTitle, setProjectTitle] = useState('Sovereign Web Application');
   const [projectDesc, setProjectDesc] = useState('High-performance, zero-egress application engineered on NullAI Platform.');
@@ -475,6 +503,18 @@ export function PolyglotStudioGodModeTool() {
             );
           })}
         </Stack>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1.5 }}>
+          <Button
+            variant="outlined"
+            size="small"
+            onClick={handleCopyPolyLink}
+            startIcon={copiedKey === 'deep-link' ? <CheckCircleIcon sx={{ fontSize: 16 }} /> : <ContentCopyIcon sx={{ fontSize: 16 }} />}
+            aria-label="Copy shareable deep link to this framework"
+            sx={{ minHeight: 44, fontFamily: mono, fontSize: '0.74rem', fontWeight: 700, textTransform: 'none' }}
+          >
+            {copiedKey === 'deep-link' ? 'Link Copied' : 'Copy Deep Link'}
+          </Button>
+        </Box>
       </Paper>
 
       {/* =====================================================================
