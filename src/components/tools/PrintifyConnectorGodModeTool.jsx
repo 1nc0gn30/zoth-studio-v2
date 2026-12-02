@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Box,
   Typography,
@@ -39,6 +39,7 @@ import {
   rgba,
   resolveModeAccent,
 } from '../sovereign';
+import { parsePrintifyDeepLink, buildPrintifyDeepLink } from '../../utils/printifyDeepLink';
 
 const ACCENT_RAW = '#29B473';
 const PREMIUM_DISCOUNT_RATE = 0.2;
@@ -189,12 +190,29 @@ export default function PrintifyConnectorGodModeTool() {
   const { copied, copy } = useCopy();
 
   // Blueprint & Comparator state
-  const [blueprintId, setBlueprintId] = useState(BLUEPRINTS[0].id);
+  const [blueprintId, setBlueprintId] = useState(() => {
+    if (typeof window === 'undefined') return BLUEPRINTS[0].id;
+    const parsed = parsePrintifyDeepLink(window.location.search);
+    return BLUEPRINTS.some((b) => b.id === parsed.bp) ? parsed.bp : BLUEPRINTS[0].id;
+  });
   const [selectedProviderId, setSelectedProviderId] = useState(BLUEPRINTS[0].providers[0].id);
   const [printifyPremium, setPrintifyPremium] = useState(true);
   const [retailPrice, setRetailPrice] = useState(BLUEPRINTS[0].defaultRetail);
   const [buyerShipping, setBuyerShipping] = useState(BLUEPRINTS[0].defaultBuyerShip);
-  const [channelFeeId, setChannelFeeId] = useState('shopify');
+  const [channelFeeId, setChannelFeeId] = useState(() => {
+    if (typeof window === 'undefined') return 'shopify';
+    const raw = new URLSearchParams(window.location.search).get('channel');
+    if (!raw || !CHANNEL_FEES.some((c) => c.id === raw)) return 'shopify';
+    return raw;
+  });
+
+  useEffect(() => {
+    try {
+      window.history.replaceState(null, '', buildPrintifyDeepLink('', window.location.pathname, { bp: blueprintId, channel: channelFeeId }));
+    } catch {
+      /* non-browser render — link stays unmirrored */
+    }
+  }, [blueprintId, channelFeeId]);
 
   // Artwork 300 DPI & Safe-Zone Auditor state
   const [pxW, setPxW] = useState(BLUEPRINTS[0].recommendedPxW);
@@ -514,6 +532,11 @@ printify-connector draft --shop ${cleanShopId} --file printify-product.json`,
       label: copied === 'cli' ? 'Copied CLI Commands' : 'Copy :8115 CLI',
       icon: copied === 'cli' ? <CheckIcon fontSize="small" /> : <ContentCopyIcon fontSize="small" />,
       onClick: () => copy(cliCommands, 'cli'),
+    },
+    {
+      label: copied === 'link' ? 'Copied Share Link' : 'Copy Share Link',
+      icon: copied === 'link' ? <CheckIcon fontSize="small" /> : <ContentCopyIcon fontSize="small" />,
+      onClick: () => copy(buildPrintifyDeepLink(window.location.origin, window.location.pathname, { bp: blueprintId, channel: channelFeeId }), 'link'),
     },
     {
       label: 'printify-connector on GitHub',
@@ -1023,7 +1046,7 @@ printify-connector draft --shop ${cleanShopId} --file printify-product.json`,
         category="COMMERCE & POD · PRINTIFY OPEN API v1 (:8115)"
         title="Printify Connector & 300 DPI Studio"
         subtitle="Compare Printify blueprints across Monster Digital, SwiftPOD, Printed Mint, and Sensaria with Printify Premium 20% economics, audit 300 DPI artwork safe-zones, and export Open API v1 draft payloads."
-        version="2.5.0"
+        version="2.5.1"
         variant="bayer-field"
         accent={ACCENT_RAW}
         metrics={kpis}

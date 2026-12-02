@@ -77,3 +77,29 @@ Deliberately unchanged: health `/api/health` alias (pre-existed, unlike #069–#
 - Standing `:8115` (`pid=1170446`, systemd user-unit child, up 2 days): probed read-only only (`/health`) — never signaled, never restarted.
 - Ephemeral `:18099` (verified repo-code server): probed, screenshotted, killed by socket-table-verified PID (×2 cycles for CSP iteration); port confirmed closed each time.
 - `:8094`, `:8799`, `:8188`, `:11434`, Studio `:3000` service, OBS (`pid=139364`): never signaled or reconfigured. Thermals nominal throughout.
+
+## 7. Post-Marathon Enhancement (`v2.5.1` — Shareable Blueprint Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?bp=&channel=` deep-links the Printify deck — a `Copy Share Link`
+  button (MUI, `>= 44px`, `Copied Share Link` feedback) under the export action bar builds the
+  URL from the live blueprint + channel fee via a new pure zero-dependency engine
+  module `src/utils/printifyDeepLink.js` (mirrored byte-identically to
+  `server/printify-deep-link.mjs` per the enforced parity test, wired into the `npm test`
+  chain as `test-printify-deep-link`); one-shot prefill applies the validated blueprint
+  (`bc-3001|gildan-18500|ceramic-mug-11oz|matte-poster-18x24|sherpa-blanket`) and channel
+  (`direct|shopify|etsy`) once on mount (defaults preserved when params are absent),
+  manual operator input wins after and is mirrored back to the URL via `replaceState`.
+  Deck version advanced `2.5.0` → `2.5.1`; no Studio API schema changed, so no
+  `test-serve.mjs` pin update was required.
+- **Tests**: new `scripts/test-printify-deep-link.mjs` (3 cases) pins mirror parity,
+  blueprint/channel allowlists, defaults, and link emission filtering.
+- **Verification**: `3/3` engine tests pass; `dist` rebuilt via `npm run build` (177
+  prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/tools/printify-connector` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?bp=gildan-18500&channel=etsy`
+  selects the Gildan 18500 blueprint with the Etsy channel fee, `Copy Share Link`
+  rendered); desktop/tablet/mobile screenshots visually inspected; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
