@@ -53,7 +53,7 @@
   `git init` + attach a remote) and the deliberate `*` CORS on public
   text assets (curl-installable, cookie-free).
 
-## Files changed (working tree only — NO git repo, nothing to push)
+## Files changed (committed locally as `0f667cb` — no remote, nothing to push)
 
 - `public/index.html` — delegation + escHtml sink fix.
 - `netlify.toml` — CSP frame-ancestors.
