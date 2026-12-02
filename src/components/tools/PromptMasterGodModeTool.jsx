@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Box,
   Typography,
@@ -19,6 +19,7 @@ import RouterIcon from '@mui/icons-material/Router';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import SovereignBand from '../sovereign/SovereignBand.jsx';
 import { SovereignEyebrow } from '../sovereign/typography.jsx';
+import { parsePromptMasterDeepLink, buildPromptMasterDeepLink } from '../../utils/promptMasterDeepLink';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
 const STRIPE_URL = 'https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X';
@@ -33,10 +34,34 @@ export default function PromptMasterGodModeTool() {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
-  const [rawPrompt, setRawPrompt] = useState(DEFAULT_PROMPT);
-  const [dialectTab, setDialectTab] = useState(0); // 0: Claude XML, 1: OpenAI JSON Schema, 2: DSPy Signature, 3: Ollama Modelfile
+  const [rawPrompt, setRawPrompt] = useState(() => {
+    if (typeof window === 'undefined') return DEFAULT_PROMPT;
+    try {
+      const parsed = parsePromptMasterDeepLink(window.location.search);
+      return typeof parsed.prompt === 'string' && parsed.prompt ? parsed.prompt : DEFAULT_PROMPT;
+    } catch {
+      return DEFAULT_PROMPT;
+    }
+  });
+  const [dialectTab, setDialectTab] = useState(() => {
+    if (typeof window === 'undefined') return 0; // 0: Claude XML, 1: OpenAI JSON Schema, 2: DSPy Signature, 3: Ollama Modelfile
+    try {
+      return parsePromptMasterDeepLink(window.location.search).dialect;
+    } catch {
+      return 0;
+    }
+  });
   const [copied, setCopied] = useState(false);
   const [copiedSol, setCopiedSol] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  useEffect(() => {
+    try {
+      window.history.replaceState(null, '', buildPromptMasterDeepLink('', window.location.pathname, { dialect: dialectTab, prompt: rawPrompt === DEFAULT_PROMPT ? '' : rawPrompt }));
+    } catch {
+      /* non-browser render — link stays unmirrored */
+    }
+  }, [rawPrompt, dialectTab]);
 
   // Client-Side AST Prompt Linter & Multi-Model Transpiler
   const ast = useMemo(() => {
@@ -162,6 +187,12 @@ ${text}
     navigator.clipboard?.writeText(SOLANA_WALLET);
     setCopiedSol(true);
     setTimeout(() => setCopiedSol(false), 2000);
+  };
+
+  const handleCopyLink = () => {
+    navigator.clipboard?.writeText(buildPromptMasterDeepLink(window.location.origin, window.location.pathname, { dialect: dialectTab, prompt: rawPrompt === DEFAULT_PROMPT ? '' : rawPrompt }));
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
   };
 
   return (
@@ -345,6 +376,15 @@ ${text}
               sx={{ mt: 2, bgcolor: '#C084FC', color: '#08080B', fontWeight: 800, fontFamily: mono, fontSize: '0.76rem' }}
             >
               {copied ? 'Copied Compiled Prompt!' : 'Copy Compiled Dialect Output'}
+            </Button>
+            <Button
+              fullWidth
+              variant="outlined"
+              startIcon={copiedLink ? <CheckIcon /> : <ContentCopyIcon />}
+              onClick={handleCopyLink}
+              sx={{ mt: 1.5, borderColor: '#C084FC', color: isDark ? '#C084FC' : '#7C3AED', fontWeight: 800, fontFamily: mono, fontSize: '0.76rem' }}
+            >
+              {copiedLink ? 'Copied Share Link!' : 'Copy Share Link'}
             </Button>
           </Paper>
         </Grid>

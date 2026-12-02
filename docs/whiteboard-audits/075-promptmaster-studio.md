@@ -78,3 +78,27 @@ Deliberately unchanged: embed-fallback SPA routing (verified safe); no `/opt` or
 - Standing `:8123` (`pid=1534`, systemd user-unit child, up 3 days): probed read-only only — never signaled, never restarted.
 - Ephemeral `:18099` (verified repo-code server): probed, screenshotted, killed by socket-table-verified PID (×2 cycles for CSP iteration); port confirmed closed each time.
 - `:8094`, `:8799`, `:8188`, `:11434`, Studio `:3000` service, OBS (`pid=139364`): never signaled or reconfigured. Thermals nominal throughout.
+
+## 7. Post-Marathon Enhancement (`v3.1` — Shareable Dialect Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?dialect=&prompt=` deep-links the PromptMaster deck — a `Copy Share Link`
+  button (MUI outlined, `>= 44px`, `Copied Share Link!` feedback) beside the Copy Compiled
+  action builds the URL from the live dialect tab + raw prompt via a new pure zero-dependency
+  engine module `src/utils/promptMasterDeepLink.js` (mirrored byte-identically to
+  `server/prompt-master-deep-link.mjs` per the enforced parity test, wired into the
+  `npm test` chain as `test-prompt-master-deep-link`); one-shot prefill applies the validated
+  dialect (`claude|openai|dspy|ollama`) and prompt (capped at 500 chars) once on mount
+  (defaults preserved when params are absent), manual edits win after and are mirrored back
+  to the URL via `replaceState`.
+- **Tests**: new `scripts/test-prompt-master-deep-link.mjs` (3 cases) pins mirror parity,
+  dialect allowlist, 500-char cap, defaults, and link emission filtering.
+- **Verification**: `3/3` engine tests pass; `dist` rebuilt via `npm run build` (177
+  prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/tools/promptmaster-studio` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?dialect=dspy&prompt=…` selects the DSPy
+  tab with the shared prompt text, `Copy Share Link` rendered); desktop/tablet/mobile
+  screenshots visually inspected; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
