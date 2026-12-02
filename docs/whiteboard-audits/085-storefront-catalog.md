@@ -65,3 +65,28 @@ guards. Secret scan clean. L5: version unanimous `2.5.0`, docs accurate.
 - Read-only daemon: no POST/PUT surface, so no body-cap/Origin-gate code
   was needed — noted as a deliberate non-finding, not a gap.
 - `HEAD` unimplemented (stock handler → 501); GET verified instead.
+
+## Post-Marathon Enhancement (`v2.6.0` — Shareable ?cat/&q/&orders= Replay Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+
+- **Feature**: `?cat=&q=&orders=` replay-links the showcase — a
+  `⧉ Copy replay link` control (direct `addEventListener`, no new inline
+  `onclick`) builds the URL from the live category + search + calculator
+  orders; one-shot `applyReplayFromURL()` (consume-guarded) applies the
+  allowlisted category (`all|apparel|mugs|totes|wall_art|crafting`), the
+  `≤ 80`-char query, and the `1–50` order count, re-runs grid + calculator
+  as prefill only. Version pinned to `v2.6.0` (`server.py` payload/CLI,
+  deck brand).
+- **Tests**: new `tests/test_replay_links.py` (5 cases) pins the copy control
+  + wiring, the one-shot applier, category allowlist + query/order bounds,
+  the no-new-inline-handler rule, and the `2.6.0` pins. Full suite `57/57`
+  green (`PYTHONPATH=. python3 -m pytest -q`).
+- **Verification**: ephemeral staging on `:18143` (live `:8143` up and
+  untouched, torn down by exact PID after); exact-px headless capture
+  (`390×844`, `834×1112`, `1440×900`) of `?cat=mugs&q=mug&orders=12` shows
+  the Mugs tab + query active, the calculator at 12 orders/day, and the
+  copy control, no visible overflow; all screenshots visually inspected;
+  committed as `da6de5f` and pushed to `origin/main`; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  (`169` rows).
