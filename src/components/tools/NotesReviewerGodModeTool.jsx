@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { parseNotesDeepLink, buildNotesDeepLink } from '../../utils/notesDeepLink';
 import {
   Box,
   Typography,
@@ -146,6 +147,34 @@ export default function NotesReviewerGodModeTool() {
   const [leftTab, setLeftTab] = useState(0);
   const [rightTab, setRightTab] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  // One-shot deep-link prefill (?left=&right=): validated dual-pane tabs.
+  // Manual operator input wins after.
+  const notesLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (notesLinkConsumed.current) return;
+    notesLinkConsumed.current = true;
+    try {
+      const link = parseNotesDeepLink(window.location.search);
+      if (link.left !== 0) setLeftTab(link.left);
+      if (link.right !== 0) setRightTab(link.right);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyNotesLink = () => {
+    try {
+      const url = buildNotesDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { left: leftTab, right: rightTab }
+      );
+      navigator.clipboard?.writeText(url);
+    } catch {}
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
 
   const review = useMemo(() => reviewNotes(sourceMd), [sourceMd]);
   const diff = useMemo(() => diffLines(sourceMd, revisionMd), [sourceMd, revisionMd]);
@@ -154,7 +183,7 @@ export default function NotesReviewerGodModeTool() {
 
   const exportBundle = useMemo(() => JSON.stringify(
     {
-      generator: 'Notes Reviewer v1.0.0',
+      generator: 'Notes Reviewer v1.0.1',
       synthesisScore: review.score,
       words: review.words,
       outline: review.headings,
@@ -219,6 +248,18 @@ export default function NotesReviewerGodModeTool() {
         />
       </Paper>
 
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <Button
+          variant="outlined"
+          size="small"
+          onClick={handleCopyNotesLink}
+          startIcon={copiedLink ? <CheckIcon /> : <ContentCopyIcon />}
+          aria-label="Copy shareable deep link to these editor and review tabs"
+          sx={{ minHeight: 44, fontSize: '0.74rem', fontWeight: 700, textTransform: 'none' }}
+        >
+          {copiedLink ? 'Link Copied' : 'Copy Deep Link'}
+        </Button>
+      </Box>
       <SovereignEyebrow accent="#38BDF8" right="Observe">
         {'notes-reviewer'}
       </SovereignEyebrow>

@@ -71,3 +71,26 @@ Deliberately unchanged: no backend or Studio API (client-side tool needs none); 
 - `zoth-studio.service` (`pid=205461`): never restarted — serves rebuilt `dist/` live; new bundle hash confirmed in served HTML.
 - `:8094` (`pid=2004`), `:8799`, OBS (`pid=139364`): never signaled — verified via `ss` + `ps` around every heavy step.
 - Thermals stayed under the `78°C` gate (build peak `~69°C`); `npm test:routes` + Chrome runs clean.
+
+## 7. Post-Marathon Enhancement (`v1.0.1` — Shareable Dual-Pane Tab Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?left=&right=` deep-links the Notes Reviewer deck — a `Copy Deep Link`
+  button (MUI, `>= 44px`, `Link Copied` feedback) above the dual panes builds the URL from
+  the live editor + review tabs via a new pure zero-dependency engine module
+  `src/utils/notesDeepLink.js` (mirrored byte-identically to `server/notes-deep-link.mjs`
+  per the enforced parity test, wired into the `npm test` chain as `test:notes-deep-link`);
+  one-shot prefill applies the validated left tab (0–1) and right tab (0–3) once on mount,
+  manual operator input wins after. Export bundle generator advanced
+  `Notes Reviewer v1.0.0` → `v1.0.1`.
+- **Tests**: new `scripts/test-notes-deep-link.mjs` (3 cases) pins mirror parity,
+  tab ranges, defaults, and link emission filtering.
+- **Verification**: `3/3` engine tests pass; `dist` rebuilt via `npm run build` (177
+  prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/tools/notes-reviewer` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?left=1&right=2` selects the Revision
+  editor tab and the Diff review tab); desktop/tablet/mobile + scrolled deck screenshots
+  visually inspected; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
