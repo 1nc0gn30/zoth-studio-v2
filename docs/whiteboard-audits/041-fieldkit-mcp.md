@@ -211,3 +211,27 @@ Full raw JSON saved in `/tmp/whiteboard-audit-041/cdp_connectors.json` and `/tmp
   - Studio `/workstations/connectors` (`10` CDP screenshots across `390×844`, `820×1180`, `1440×900` × Light/Dark): `NullAI FieldKit MCP` shows **`ONLINE`** cleanly; mobile `390×844` `DISCOVERED LOCAL MCP SERVERS` renders stacked cards with `overflowPx: 0` and zero right-edge clipping.
   - FieldKit portal `site/index.html` (`11` CDP screenshots including post-CSS-fix verification across Light/Dark × Mobile/Tablet/Desktop): `overflowPx: 0`, `consoleErrors: []`, `externalRequests: []`, `imgsMissingAlt: 0`, `hasFullSol: true`, `yamlPassed: true`, `mcpMatchOk: true`, `mcpMismatchOk: true`, crisp Editorial Ivory Light Mode and clean HUD top border highlight.
 
+
+## 7. Post-Marathon Enhancement (`v2.1.0` — Shareable Mission Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?mission=&step=` deep-links the portal workbench — a `Copy Mission
+  Link` button (clipboard + `execCommand` fallback) beside Reset builds the URL from
+  the live mission + step index; `applyMissionFromURL()` consumes the params exactly
+  once before the boot `renderMissionWorkbench()` call (mission allowlist
+  `industrial|tccc|datacenter`, step clamped to the mission's step range, `200`-char
+  cap).
+- **Tests**: `tests/test_mission_links.py` (`7` tests) pins the copy control and
+  delegated wiring, the one-shot prefill applier running before boot render,
+  allowlist/clamp/cap validation, zero `onclick` attributes, zero `innerHTML` sinks
+  in link code, and `2.1.0` pins.
+- **Verification**: `26` pytest tests pass; exact-px CDP capture (`390×844`,
+  `834×1112`, `1440×900`) shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?mission=tccc&step=2` renders the
+  TCCC tourniquet step 3/3 with the Copy button); desktop/tablet/mobile + scrolled
+  workbench screenshots visually inspected; showcase `data/tools.json` regenerated
+  via `scripts/build-showcase-data.py` (`169` rows).
+- **Push note**: NullAITech origin returns `403`; shipped to the `personal`
+  (`1nc0gn30/fieldkit`) fork at `de45793`.
