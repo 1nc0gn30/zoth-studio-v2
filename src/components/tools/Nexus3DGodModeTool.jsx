@@ -15,6 +15,7 @@ import {
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import ViewInArIcon from '@mui/icons-material/ViewInAr';
+import { parseNexusDeepLink, buildNexusDeepLink } from '../../utils/nexusDeepLink';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import PauseIcon from '@mui/icons-material/Pause';
 import RefreshIcon from '@mui/icons-material/Refresh';
@@ -55,6 +56,42 @@ export default function Nexus3DGodModeTool() {
   const [wireframeOnly, setWireframeOnly] = useState(false);
   const [copiedKey, setCopiedKey] = useState(null);
   const [daemonStatus, setDaemonStatus] = useState({ online: false, uptime: 0, version: '1.0.0' });
+
+  // One-shot deep-link prefill (?shape=&spin=): validated procedural shape and
+  // orbit spin; manual operator input wins after.
+  const nexusLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (nexusLinkConsumed.current) return;
+    nexusLinkConsumed.current = true;
+    try {
+      const link = parseNexusDeepLink(window.location.search);
+      if (link.shape !== 'tesseract') {
+        const found = SHAPES.find((s) => s.id === link.shape);
+        if (found) setSelectedShape(found);
+      }
+      if (link.spin !== '1') setAutoRotate(link.spin === '1');
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const copyText = (key, text) => {
+    try {
+      if (navigator?.clipboard?.writeText) navigator.clipboard.writeText(text).catch(() => {});
+    } catch {}
+    setCopiedKey(key);
+    window.setTimeout(() => setCopiedKey((curr) => (curr === key ? null : curr)), 1800);
+  };
+
+  const handleCopyNexusLink = () => {
+    try {
+      const url = buildNexusDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { shape: selectedShape.id, spin: autoRotate ? '1' : '0' }
+      );
+      copyText('deep-link', url);
+    } catch {}
+  };
 
   const isDraggingRef = useRef(false);
   const lastMouseRef = useRef({ x: 0, y: 0 });
@@ -427,7 +464,7 @@ export default function Nexus3DGodModeTool() {
                 NEXUS 3D SCENE STUDIO
               </Typography>
               <Chip
-                label="SOVEREIGN v2.5"
+                label="SOVEREIGN v2.5.1"
                 size="small"
                 sx={{
                   bgcolor: 'rgba(212,175,55,0.14)',
@@ -575,6 +612,24 @@ export default function Nexus3DGodModeTool() {
                       }}
                     >
                       Reset View
+                    </Button>
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      onClick={handleCopyNexusLink}
+                      startIcon={copiedKey === 'deep-link' ? <CheckIcon sx={{ fontSize: 16 }} /> : <ContentCopyIcon sx={{ fontSize: 16 }} />}
+                      aria-label="Copy shareable deep link to this shape and orbit setting"
+                      sx={{
+                        fontFamily: mono,
+                        fontSize: '0.75rem',
+                        fontWeight: 700,
+                        minHeight: 44,
+                        textTransform: 'none',
+                        borderColor: gold,
+                        color: gold
+                      }}
+                    >
+                      {copiedKey === 'deep-link' ? 'Link Copied' : 'Copy Deep Link'}
                     </Button>
                   </Stack>
 

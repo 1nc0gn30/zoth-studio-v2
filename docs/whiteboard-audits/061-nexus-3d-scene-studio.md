@@ -72,3 +72,30 @@ Deliberately unchanged: permissive any-localhost-port `Origin` policy (existing 
 - Ephemeral `:18096` (repo code, real `public/`, temp `HOME`): started via `setsid`, probed, screenshotted, then killed by verified PID; port confirmed closed.
 - `:8094` (`pid=2004`), `:8799`, OBS (`pid=139364`): never signaled — verified via `ss` + `ps` before, during, and after.
 - Thermals nominal (`Package ~63°C`, fans `~3200 RPM`) throughout `pytest` + Chrome runs.
+
+## 7. Post-Marathon Enhancement (`v2.5.1` — Shareable Shape+Spin Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?shape=&spin=` deep-links the Nexus 3D deck — a `Copy Deep Link`
+  button (MUI, `>= 44px`, `Link Copied` feedback) in the viewport action bar builds the URL
+  from the live procedural shape + orbit spin via a new pure zero-dependency engine module
+  `src/utils/nexusDeepLink.js` (mirrored byte-identically to `server/nexus-deep-link.mjs`
+  per the enforced parity test, wired into the `npm test` chain as `test:nexus-deep-link`);
+  one-shot prefill applies the validated shape
+  (`tesseract|torusKnot|klein|dodeca|mobius`) and spin (`0|1`) once on mount, manual
+  operator input wins after. Deck label advanced `SOVEREIGN v2.5` → `v2.5.1` and
+  `toolsData` version `2.5.0` → `2.5.1`.
+- **Tests**: new `scripts/test-nexus-deep-link.mjs` (3 cases) pins mirror parity,
+  shape/spin allowlists, defaults, and link emission filtering.
+- **Verification**: `3/3` engine tests pass; `dist` rebuilt via `npm run build` (177
+  prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/tools/nexus-3d-scene-studio` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?shape=klein&spin=0` selects the Klein
+  Bottle with orbit paused); desktop/tablet/mobile + scrolled deck screenshots visually
+  inspected; showcase `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  (`169` rows).
+- **Environment note**: the standing `:3000` service serves the pre-restart snapshot
+  from its startup-time module load. The standing service is never restarted mid-stream
+  (owner scheduled).
