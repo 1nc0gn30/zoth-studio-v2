@@ -99,3 +99,33 @@ post-marathon enhancement; no locked score, verdict, or evidence row was modifie
 - **Environment note**: the standing `:3000` service serves the pre-restart snapshot
   from its startup-time module load. The standing service is never restarted mid-stream
   (owner scheduled).
+
+## 8. Post-Marathon Enhancement (`v2.6.0` — Standalone ?shape/&mode/&spin= Replay Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement on the standalone `:8082` deck (distinct from §7's
+Studio-route links); no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?shape=&mode=&spin=` replay-links the standalone workstation —
+  a `⧉ Copy scene link` chip (`data-action` delegation, no new inline
+  `onclick`) builds the URL from live shape + shading mode + orbit spin;
+  one-shot `applySceneFromURL()` (consume-guarded) applies the allowlisted
+  shape (`tesseract|torus_knot|superquadric|fibonacci|buckyball|mobius|terrain`),
+  shading mode (`solid|wireframe|points|hybrid`), and spin (`0|1`, set directly
+  with chip relabel, never toggled blind) as prefill only. Version pinned to
+  `v2.6.0` (`package.json`, `mcp_server.SERVER_VERSION`, `__version__`, deck
+  brand).
+- **Tests**: new `tests/test_scene_links.py` (6 cases) pins the copy control +
+  delegation, the one-shot applier, shape/mode allowlists + spin values,
+  serialized control IDs, the `38`-handler inline baseline, and the `2.6.0`
+  pins.
+- **Verification**: `6/6` new tests pass; full suite `151/151` green
+  (`PYTHONPATH=src python3 -m pytest -q`, one transient port-flake passed on
+  rerun in isolation and full); ephemeral staging on `:18082` (live `:8082`
+  down, untouched, torn down by exact PID after); exact-px headless capture
+  (`390×844`, `834×1112`, `1440×900`) of
+  `?shape=mobius&mode=wireframe&spin=0` shows the Möbius wireframe with orbit
+  OFF, no visible overflow; all three screenshots visually inspected;
+  committed as `799acc0` and pushed to `origin/main` (pre-push ci-gate green);
+  showcase `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  (`169` rows).
