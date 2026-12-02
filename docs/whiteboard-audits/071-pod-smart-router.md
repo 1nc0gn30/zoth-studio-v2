@@ -78,3 +78,28 @@ Deliberately unchanged: `SmartRouter.route` dispatch semantics (validation fixed
 - Standing `:8117` (`pid=1170530`, systemd user-unit child, up 2 days): probed read-only only (`/health`) — never signaled, never restarted.
 - Ephemeral `:18099` (verified repo-code server): probed, screenshotted, killed by socket-table-verified PID (×3 cycles for CSP iterations); port confirmed closed each time.
 - `:8094`, `:8799`, `:8188`, `:11434`, Studio `:3000` service, OBS (`pid=139364`): never signaled or reconfigured. Thermals nominal throughout.
+
+## 7. Post-Marathon Enhancement (`v2.5.1` — Shareable Scenario Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?preset=&objective=` deep-links the Smart Router deck — a `Copy Deep Link`
+  button (MUI, `>= 44px`, `Link Copied` feedback) under the scenario preset bar builds the
+  URL from the live scenario + routing objective via a new pure zero-dependency engine
+  module `src/utils/podRouterDeepLink.js` (mirrored byte-identically to
+  `server/pod-router-deep-link.mjs` per the enforced parity test, wired into the `npm test`
+  chain as `test-pod-router-deep-link`); one-shot prefill applies the validated scenario
+  (`us-apparel|eu-framed-art|au-poster-pack|uk-hoodie-balanced`) and objective
+  (`lowest-cost|fastest|zero-tariff`) once on mount, manual operator input wins after.
+  Workstation shell version advanced `2.5.0` → `2.5.1`; no Studio API schema changed, so no
+  `test-serve.mjs` pin update was required.
+- **Tests**: new `scripts/test-pod-router-deep-link.mjs` (3 cases) pins mirror parity,
+  scenario/objective allowlists, defaults, and link emission filtering.
+- **Verification**: `3/3` engine tests pass; `dist` rebuilt via `npm run build` (177
+  prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/tools/pod-smart-router` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?preset=uk-hoodie-balanced&objective=fastest`
+  selects the UK Hoodie scenario with the Fastest Delivery objective); desktop/tablet/mobile
+  + scrolled deck screenshots visually inspected; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).

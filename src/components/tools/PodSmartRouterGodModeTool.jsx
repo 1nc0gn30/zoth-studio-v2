@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { parsePodRouterDeepLink, buildPodRouterDeepLink } from '../../utils/podRouterDeepLink';
 import {
   Box,
   Typography,
@@ -212,6 +213,34 @@ export default function PodSmartRouterGodModeTool() {
     () => OBJECTIVES.find((o) => o.id === objectiveId) || OBJECTIVES[3],
     [objectiveId],
   );
+
+  // One-shot deep-link prefill (?preset=&objective=): validated scenario and
+  // routing objective. Manual operator input wins after.
+  const routerLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (routerLinkConsumed.current) return;
+    routerLinkConsumed.current = true;
+    try {
+      const link = parsePodRouterDeepLink(window.location.search);
+      if (link.preset !== SCENARIO_PRESETS[0].id) {
+        const found = SCENARIO_PRESETS.find((p) => p.id === link.preset);
+        if (found) loadPreset(found);
+      }
+      if (link.objective) setObjectiveId(link.objective);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyRouterLink = () => {
+    try {
+      const url = buildPodRouterDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { preset: activePresetId, objective: objectiveId }
+      );
+      copy(url, 'deep-link');
+    } catch {}
+  };
 
   const loadPreset = (preset) => {
     setActivePresetId(preset.id);
@@ -562,6 +591,18 @@ pod-smart-router route --sku ${activeSku.id} --country ${activeCountry.code} --q
             onReset={() => loadPreset(SCENARIO_PRESETS[0])}
             accent={ACCENT_RAW}
           />
+        </Box>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1.5 }}>
+          <Button
+            variant="outlined"
+            size="small"
+            onClick={handleCopyRouterLink}
+            startIcon={copied === 'deep-link' ? <CheckIcon fontSize="small" /> : <ContentCopyIcon fontSize="small" />}
+            aria-label="Copy shareable deep link to this scenario and objective"
+            sx={{ minHeight: 44, fontFamily: MONO, fontSize: '0.74rem', fontWeight: 700, textTransform: 'none' }}
+          >
+            {copied === 'deep-link' ? 'Link Copied' : 'Copy Deep Link'}
+          </Button>
         </Box>
 
         <Typography sx={{ fontFamily: MONO, fontSize: '0.68rem', fontWeight: 700, color: 'text.secondary', mb: 0.75 }}>
@@ -973,7 +1014,7 @@ pod-smart-router route --sku ${activeSku.id} --country ${activeCountry.code} --q
         category="COMMERCE & POD · SMART ORDER ROUTER (:8117)"
         title="POD Smart Router & Multi-Vendor Policy Engine"
         subtitle="Deterministically score Printify (:8115), Gelato (:8116), and Printful on landed cost, SLA transit days, and zero-tariff domestic fulfillment — then export your automated routing policy."
-        version="2.5.0"
+        version="2.5.1"
         variant="hex-lattice"
         accent={ACCENT_RAW}
         metrics={kpis}
