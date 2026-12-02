@@ -6,6 +6,9 @@ import { fileURLToPath } from 'node:url';
 
 import {
   GITHUB_OPS_VERSION,
+  GITHUB_TAB_IDS,
+  parseGithubDeepLink,
+  buildGithubDeepLink,
   EXPECTED_GITHUB_TOOLCHAINS,
   isValidRepoSlug,
   redactSensitiveOutput,
@@ -35,7 +38,7 @@ test('src/utils/githubOpsEngine.js and server/github-ops-engine.mjs are byte-ide
   const clientBytes = fs.readFileSync(path.join(rootDir, 'src/utils/githubOpsEngine.js'));
   const serverBytes = fs.readFileSync(path.join(rootDir, 'server/github-ops-engine.mjs'));
   assert.equal(Buffer.compare(clientBytes, serverBytes), 0, 'Client and server githubOpsEngine must be byte-identical');
-  assert.equal(GITHUB_OPS_VERSION, '2.3.0');
+  assert.equal(GITHUB_OPS_VERSION, '2.4.0');
 });
 
 test('isValidRepoSlug enforces strict slug allowlist and blocks traversal', () => {
@@ -258,4 +261,17 @@ test('buildHostGitSnapshot, buildOfflineGitSnapshot, and formula-safe JSON/MD/CS
   assert.ok(!md.includes('/home/operator'));
   assert.ok(md.includes('Engineered by Neal Frazier Tech (@1nc0gn30)'));
   assert.deepEqual(redactPayload({ p: '/home/operator/x' }), { p: '~/x' });
+});
+
+test('parseGithubDeepLink validates tab, filter, query cap, and repo slug', () => {
+  assert.deepEqual(parseGithubDeepLink('?tab=ci&filter=dirty&q=studio&repo=zoth-studio-v2'), { tab: 'ci', filter: 'dirty', q: 'studio', repo: 'zoth-studio-v2' });
+  assert.deepEqual(parseGithubDeepLink('?tab=xx&filter=xx&q=&repo=../evil'), { tab: 'fleet', filter: 'all', q: '', repo: null });
+  assert.deepEqual(parseGithubDeepLink(''), { tab: 'fleet', filter: 'all', q: '', repo: null });
+  assert.equal(parseGithubDeepLink('?q=' + 'a'.repeat(300)).q.length, 200);
+  assert.deepEqual(GITHUB_TAB_IDS, ['fleet', 'commits', 'ci', 'signing']);
+});
+
+test('buildGithubDeepLink emits only validated tab, filter, query, and repo params', () => {
+  assert.equal(buildGithubDeepLink('http://127.0.0.1:3000', '/workstations/github-tool', { tab: 'ci', filter: 'dirty', q: 'studio', repo: 'zoth-studio-v2' }), 'http://127.0.0.1:3000/workstations/github-tool?tab=ci&filter=dirty&q=studio&repo=zoth-studio-v2');
+  assert.equal(buildGithubDeepLink('http://x', '/w', { tab: 'xx', filter: 'xx', q: '', repo: '../evil' }), 'http://x/w');
 });

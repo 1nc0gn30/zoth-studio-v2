@@ -227,3 +227,28 @@ Executed strictly read-only against live `http://127.0.0.1:3000` (raw JSON saved
   - **12/12** runs **PASS** (`/workstations/github-tool` & `/tools/github-tool` × `light` & `dark` × `390×844`, `820×1180`, `1440×900`): `overflow=0`, `wcagFail=0`, `darkSlab=0`, `skipH=0`, `smallTargets=0`, `faq=true`, `extReq=0`, `err=0`, `hypeHits=0`, `hasLiteralHome=false`, `hasPolyglotHijack=false`, `hasPhantomDocs=false`.
   - All **32** rendered `.jpg` screenshots (including all 4 interactive workstation tabs in Light & Dark Mode plus post-fix Mobile `390×844` decks) visually verified via `read_file`.
 
+
+## 7. Post-Marathon Enhancement (`v2.4.0` — Shareable Tab+Filter+Repo Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?tab=&filter=&q=&repo=` deep-links the GitHub Ops deck — a `Copy Deep
+  Link` button (MUI, `>= 44px`, `Copied` feedback) in the header action row builds the
+  URL from the live tab + status filter + search + repo slug via new pure engine helpers
+  `parseGithubDeepLink` / `buildGithubDeepLink` in `src/utils/githubOpsEngine.js`
+  (mirrored byte-identical to `server/github-ops-engine.mjs` per the enforced parity
+  test); one-shot prefill applies the validated tab (fleet|commits|ci|signing), filter
+  (`all|dual-org|missing-mirror|dirty`), `200`-char query, and slug-validated repo
+  (synced into inspector + signing + commit repo pickers) once on mount, manual input
+  wins after.
+- **Tests**: 2 new `node --test` cases in `scripts/test-github-ops-engine.mjs` pin tab
+  range, filter allowlist, query cap, slug validation, defaults, and link emission
+  filtering.
+- **Verification**: `10/10` engine tests pass; `dist` rebuilt via `npm run build`
+  (177 prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`)
+  of live `:3000/workstations/github-tool` shows `overflowPx: 0`, `0` console errors,
+  `0` non-loopback requests, and live prefill proven (`?tab=ci&filter=dirty&q=studio&repo=zoth-studio-v2`
+  selects the CI-Gate tab with the gold Dirty Tree filter active and `studio` in the
+  search box); desktop/tablet/mobile + scrolled deck screenshots visually inspected;
+  showcase `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).

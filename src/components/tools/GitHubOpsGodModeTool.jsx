@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   Box,
   Typography,
@@ -33,6 +33,8 @@ import {
   exportGitHubOpsJson,
   exportGitHubOpsMarkdown,
   exportGitHubOpsCsv,
+  parseGithubDeepLink,
+  buildGithubDeepLink,
 } from '../../utils/githubOpsEngine';
 
 const MONO = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
@@ -232,6 +234,37 @@ export default function GitHubOpsGodModeTool() {
   useEffect(() => {
     probeFleet();
   }, [probeFleet]);
+
+  // One-shot deep-link prefill (?tab=&filter=&q=&repo=): validated tab, status
+  // filter, search query, and repo slug; manual input wins after.
+  const ghLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (ghLinkConsumed.current) return;
+    ghLinkConsumed.current = true;
+    try {
+      const link = parseGithubDeepLink(window.location.search);
+      if (link.tab !== 'fleet') setActiveTab(link.tab);
+      if (link.filter !== 'all') setFleetFilter(link.filter);
+      if (link.q) setFleetQuery(link.q);
+      if (link.repo) {
+        setSelectedRepoSlug(link.repo);
+        setSigRepoSlug(link.repo);
+        setCommitRepoName(link.repo);
+      }
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyGhLink = () => {
+    try {
+      const url = buildGithubDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { tab: activeTab, filter: fleetFilter, q: fleetQuery, repo: selectedRepoSlug }
+      );
+      copyValue('deep-link', url);
+    } catch {}
+  };
 
   const handleInspectRepo = useCallback(
     async (slug) => {
@@ -480,6 +513,26 @@ export default function GitHubOpsGodModeTool() {
             }}
           >
             {probing ? 'Probing…' : 'Probe Loopback :3000'}
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={copiedKey === 'deep-link' ? <CheckIcon /> : <ContentCopyIcon />}
+            onClick={handleCopyGhLink}
+            aria-label="Copy shareable deep link to this tab, filter, search, and repo"
+            sx={{
+              minHeight: 44,
+              fontFamily: MONO,
+              fontSize: '0.76rem',
+              fontWeight: 700,
+              textTransform: 'none',
+              color: tk.gold,
+              borderColor: tk.strongBorder,
+              bgcolor: tk.card,
+              px: 1.75,
+              '&:hover': { borderColor: tk.gold, bgcolor: tk.goldBg },
+            }}
+          >
+            {copiedKey === 'deep-link' ? 'Link Copied' : 'Copy Deep Link'}
           </Button>
         </Box>
       </Box>

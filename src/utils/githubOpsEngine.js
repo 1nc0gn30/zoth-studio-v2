@@ -10,7 +10,7 @@
  *  - Neutralizes CSV spreadsheet formula injection (=, +, -, @, tab, CR).
  */
 
-export const GITHUB_OPS_VERSION = '2.3.0';
+export const GITHUB_OPS_VERSION = '2.4.0';
 
 export const DUAL_ORG_OWNERS = Object.freeze({
   primary: 'NullAITech',
@@ -1437,4 +1437,41 @@ export function exportGitHubOpsCsv({ repos = [], customRows = [] } = {}) {
   }
 
   return rows.join('\n');
+}
+
+export const GITHUB_TAB_IDS = Object.freeze(['fleet', 'commits', 'ci', 'signing']);
+export const GITHUB_FILTER_IDS = Object.freeze(['all', 'dual-org', 'missing-mirror', 'dirty']);
+export const GITHUB_QUERY_CAP = 200;
+
+export function parseGithubDeepLink(search) {
+  const out = { tab: 'fleet', filter: 'all', q: '', repo: null };
+  let params = null;
+  try {
+    params = new URLSearchParams(String(search || ''));
+  } catch {
+    return out;
+  }
+  const t = String(params.get('tab') || '');
+  if (GITHUB_TAB_IDS.indexOf(t) !== -1) out.tab = t;
+  const f = String(params.get('filter') || '');
+  if (GITHUB_FILTER_IDS.indexOf(f) !== -1) out.filter = f;
+  const q = String(params.get('q') || '').slice(0, GITHUB_QUERY_CAP);
+  if (q) out.q = q;
+  const r = String(params.get('repo') || '').slice(0, GITHUB_QUERY_CAP);
+  if (r && isValidRepoSlug(r)) out.repo = r.trim();
+  return out;
+}
+
+export function buildGithubDeepLink(origin, pathname, opts = {}) {
+  const q = new URLSearchParams();
+  const t = String(opts.tab || '');
+  if (GITHUB_TAB_IDS.indexOf(t) !== -1 && t !== 'fleet') q.set('tab', t);
+  const f = String(opts.filter || '');
+  if (GITHUB_FILTER_IDS.indexOf(f) !== -1 && f !== 'all') q.set('filter', f);
+  const query = String(opts.q || '').slice(0, GITHUB_QUERY_CAP);
+  if (query) q.set('q', query);
+  const r = String(opts.repo || '').slice(0, GITHUB_QUERY_CAP);
+  if (r && isValidRepoSlug(r)) q.set('repo', r.trim());
+  const qs = q.toString();
+  return `${String(origin || '')}${String(pathname || '')}${qs ? `?${qs}` : ''}`;
 }
