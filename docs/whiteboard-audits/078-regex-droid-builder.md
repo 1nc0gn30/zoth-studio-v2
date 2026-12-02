@@ -102,3 +102,36 @@ post-marathon enhancement; no locked score, verdict, or evidence row was modifie
   preset with the AST tab, `Copy Share Link` rendered); desktop/tablet/mobile screenshots
   visually inspected; showcase `data/tools.json` regenerated via
   `scripts/build-showcase-data.py` (`169` rows).
+
+## 8. Post-Marathon Enhancement (deck `v1.1.0` — Shareable Pattern-View Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+Targets the standalone `:8101` cockpit (`public/index.html`), a different surface
+from the §7 Studio-deck links.
+
+- **Feature**: `?pattern=&flags=&lang=` deep-links the studio — a `⧉ Share Link`
+  button in the toolbar (own `btn-share-link` id, `addEventListener` wiring,
+  Clipboard API with `execCommand` textarea fallback) builds the URL from the
+  live pattern input + active flags + code language; one-shot
+  `applySharedView()` (consume-guarded via `window.__regexViewConsumed`,
+  runs after the default `handlePatternChange()`) applies only validated
+  values (pattern must compile via `new RegExp`, ≤500 chars, no control
+  chars; flags ⊆ `ims`; lang ∈ `python|javascript|rust|go|php`) through the
+  app's own state (input value, flag classes + `currentFlags`, `showLang()`,
+  then one `handlePatternChange()` re-render). Prefill only — no export,
+  no test-run side effects beyond the normal render. Pure
+  `public/regex_share.js` UMD module (no DOM at import).
+- **Tests**: new `tests/test_regex_share.mjs` (5 cases, `node --test`) pins
+  the pattern/flag validators, the allowlisted parser, the build→parse
+  round trip, and silent dropping of invalid values. Full Python suite
+  `96/96` green (`python3 -m pytest tests/ -q -p no:cacheprovider`).
+- **Verification**: `5/5` new tests pass; full suite `96/96` green;
+  ephemeral staging on `:18163` (live `:8101` up and untouched, torn down
+  by exact PID after) with HTTP 200 on `/index.html` and on
+  `?pattern=^%5Cd%7B3%7D-%5Cd%7B4%7D$&flags=m&lang=python`, which renders
+  the prefilled pattern with the `m` flag active, the Python snippet, and
+  the railroad diagram; settled captures at 1440×900 / 834×1112 / 390×844
+  show zero overflow, zero console errors, only pre-existing Google Fonts
+  requests; all screenshots visually inspected; committed as `66c6189` and
+  pushed to `origin/main`; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
