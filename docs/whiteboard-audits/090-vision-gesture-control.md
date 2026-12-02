@@ -69,6 +69,31 @@ routes green.**
   playground controls), MediaPipe sim live, no overflow, zero console
   errors.
 
+## Post-Marathon Enhancement (`v2.6.0` — Shareable ?tab= View Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+
+- **Feature**: `?tab=` deep-links the studio — a `⧉ Copy view link` chip in
+  the tab bar (its lack of `data-tab` is now explicitly ignored by the tab
+  switcher, so the chip can never hijack tab state) builds the URL from the
+  live tab; one-shot `applyViewFromURL()` (consume-guarded, own
+  DOMContentLoaded listener + window-load retry, no fetch dependency) applies
+  the allowlisted tab via direct DOM activation mirrored on the app's own
+  handler. Prefill only — no camera, no mic, no auto-run.
+- **Tests**: new `tests/test_view_links.py` (5 cases) pins the copy control +
+  wiring, the one-shot applier + no-auto-capture gate, the live
+  `.nav-tab-btn[data-tab]` validation + hyphen-safe allowlist, the
+  chipless-tab guard, and the `2.6.0` pins. Full suite `235/235` green
+  (`PYTHONPATH=. python3 -m pytest -q`).
+- **Verification**: `5/5` new tests pass; full suite `235/235` green;
+  ephemeral staging on `:18101` (live `:8089` up and untouched, torn down by
+  exact PID after); load-time DOM dump proves `tab-telemetry` carries
+  `active`, and settled 1440×900 capture shows the Telemetry & Filters tab
+  selected with its panels rendered; mobile/tablet captures clean with zero
+  overflow; all screenshots visually inspected; committed as `316c7e5` and
+  pushed to `origin/main`; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
+
 ## Residual Notes
 
 - The live `:8089` unit runs pre-fix code (started Nov 26); it picks all of
