@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Box,
@@ -40,6 +40,8 @@ import {
   rasterizeSvgToPngDataUrl,
   sanitizeHex,
   wcagBadge,
+  parseBrandDeepLink,
+  buildBrandDeepLink,
 } from '../../utils/brandAssetEngine';
 import { downloadJson, downloadText, useCopy } from '../sovereign/hooks';
 import SovereignBand from '../sovereign/SovereignBand.jsx';
@@ -185,6 +187,39 @@ export default function BrandAssetsForgeGodModeTool() {
     setSecondaryHexInput(tpl.defaultSecondary);
   };
 
+  // One-shot deep-link prefill (?tab=&seal=&fg=&bg=): validated tab, seal
+  // template, and strict-hex colors; manual forge changes win after.
+  const brandLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (brandLinkConsumed.current) return;
+    brandLinkConsumed.current = true;
+    try {
+      const link = parseBrandDeepLink(window.location.search);
+      const tpl = BRAND_SEAL_TEMPLATES.find((t) => t.id === link.seal);
+      if (tpl) handleSelectTemplate(tpl);
+      if (link.fg) setPrimaryHexInput(link.fg);
+      if (link.bg) setBgHexInput(link.bg);
+      if (link.tab !== 0) setActiveTab(link.tab);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyBrandLink = () => {
+    try {
+      const url = buildBrandDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        {
+          tab: activeTab,
+          seal: templateId,
+          fg: primaryHexInput,
+          bg: bgHexInput,
+        }
+      );
+      triggerCopy(url, 'deep-link', 'deep link');
+    } catch {}
+  };
+
   const handleDownloadSvg = () => {
     downloadText(sealSvg, `zoth-${templateId}-seal.svg`, 'image/svg+xml;charset=utf-8');
     setToastMsg(`Downloaded zoth-${templateId}-seal.svg`);
@@ -273,7 +308,7 @@ export default function BrandAssetsForgeGodModeTool() {
       }}
     >
       {/* Header Strip */}
-      <SovereignEyebrow accent={goldInk} right="Studio Brand Kit · v2.3.0">
+      <SovereignEyebrow accent={goldInk} right="Studio Brand Kit · v2.4.0">
         brand-assets-alchemical-seals
       </SovereignEyebrow>
       <SovereignBand
@@ -327,7 +362,19 @@ export default function BrandAssetsForgeGodModeTool() {
       </Box>
 
       {/* Primary 4-Section Navigation Tabs */}
-      <Box sx={{ borderBottom: `1px solid ${borderCol}`, mb: 3 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+        <Button
+          variant="outlined"
+          size="small"
+          startIcon={copiedKey === 'deep-link' ? <CheckIcon /> : <ContentCopyIcon />}
+          onClick={handleCopyBrandLink}
+          aria-label="Copy shareable deep link to this tab, seal, and colors"
+          sx={{ minHeight: 44, fontFamily: MONO, fontSize: '0.74rem', fontWeight: 700, textTransform: 'none' }}
+        >
+          {copiedKey === 'deep-link' ? 'Link Copied' : 'Copy Deep Link'}
+        </Button>
+      </Box>
+      <Box sx={{ borderBottom: `1px solid ${borderCol}`, mt: 1, mb: 3 }}>
         <Tabs
           value={activeTab}
           onChange={(_, v) => setActiveTab(v)}
@@ -1172,7 +1219,7 @@ export default function BrandAssetsForgeGodModeTool() {
           </Box>
 
           <Typography component="h4" sx={{ fontFamily: MONO, fontSize: '0.75rem', fontWeight: 700, color: secondaryInk }}>
-            Compiled Brand Artifact — {exportFormat.toUpperCase()} · Synced to Zoth Studio v2.3.0
+            Compiled Brand Artifact — {exportFormat.toUpperCase()} · Synced to Zoth Studio v2.4.0
           </Typography>
 
           <Box

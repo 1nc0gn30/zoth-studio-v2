@@ -707,3 +707,46 @@ export function getBrandApiManifest() {
     wcagMatrix: evaluateTokenMatrix(BRAND_TOKENS),
   };
 }
+
+export const BRAND_TAB_COUNT = 4;
+export const BRAND_LINK_SPEC_CAP = 200;
+
+function strictHexParam(value) {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!HEX6_RE.test(trimmed)) return null;
+  return trimmed.toUpperCase();
+}
+
+export function parseBrandDeepLink(search) {
+  const out = { tab: 0, seal: BRAND_SEAL_TEMPLATES[0].id, fg: null, bg: null };
+  let params = null;
+  try {
+    params = new URLSearchParams(String(search || ''));
+  } catch {
+    return out;
+  }
+  const t = Number.parseInt(params.get('tab') || '', 10);
+  if (Number.isInteger(t) && t >= 0 && t < BRAND_TAB_COUNT) out.tab = t;
+  const s = String(params.get('seal') || '').slice(0, BRAND_LINK_SPEC_CAP);
+  if (s && BRAND_SEAL_TEMPLATES.some((tpl) => tpl.id === s)) out.seal = s;
+  const fg = strictHexParam(params.get('fg') || '');
+  if (fg) out.fg = fg;
+  const bg = strictHexParam(params.get('bg') || '');
+  if (bg) out.bg = bg;
+  return out;
+}
+
+export function buildBrandDeepLink(origin, pathname, opts = {}) {
+  const q = new URLSearchParams();
+  const t = Number.parseInt(String(opts.tab), 10);
+  if (Number.isInteger(t) && t >= 0 && t < BRAND_TAB_COUNT) q.set('tab', String(t));
+  const s = String(opts.seal || '').slice(0, BRAND_LINK_SPEC_CAP);
+  if (s && BRAND_SEAL_TEMPLATES.some((tpl) => tpl.id === s)) q.set('seal', s);
+  const fg = strictHexParam(opts.fg || '');
+  if (fg) q.set('fg', fg);
+  const bg = strictHexParam(opts.bg || '');
+  if (bg) q.set('bg', bg);
+  const qs = q.toString();
+  return `${String(origin || '')}${String(pathname || '')}${qs ? `?${qs}` : ''}`;
+}

@@ -12,6 +12,9 @@ import { fileURLToPath } from 'node:url';
 
 import {
   BRAND_SEAL_TEMPLATES,
+  BRAND_TAB_COUNT,
+  buildBrandDeepLink,
+  parseBrandDeepLink,
   BRAND_TOKENS,
   contrastRatio,
   escapeXml,
@@ -155,4 +158,19 @@ test('CSS, W3C JSON, Tailwind, Attribution, and API manifest exporters produce v
   assert.equal(manifest.openAccess, true);
   assert.equal(manifest.templates.length, 6);
   assert.equal(manifest.officialAssets.length, 5);
+});
+
+test('parseBrandDeepLink validates tab, seal allowlist, and strict hex colors', () => {
+  assert.deepEqual(parseBrandDeepLink('?tab=3&seal=ouroboros-ring&fg=%23ff0000&bg=%2308080B'), { tab: 3, seal: 'ouroboros-ring', fg: '#FF0000', bg: '#08080B' });
+  assert.deepEqual(parseBrandDeepLink('?tab=9&seal=nope&fg=zzz'), { tab: 0, seal: 'ghostbyte-sanctum', fg: null, bg: null });
+  assert.deepEqual(parseBrandDeepLink(''), { tab: 0, seal: 'ghostbyte-sanctum', fg: null, bg: null });
+  assert.equal(BRAND_TAB_COUNT, 4);
+  for (const tpl of BRAND_SEAL_TEMPLATES.slice(0, 6)) {
+    assert.equal(parseBrandDeepLink('?seal=' + tpl.id).seal, tpl.id);
+  }
+});
+
+test('buildBrandDeepLink emits only validated tab, seal, and hex params', () => {
+  assert.equal(buildBrandDeepLink('http://127.0.0.1:3000', '/workstations/brand', { tab: 1, seal: 'ouroboros-ring', fg: '#ff0000', bg: '#08080B' }), 'http://127.0.0.1:3000/workstations/brand?tab=1&seal=ouroboros-ring&fg=%23FF0000&bg=%2308080B');
+  assert.equal(buildBrandDeepLink('http://x', '/w', { tab: 9, seal: 'nope', fg: 'zzz' }), 'http://x/w');
 });

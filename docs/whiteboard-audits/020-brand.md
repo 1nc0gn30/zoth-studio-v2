@@ -214,3 +214,26 @@ Command: `cd ~/NullAITech/zoth-studio-v2 && npm test` → **`exit 0`**:
   - `/tmp/whiteboard-remediation-020/interactive/{seal-forge-light-desktop,seal-forge-dark-desktop,seal-forge-mobile-light,asset-gallery-light-desktop,tokens-wcag-light-desktop,tokens-wcag-dark-desktop,export-bundle-light-desktop,docs-footer-light-desktop}.jpg`
   - `public/og-banner.jpg` & `public/assets/lucy.png`
 
+## 7. Post-Marathon Enhancement (`v2.4.0` — Shareable Seal Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?tab=&seal=&fg=&bg=` deep-links the Brand forge — a `Copy Deep Link`
+  button (MUI, `>= 44px`, clipboard `Copied` feedback) builds the URL from the live
+  tab + seal template + hex inputs via new pure engine helpers `parseBrandDeepLink` /
+  `buildBrandDeepLink` in `src/utils/brandAssetEngine.js` (mirrored byte-identical to
+  `server/brand-asset-engine.mjs` per the enforced parity test); one-shot prefill
+  applies the validated tab (0–3), seal template (6-geometry allowlist), and strict
+  `^#[0-9a-fA-F]{6}$` fg/bg colors once on mount, manual forge changes win after.
+- **Tests**: 2 new `node --test` cases in `scripts/test-brand-engine.mjs` pin tab
+  range, seal allowlist, strict-hex accept/reject + normalization, defaults, and link
+  emission filtering.
+- **Verification**: `9/9` engine tests pass; `dist` rebuilt via `npm run build`
+  (177 prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`)
+  of live `:3000/workstations/brand` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?tab=0&seal=ouroboros-ring&fg=%23FF0000`
+  selects the Ouroboros ring with a red seal render); desktop/tablet/mobile + scrolled
+  forge screenshots visually inspected; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
+
