@@ -75,3 +75,29 @@ Deliberately unchanged: `/api/health` alias (pre-existed); traversal handling (a
 - No standing `:8134` listener exists (on-demand tool) — nothing to touch beyond shared services.
 - Ephemeral `:18099` (verified repo-code server): probed, screenshotted, killed by socket-table-verified PID (×2 cycles for CSP iteration); port confirmed closed each time. (`server.py` takes `--port` but NOT `--host` — documented for future ephemeral runs.)
 - `:8094`, `:8799`, `:8188`, `:11434`, Studio `:3000` service, OBS (`pid=139364`): never signaled or reconfigured. Thermals nominal throughout.
+
+## 7. Post-Marathon Enhancement (`v3.4.1` — Shareable Reality Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?reality=&tab=` deep-links the Reality deck — a `Copy Share Link`
+  button (MUI outlined, `>= 44px`, `Copied Share Link` feedback) beside the Copy Config
+  action builds the URL from the live reality + export tab via a new pure zero-dependency
+  engine module `src/utils/realityShaderDeepLink.js` (mirrored byte-identically to
+  `server/reality-shader-deep-link.mjs` per the enforced parity test, wired into the
+  `npm test` chain as `test-reality-shader-deep-link`); one-shot prefill applies the validated
+  reality (`gold|matrix|ghost|cyan|incognito`) and tab (`colors|toml|css|frag`) once on mount
+  (defaults preserved when params are absent; sliders re-sync from the global reality via the
+  existing `[activeTheme]` effect), manual picks win after and are mirrored back to the URL
+  via `replaceState`. Guarded mount ref prevents re-prefill loops; no Studio API schema
+  changed, so no `test-serve.mjs` pin update was required.
+- **Tests**: new `scripts/test-reality-shader-deep-link.mjs` (3 cases) pins mirror parity,
+  reality/tab allowlists, defaults, and link emission filtering.
+- **Verification**: `3/3` engine tests pass; `dist` rebuilt via `npm run build` (177
+  prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/tools/reality-shader-forge` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?reality=matrix&tab=css` selects the
+  Matrix reality with the CSS tab and synced sliders, `Copy Share Link` rendered);
+  desktop/tablet/mobile screenshots visually inspected; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).

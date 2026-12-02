@@ -23,6 +23,7 @@ import { useReality, REALITY_ORDER } from '../../context/RealityContext';
 import { ZothBotCharacterCanvas, RealityThemeIcon } from '../RealityZothBotHUD';
 import SovereignBand from '../sovereign/SovereignBand.jsx';
 import { SovereignEyebrow, titleBaseSx, ledeSx } from '../sovereign/typography.jsx';
+import { parseRealityShaderDeepLink, buildRealityShaderDeepLink } from '../../utils/realityShaderDeepLink';
 
 import { sanitizeHex, sanitizeText } from '../../utils/brandAssetEngine';
 
@@ -47,8 +48,41 @@ export default function RealityShaderForgeGodModeTool() {
   const [cornerRadius, setCornerRadius] = useState(parseInt(activeTheme.borderRadius, 10) || 12);
   const [activeTab, setActiveTab] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const shaderCanvasRef = useRef(null);
+  const linkInit = useRef(false);
+
+  // One-shot ?reality=&tab= prefill validated against the engine allowlist
+  useEffect(() => {
+    if (linkInit.current) return;
+    linkInit.current = true;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (!params.has('reality') && !params.has('tab')) return;
+      const parsed = parseRealityShaderDeepLink(window.location.search);
+      if (params.has('reality')) setRealityId(parsed.reality);
+      if (params.has('tab')) setActiveTab(parsed.tab);
+    } catch {
+      /* ignore malformed deep links */
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.history.replaceState(null, '', buildRealityShaderDeepLink('', window.location.pathname, { reality: realityId, tab: activeTab }));
+    } catch {
+      /* non-browser render — link stays unmirrored */
+    }
+  }, [realityId, activeTab]);
+
+  const handleCopyLink = () => {
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(buildRealityShaderDeepLink(window.location.origin, window.location.pathname, { reality: realityId, tab: activeTab }))?.catch?.(() => {});
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    }
+  };
 
   // Sync local sliders when global reality changes
   useEffect(() => {
@@ -627,6 +661,15 @@ void main() {
                 sx={{ fontFamily: mono, fontSize: '0.7rem', color: primaryHex, borderColor: `${primaryHex}55` }}
               >
                 {copied ? 'Copied' : 'Copy Config'}
+              </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={copiedLink ? <CheckIcon /> : <ContentCopyIcon />}
+                onClick={handleCopyLink}
+                sx={{ fontFamily: mono, fontSize: '0.7rem', color: primaryHex, borderColor: `${primaryHex}55` }}
+              >
+                {copiedLink ? 'Copied Share Link' : 'Copy Share Link'}
               </Button>
               <Button
                 size="small"
