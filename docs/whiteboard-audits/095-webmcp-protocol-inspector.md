@@ -61,6 +61,39 @@ context (no sink).
   full suite (grade A+ 100/100, schema editor, dispatch + wire logs),
   no overflow, zero console errors.
 
+## Post-Marathon Enhancement (deck `v1.1.0` — Shareable Preset-View Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+Targets the standalone `:8142` cockpit (`public/index.html`).
+
+- **Feature**: `?preset=0|1|2` deep-links the schema preset — a
+  `⧉ Copy Preset Link` button in the preset bar (own `btn-copy-preset` id,
+  `addEventListener` wiring, Clipboard API with `execCommand` textarea
+  fallback) builds the URL from the live active preset; one-shot
+  `applyPresetViewFromURL()` (consume-guarded via
+  `window.__presetViewConsumed`, runs in `DOMContentLoaded` after the
+  default audit) applies the allowlisted index through the app's own
+  `loadPreset()`. Prefill only — never dispatches a frame. Pure
+  `public/webmcp_share.js` UMD module (no DOM at import).
+- **Root-cause fix (same diff)**: `loadPreset()` indexed all `.btn-preset`
+  buttons page-wide, so the theme toggle (and the new copy button) shifted
+  preset indices — `?preset=2`-style activation mis-marked the active chip.
+  Scoped to `.preset-bar .btn-preset:not(#btn-copy-preset)`; verified live
+  that exactly the requested preset carries `active`.
+- **Tests**: new `tests/test_webmcp_share.mjs` (5 cases, `node --test`)
+  pins the preset allowlist, the parser, the build→parse round trip,
+  silent dropping of invalid indices, and the preset count. Full Python
+  suite `15/15` green (`python3 -m pytest tests/ -q -p no:cacheprovider`).
+- **Verification**: `5/5` new tests pass; full suite `15/15` green;
+  ephemeral staging on `:18166` (live `:8142` up and untouched, torn down
+  by exact PID after) with HTTP 200 on `/index.html` and on
+  `?preset=2`, which renders the System Diagnostics schema with exactly
+  that chip active and the Copy control visible; settled captures at
+  1440×900 / 834×1112 / 390×844 show zero overflow, zero console errors,
+  zero external requests; all screenshots visually inspected; committed as
+  `a83040a` and pushed to `origin/main`; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
+
 ## Residual Notes
 
 - `HEAD` unmapped (stock 501); GET verified instead.
