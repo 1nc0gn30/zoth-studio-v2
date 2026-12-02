@@ -54,3 +54,22 @@
 - `public/index.html` — delegation.
 - `netlify.toml` — CSP frame-ancestors.
 - `tests/test_app.mjs` — +1 test, +1 pin (10 total).
+
+## Addendum — `?job=` shareable preset links (deck increment, 2026-12-02)
+
+- `public/theme_share.js` (new, pure UMD, no DOM): `parseJobView` /
+  `buildJobQuery` / `jobPayload` over allowlist
+  `shader-synth | theme-compile | token-export`; case, empty, and unknown
+  jobs rejected (default payload kept).
+- Deck: `?job=<preset>` one-shot prefills the enclave textarea via
+  `jobPayload` + `history.replaceState` consume; clickable preset buttons fill
+  + run synthesis; `⧉ Copy Preset Link` copies origin + path + `?job=<active>`
+  (active read back from the textarea JSON, defaults to first preset).
+- Prefill-only view state, no daemon calls, no secrets in URL. Zero external
+  loads added (https hits are anchors/meta/canonical only, pre-existing).
+- Tests: `tests/test_theme_share.py` (4 tests, green). Ephemeral staging
+  (`:18372`): HTTP 200 on `/?job=theme-compile`, DOM-confirmed textarea
+  payload, `?job=bogus` falls back cleanly, triple-viewport captures
+  inspected, zero console errors.
+- NOTE: still no git repo under `~/NullAITech/zoth-theme-forge` (same standing
+  note as the base audit) — working tree only, nothing to push.
