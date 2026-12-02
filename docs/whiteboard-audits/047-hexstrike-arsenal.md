@@ -269,3 +269,23 @@ modified.
   `data:` icon link, same as prior increments; page-designed Google Fonts
   egress is pre-existing); showcase `data/tools.json` regenerated via
   `scripts/build-showcase-data.py` (`169` rows).
+
+## Addendum — `?tab=&tactic=` deck links (2026-12-02)
+
+Prior `?pane=&target=` increment left intact; this adds tab + MITRE-tactic
+depth. Locked scorecard unchanged.
+
+- **Feature**: `src/utils/hexstrikeDeepLink.js` (pure ESM, byte-identical
+  mirror at `server/hexstrike-deep-link.mjs`): `?tab=<audit|terminal|arsenal|
+  ports|mitre|cve|report>` + `?tactic=<TA0043..TA0040 allowlist>`. Scan scope
+  (target/ports) NEVER enters URLs; `RealToolWorkspacePage` also honors
+  `?deck=enclave|webapp`.
+- **Deck**: one-shot prefill (tab + tactic card, `history.replaceState`
+  consume) + `⧉ Copy View Link` (pins `deck=enclave`). Eyebrow already
+  `v3.3.0` — matches ledger.
+- **Tests**: `scripts/test-hexstrike-deep-link.mjs` (4 tests, green),
+  registered as `test:hexstrike-deep-link` in the `npm test` chain.
+- **Verification**: `vite build` + prerender (177 routes) green; live
+  `:3000/tools/hexstrike?deck=enclave&tab=mitre&tactic=TA0001` renders MITRE
+  tab + TA0001 selected + Copy button across 1440/834/390 viewports
+  (inspected), zero console errors, zero new external loads.

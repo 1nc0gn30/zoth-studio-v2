@@ -55,6 +55,12 @@ import {
   buildExecutiveReportMarkdown,
   exportFindingsCsv,
 } from '../../utils/hexstrikeEngine.js';
+import {
+  HEXSTRIKE_TABS,
+  parseHexstrikeDeepLink,
+  hexstrikeTabIndex,
+  buildHexstrikeDeepLink,
+} from '../../utils/hexstrikeDeepLink.js';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
 
@@ -393,6 +399,23 @@ export function HexStrikeGodModeTool() {
       terminalEndRef.current.parentElement.scrollTop = terminalEndRef.current.parentElement.scrollHeight;
     }
   }, [terminalHistory]);
+
+  // ?tab=&tactic= deep-link prefill (one-shot; scan scope never in URLs).
+  useEffect(() => {
+    try {
+      const view = parseHexstrikeDeepLink(window.location.search);
+      const ti = hexstrikeTabIndex(view.tab);
+      if (ti !== 0 || new URLSearchParams(window.location.search).has('tab')) setActiveTab(ti);
+      const match = MITRE_TACTICS.find((t) => t.id === view.tactic);
+      if (match) setSelectedMitreTactic(match);
+      if (window.location.search) {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+    } catch {
+      // Prefill must never break the deck.
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleCopy = (text, key) => {
     navigator.clipboard?.writeText(text)?.catch?.(() => {});
@@ -747,7 +770,7 @@ export function HexStrikeGodModeTool() {
           boxShadow: isDark ? '0 10px 28px rgba(0,0,0,0.45)' : '0 6px 20px rgba(24,22,18,0.06)',
         }}
       >
-        <SovereignEyebrow accent={palette.crimson} right="v3.2.0 · 100% Open Access">
+        <SovereignEyebrow accent={palette.crimson} right="v3.3.0 · 100% Open Access">
           hexstrike-security-arsenal
         </SovereignEyebrow>
         <SovereignBand
@@ -979,6 +1002,33 @@ export function HexStrikeGodModeTool() {
         <Tab icon={<BugReportIcon sx={{ fontSize: 18 }} />} iconPosition="start" label="CVE Matrix" />
         <Tab icon={<AssessmentIcon sx={{ fontSize: 18 }} />} iconPosition="start" label="Audit Report" />
       </Tabs>
+      <Button
+        size="small"
+        variant="outlined"
+        startIcon={<ContentCopyIcon />}
+        onClick={() => {
+          const tabSlug = HEXSTRIKE_TABS[activeTab] || 'audit';
+          const base = buildHexstrikeDeepLink(window.location.origin, window.location.pathname, {
+            tab: tabSlug,
+            tactic: selectedMitreTactic.id,
+          });
+          // Pin the Studio God-Mode (enclave) view so the link opens this deck.
+          const url = base + (base.includes('?') ? '&' : '?') + 'deck=enclave';
+          handleCopy(url, 'viewlink');
+        }}
+        title="Copy shareable view link (?tab=&tactic= — scan scope never in URLs)"
+        sx={{
+          mt: 1,
+          minHeight: 44,
+          fontFamily: mono,
+          fontSize: '0.74rem',
+          fontWeight: 700,
+          color: palette.crimson,
+          borderColor: palette.crimson,
+        }}
+      >
+        {copiedKey === 'viewlink' ? 'Link Copied!' : '⧉ Copy View Link'}
+      </Button>
 
       {/* TAB 0: DEFENSIVE AUDITORS (Headers + Shannon Entropy + Local Static Code Audit) */}
       {activeTab === 0 && (
