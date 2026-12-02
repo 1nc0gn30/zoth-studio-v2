@@ -126,3 +126,32 @@ post-marathon enhancement; no locked score, verdict, or evidence row was modifie
   non-loopback requests, and live prefill proven (`?platform=bluesky` selects the Bluesky
   composer tab); desktop/tablet/mobile + scrolled deck screenshots visually inspected;
   showcase `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
+
+## 8. Post-Marathon Enhancement (`v2.6.0` — Standalone ?tab/&style/&text/&tags= Compose Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+Distinct from §7's Studio-route platform links — this wires the standalone
+`:8091` deck.
+
+- **Feature**: `?tab=&style=&text=&tags=` replay-links the composer — a
+  `⧉ Copy compose link` button (direct `addEventListener`, no new inline
+  `onclick`) builds the URL from the live tab + typography style + master
+  text + tags; one-shot `applyComposeFromURL()` (consume-guarded) applies the
+  allowlisted tab (`composer|splitter|hooks|agent`), style
+  (`normal|bold|italic|bold_italic|monospace|underline|strikethrough`), the
+  `≤ 2000`-char text and `≤ 200`-char tags, then re-runs the formatter so all
+  platform simulators recompute. Version pinned to `v2.6.0` (`package.json`,
+  deck brand).
+- **Tests**: new `tests/test_compose_links.py` (6 cases) pins the copy control
+  + wiring, the one-shot applier, tab/style allowlists + text/tag bounds,
+  serialized control IDs, the no-new-inline-handler rule, and the `2.6.0`
+  pins. Full suite green (`PYTHONPATH=src python3 -m pytest -q`).
+- **Verification**: ephemeral staging on `:18091` (live `:8091` up and
+  untouched, torn down by exact PID after); exact-px headless capture
+  (`390×844`, `834×1112`, `1440×900`) of
+  `?tab=splitter&style=bold&text=...&tags=...` shows the splitter tab live,
+  plus `?tab=composer&style=bold&text=...&tags=...` shows the prefilled master
+  text, tags, style, and recomputed simulators (`66 / 280 chars`, Valid) with
+  no visible overflow; all screenshots visually inspected; committed as
+  `220c19b` and pushed to `origin/main`; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
