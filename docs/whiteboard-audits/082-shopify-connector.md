@@ -112,3 +112,31 @@ post-marathon enhancement; no locked score, verdict, or evidence row was modifie
   selects the hoodie preset with the inventory operation, `Copy Share Link` rendered);
   desktop/tablet/mobile screenshots visually inspected; showcase `data/tools.json`
   regenerated via `scripts/build-showcase-data.py` (`169` rows).
+
+## 8. Post-Marathon Enhancement (`v2.6.0` — Shareable Simulator Replay Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?retail=&pod=&ship=&plan=&ads=&preset=&q=` replay-links the
+  standalone `:8113` simulator deck — a `⧉ Copy replay link` button
+  (`data-action="copy-replay-link"`, delegated click, no new inline `onclick`)
+  beside catalog search builds the URL from the live simulator + preset + query
+  state; one-shot `applyReplayFromURL()` (consume-guarded) applies validated
+  numerics (`retail 5–9999`, `pod 1–9999`, `ship 0–999`), allowlisted plan
+  (`basic|shopify|advanced`) and preset (`sweatshirt|mug|tote`), plus the
+  `≤ 80`-char catalog query, then re-runs margin calc + transpile + search.
+  Invalid/absent params keep defaults. Version pinned to `v2.6.0`
+  (`package.json`, `cli.py`, deck brand).
+- **Tests**: new `tests/test_replay_links.py` (6 cases) pins the copy control +
+  delegation, the one-shot applier, plan/preset allowlists + numeric bounds,
+  serialized control IDs, the `5`-handler inline baseline, and the `2.6.0` pins.
+- **Verification**: `6/6` new tests pass; full suite `54/54` green
+  (`PYTHONPATH=src python3 -m pytest -q`); ephemeral staging on `:18113` (live
+  `:8113` untouched, torn down by exact PID after); exact-px headless capture
+  (`390×844`, `834×1112`, `1440×900`) of
+  `?retail=59.95&pod=19.00&ship=0&plan=shopify&ads=1&preset=mug&q=mug` shows the
+  replay applied live (margin `50.2%`, `v2.6` brand), no visible overflow, `0`
+  new non-loopback requests; all three screenshots visually inspected;
+  committed as `81ef015` and pushed to `origin/main`; showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
