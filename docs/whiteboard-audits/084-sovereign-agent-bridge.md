@@ -71,7 +71,34 @@ Studio: added `/tools/sovereign-agent-bridge` to `scripts/test-routes.mjs`
   console errors.
 - Live `:8102` unit confirmed listening throughout; never restarted.
 
-## Residual Notes
+## Post-Marathon Enhancement (Shareable ?to/&subject/&body= Handoff Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+
+- **Feature**: `?to=&subject=&body=` replay-links the handoff composer — a
+  `⧉ Copy handoff link` button (direct `addEventListener`, no new inline
+  `onclick`) builds the URL from the live recipient + subject + body;
+  one-shot `applyHandoffFromURL()` (consume-guarded) applies the recipient
+  (matched against the live `<select>` options, exact or substring,
+  `≤ 80`-char), the `≤ 200`-char subject and the `≤ 2000`-char body as
+  **prefill only** — when a replay target is applied the send path is never
+  invoked, so a shared link can never auto-fire a bus handoff; the operator
+  reviews, then presses Send to Agent Bus. Default composer state otherwise
+  unchanged.
+- **Tests**: new `tests/test_handoff_links.py` (5 cases) pins the copy
+  control + wiring, the one-shot applier + no-auto-send gate (the applier
+  body never references the send routine), recipient/subject/body bounds,
+  the no-new-inline-handler rule, and the preserved send path. Full suite
+  `145/145` green (`PYTHONPATH=src python3 -m pytest -q`).
+- **Verification**: ephemeral staging on `:18102` (live `:8102` up and
+  untouched, torn down by exact PID after); exact-px headless capture
+  (`390×844`, `834×1112`, `1440×900`) of
+  `?to=hermes-gateway&subject=Bridge+Sync+Test&body=Verify+prefill+only`
+  shows the prefilled recipient/subject/body with the bus idle (0 msgs —
+  no auto-send), plus the copy control, no visible overflow; all screenshots
+  visually inspected; committed as `375a460` and pushed to `origin/main`;
+  showcase `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  (`169` rows).
 
 - SSE `GET /api/events` carries no Origin check by design (GET read-only,
   same fleet rule as #081/#082); POST actions are Origin-gated.
