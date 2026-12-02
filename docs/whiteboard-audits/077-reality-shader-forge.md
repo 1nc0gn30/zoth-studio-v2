@@ -101,3 +101,38 @@ post-marathon enhancement; no locked score, verdict, or evidence row was modifie
   Matrix reality with the CSS tab and synced sliders, `Copy Share Link` rendered);
   desktop/tablet/mobile screenshots visually inspected; showcase `data/tools.json`
   regenerated via `scripts/build-showcase-data.py` (`169` rows).
+
+## 8. Post-Marathon Enhancement (deck `v3.5.0` — Shareable Theme-View Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+Targets the standalone `:8134` cockpit (`public/index.html`), a different surface
+from the §7 Studio-deck links.
+
+- **Feature**: `?reality=&p=&s=&v=&speed=` deep-links the forge — a
+  `⧉ Share Theme` button in the toolbar (own `btn-share-theme` id,
+  `addEventListener` wiring, Clipboard API with `execCommand` textarea
+  fallback) builds the URL from the live reality + pickers + particle
+  speed; one-shot `applyThemeViewFromURL()` (consume-guarded via
+  `window.__themeViewConsumed`, runs in `DOMContentLoaded` after the
+  default `selectReality(REALITIES[0])`) applies only validated values
+  (reality ∈ `gold|emerald|cyan|crimson|purple`; colors `#rgb`/`#rrggbb`;
+  speed clamped 0.2–3.0) through the app's own handlers (`selectReality()`,
+  picker sets + `updateTheme()`, slider + `updateSliders()`). Prefill only —
+  no export, no snapshot. Pure `public/reality_share.js` UMD module (no
+  DOM at import).
+- **Tests**: new `tests/test_reality_share.mjs` (5 cases, `node --test`)
+  pins the hex/speed validators, the allowlisted parser, the build→parse
+  round trip, and silent dropping of invalid values. Full Python suite
+  `28/28` green (`python3 -m pytest tests/ -q -p no:cacheprovider`).
+- **Verification**: `5/5` new tests pass; full suite `28/28` green;
+  ephemeral staging on `:18164` (live `:8134` up and untouched; one early
+  launch failed on an unrecognized `--host` flag — log-verified, rebound
+  without it since the server binds `127.0.0.1` by default; torn down by
+  exact PID after) with HTTP 200 on `/index.html` and on
+  `?reality=emerald&speed=2.5`, which renders the Sovereign Emerald preset
+  with emerald particles at 2.5x and the Share control visible; settled
+  captures at 1440×900 / 834×1112 / 390×844 show zero overflow, zero
+  console errors, only pre-existing Google Fonts requests; all screenshots
+  visually inspected; committed as `5f750e4` and pushed to `origin/main`;
+  showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
