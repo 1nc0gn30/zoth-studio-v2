@@ -102,3 +102,32 @@ post-marathon enhancement; no locked score, verdict, or evidence row was modifie
   tab with the shared prompt text, `Copy Share Link` rendered); desktop/tablet/mobile
   screenshots visually inspected; showcase `data/tools.json` regenerated via
   `scripts/build-showcase-data.py` (`169` rows).
+
+## 8. Post-Marathon Enhancement (deck `v3.2` — Shareable Mode-View Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged; additive only, no locked row modified.
+Targets the standalone `:8123` cockpit (`public/index.html`), a different surface
+from the §7 Studio-deck dialect links.
+
+- **Feature**: `?mode=` deep-links the three studio modes — a `⧉ Copy View
+  Link` chip in the mode tab row (own `btn-copy-view` id, `addEventListener`
+  wiring, Clipboard API with `execCommand` textarea fallback) builds the
+  URL from the live `currentStudioMode`; one-shot
+  `applyPromptViewFromURL()` (consume-guarded via
+  `window.__promptViewConsumed`) applies the allowlisted mode through the
+  app's own `setStudioMode()`. Prefill only — never touches history. Pure
+  `public/promptmaster_share.js` UMD module (no DOM at import).
+- **Tests**: new `tests/test_promptmaster_share.mjs` (4 cases, `node --test`)
+  pins the allowlisted parser, minimal-URL emission (default `optimize`
+  omitted), the build→parse round trip, and the exact three modes. Full
+  Python suite `110/110` green (`PYTHONPATH=. python3 -m pytest tests/ -q
+  -p no:cacheprovider`).
+- **Verification**: `4/4` new tests pass; full suite `110/110` green;
+  ephemeral staging on `:18168` (live `:8123` up and untouched, torn down
+  by exact PID after) with HTTP 200 on `/index.html` and on
+  `?mode=diff`, which renders the Prompt Diff mode with its panel and the
+  Copy control visible; settled captures at 1440×900 / 834×1112 / 390×844
+  show zero overflow, zero console errors, only pre-existing Google Fonts
+  requests; all screenshots visually inspected; committed as `a75e3aa` and
+  pushed to `origin/master` (personal fork); showcase `data/tools.json`
+  regenerated via `scripts/build-showcase-data.py` (`169` rows).
