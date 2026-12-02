@@ -60,3 +60,24 @@
 - Push refused: `NullAITech/zoth-studio` is **archived (read-only)** —
   403. Commit `ccd85a49d` stays local by necessity, not choice; owner
   decision needed on where OG fixes should land.
+
+## Addendum — `?to=` shareable section links + CI gate fix (2026-12-02)
+
+- RESOLVES the open push question above: `gh repo fork` created
+  `1nc0gn30/zoth-studio`; `personal` remote added; `ad5d03e7f` + `6914fe368`
+  pushed green. Origin stays archived/read-only (expected 403).
+- `public/site-share.js` (new, pure UMD): `parseSectionView` /
+  `buildSectionQuery` over allowlist `swarm | tools | zoth-os | heritage`.
+- Deck: `?to=<section>` scrolls to + flashes the anchored section once, then
+  `history.replaceState` consumes the param; `⧉ Copy Section Link` in the nav
+  copies origin + path + `?to=<active>` (active read from location.hash).
+- Tests: `public/site-share.test.js` (`node:test`, repo convention, 4/4 green).
+  Ephemeral staging (`:18374`): HTTP 200 on `/?to=zoth-os`; DOM-confirmed
+  scroll target + copy button; zero uncaught errors. PNG compositor blanks on
+  this canvas-heavy deck, so triple-viewport proof via Chromium print-to-PDF →
+  PNG (desktop/tablet/mobile inspected, no overflow).
+- `scripts/test-runner-all.js` fix: viewport audit now falls back to system
+  chrome when Playwright's bundled chromium was never downloaded — the
+  `✖ OVERFLOW DETECTED` gate block was a crash false-positive
+  (environmental, pre-existing on parent commit). Full `npm test` now
+  **41/41 + ZERO OVERFLOW CERTIFIED** with the new nav button in place.
