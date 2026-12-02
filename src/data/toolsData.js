@@ -273,7 +273,7 @@ export const microTools = [
     stripeUrl: 'https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X',
     pricing: '100% Free & Open-Access',
     description: '100% in-browser Shannon entropy waveform visualizer, 32-byte sliding window, recursive payload deobfuscator, automated multi-engine WAF rule generator, Shannon waveform brand media, and 100% free & open-access with optional Buy Us a Coffee & Solana tip support.',
-    version: '2.5.0',
+    version: '2.5.1',
     pull: 'git clone https://github.com/1nc0gn30/payload-entropy-studio.git && cd payload-entropy-studio && python3 -m http.server 8080 --directory public',
     localPort: 8080,
     localUrl: 'http://127.0.0.1:8080',

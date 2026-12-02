@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { parseEntropyDeepLink, buildEntropyDeepLink } from '../../utils/entropyDeepLink';
 import {
   Box, Typography, Paper, Chip, Button, Unstable_Grid2 as Grid, Stack, TextField,
   Divider, Card, CardContent, LinearProgress, Switch, FormControlLabel,
@@ -84,6 +85,32 @@ export function PayloadEntropyGodModeTool() {
   const [entropyData, setEntropyData] = useState(() => calculateShannonEntropy(new TextEncoder().encode(SAMPLE_PAYLOADS[0].text)));
   const [activeTab, setActiveTab] = useState(0); // 0: Byte Spectrum, 1: WAF Rules, 2: Hex Preview
   const [copiedKey, setCopiedKey] = useState(null);
+
+  // One-shot deep-link prefill (?tab=&sample=): validated tab and curated
+  // sample payload; manual operator input wins after.
+  const entropyLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (entropyLinkConsumed.current) return;
+    entropyLinkConsumed.current = true;
+    try {
+      const link = parseEntropyDeepLink(window.location.search);
+      if (link.tab !== 0) setActiveTab(link.tab);
+      if (link.sample !== 0 && SAMPLE_PAYLOADS[link.sample]) handleTextChange(SAMPLE_PAYLOADS[link.sample].text);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyEntropyLink = () => {
+    try {
+      const idx = SAMPLE_PAYLOADS.findIndex((s) => s.text === inputText);
+      const url = buildEntropyDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { tab: activeTab, sample: idx >= 0 ? idx : 0 }
+      );
+      handleCopy(url, 'deep-link');
+    } catch {}
+  };
 
   const canvasRef = useRef(null);
 
@@ -424,6 +451,18 @@ SecRule REQUEST_BODY "@rx .+" \\
               <Tab label="WAF RULES GENERATOR" />
               <Tab label="HEX DUMP" />
             </Tabs>
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1.5 }}>
+              <Button
+                variant="outlined"
+                size="small"
+                onClick={handleCopyEntropyLink}
+                startIcon={copiedKey === 'deep-link' ? <CheckCircleIcon sx={{ fontSize: 16 }} /> : <ContentCopyIcon sx={{ fontSize: 16 }} />}
+                aria-label="Copy shareable deep link to this tab and sample payload"
+                sx={{ minHeight: 44, fontFamily: mono, fontSize: '0.74rem', fontWeight: 700, textTransform: 'none' }}
+              >
+                {copiedKey === 'deep-link' ? 'Link Copied' : 'Copy Deep Link'}
+              </Button>
+            </Box>
 
             {/* TAB 0: HISTOGRAM */}
             {activeTab === 0 && (

@@ -79,3 +79,26 @@ Deliberately unchanged: `window_size`/`order` clamp ranges (generous, match engi
 - Ephemeral `:18098` (verified repo-code server): probed, screenshotted, killed by socket-table-verified PID; port confirmed closed. One earlier probe shell matched its own `pgrep` pattern and self-terminated — re-verified cleanly from a fresh shell; this run used only socket-table PID lookups.
 - `:8094`, `:8799`, `:8188`, `:11434`, Studio `:3000` service, OBS (`pid=139364`): never signaled or reconfigured. Thermals nominal throughout.
 - `server.py` takes `HOST`/`PORT` from the environment (not argv) — noted for future ephemeral runs.
+
+## 7. Post-Marathon Enhancement (`v2.5.1` — Shareable Tab+Sample Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?tab=&sample=` deep-links the Entropy deck — a `Copy Deep Link`
+  button (MUI, `>= 44px`, `Link Copied` feedback) under the tab bar builds the URL from the
+  live tab + curated sample payload index via a new pure zero-dependency engine module
+  `src/utils/entropyDeepLink.js` (mirrored byte-identically to `server/entropy-deep-link.mjs`
+  per the enforced parity test, wired into the `npm test` chain as `test-entropy-deep-link`);
+  one-shot prefill applies the validated tab (0–2) and sample payload (0–3) once on mount,
+  manual operator input wins after. No Studio API schema changed, so no `test-serve.mjs`
+  pin update was required.
+- **Tests**: new `scripts/test-entropy-deep-link.mjs` (3 cases) pins mirror parity,
+  tab/sample ranges, defaults, and link emission filtering.
+- **Verification**: `3/3` engine tests pass; `dist` rebuilt via `npm run build` (177
+  prerendered routes); exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/tools/payload-entropy-studio` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?tab=1&sample=3` selects the WAF Rules
+  Generator tab with the AES-256-GCM ciphertext sample loaded); desktop/tablet/mobile +
+  scrolled deck screenshots visually inspected; showcase `data/tools.json` regenerated via
+  `scripts/build-showcase-data.py` (`169` rows).
