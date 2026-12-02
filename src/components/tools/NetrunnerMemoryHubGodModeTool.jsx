@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Box,
@@ -40,6 +40,8 @@ import {
   sampleRetentionCurve,
   sampleStdpCurve,
   synthesizeMemoryPlaybooks,
+  parseNetrunnerDeepLink,
+  buildNetrunnerDeepLink,
 } from '../../utils/netrunnerMemoryEngine';
 
 const MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace";
@@ -64,7 +66,7 @@ const QUICK_RECALL_PRESETS = [
 ];
 
 /**
- * Lucy Netrunner Memory Hub (v2.4.0)
+ * Lucy Netrunner Memory Hub (v2.4.1)
  * Pure-MUI Dual-Theme Workstation (Editorial Ivory Light + Obsidian Gold Dark).
  *
  * Strictly read-only loopback bridge to 127.0.0.1:8094 via /api/studio/netrunner-memory,
@@ -167,6 +169,31 @@ export default function NetrunnerMemoryHubGodModeTool() {
   // Selected graph node for CA3/CA1 associative inspection
   const [selectedNodeId, setSelectedNodeId] = useState('');
   const [maxHops, setMaxHops] = useState(2);
+
+  // One-shot deep-link prefill (?tab=&hops=): validated tab and CA3 trace hop
+  // depth; manual operator input wins after.
+  const runnerLinkConsumed = useRef(false);
+  useEffect(() => {
+    if (runnerLinkConsumed.current) return;
+    runnerLinkConsumed.current = true;
+    try {
+      const link = parseNetrunnerDeepLink(window.location.search);
+      if (link.tab !== 0) setActiveTab(link.tab);
+      if (link.hops !== 2) setMaxHops(link.hops);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCopyRunnerLink = () => {
+    try {
+      const url = buildNetrunnerDeepLink(
+        window.location.origin,
+        window.location.pathname,
+        { tab: activeTab, hops: maxHops }
+      );
+      handleCopy('deep-link', url);
+    } catch {}
+  };
 
   // STDP & Neuromodulator Lab controls
   const [deltaTMs, setDeltaTMs] = useState(12);
@@ -703,6 +730,18 @@ export default function NetrunnerMemoryHubGodModeTool() {
           <Tab icon={<SearchIcon sx={{ fontSize: 18 }} />} iconPosition="start" label="Hybrid Recall & Graph Explorer" />
           <Tab icon={<TerminalIcon sx={{ fontSize: 18 }} />} iconPosition="start" label="Playbooks & Verified Exports" />
         </Tabs>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1.5 }}>
+          <Button
+            variant="outlined"
+            size="small"
+            onClick={handleCopyRunnerLink}
+            startIcon={copiedId === 'deep-link' ? <CheckCircleOutlineIcon sx={{ fontSize: 16 }} /> : <ContentCopyIcon sx={{ fontSize: 16 }} />}
+            aria-label="Copy shareable deep link to this tab and hop depth"
+            sx={{ minHeight: 44, fontFamily: MONO, fontSize: '0.74rem', fontWeight: 700, textTransform: 'none' }}
+          >
+            {copiedId === 'deep-link' ? 'Link Copied' : 'Copy Deep Link'}
+          </Button>
+        </Box>
 
         <Box sx={{ p: { xs: 1.75, sm: 2.25 } }}>
           {/* TAB 0: LIVE CORTEX TELEMETRY */}

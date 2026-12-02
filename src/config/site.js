@@ -618,7 +618,7 @@ export function generateSchemaGraph(path = '/') {
         },
         {
           '@type': 'Question',
-          'name': 'What mathematical plasticity and hybrid recall laws power Lucy Netrunner Memory Hub v2.4.0?',
+          'name': 'What mathematical plasticity and hybrid recall laws power Lucy Netrunner Memory Hub v2.4.1?',
           'acceptedAnswer': {
             '@type': 'Answer',
             'text': 'The shared deterministic engine (src/utils/netrunnerMemoryEngine.js mirrored byte-identically at server/netrunner-memory-engine.mjs) computes Asymmetric Hebbian STDP (Δw = A+ exp(-Δt/τ+) for Δt > 0, -A- exp(Δt/τ-) for Δt < 0, and Δw(0) = 0), Ebbinghaus retention R(t, S) = exp(-t / S) with 5 neuromodulator profiles, Robertson-Sparck Jones BM25 + 96-dim hashed n-gram cosine + temporal salience hybrid recall, and CA3/CA1 multi-hop associative trace propagation.'
@@ -2068,7 +2068,7 @@ export function generateSchemaGraph(path = '/') {
           'mainEntity': [
             {
               '@type': 'Question',
-              'name': 'How does Lucy Netrunner Memory Hub v2.4.0 inspect the standing 127.0.0.1:8094 daemon without mutating live engrams?',
+              'name': 'How does Lucy Netrunner Memory Hub v2.4.1 inspect the standing 127.0.0.1:8094 daemon without mutating live engrams?',
               'acceptedAnswer': {
                 '@type': 'Answer',
                 'text': 'Lucy Netrunner Memory Hub calls GET/HEAD /api/studio/netrunner-memory on local Zoth Studio (:3000), which executes strictly read-only GET probes to 127.0.0.1:8094 (/health, /api/stats, /api/memories?limit=24, and /api/graph), enforces loopback Host and Origin HTTP 403 guards, redacts host home directories to ~/, and never issues POST, PUT, or DELETE mutations to :8094.'

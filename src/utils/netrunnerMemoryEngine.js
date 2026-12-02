@@ -16,7 +16,7 @@
  *   - Formula-safe CSV export + synchronous FIPS 180-4 SHA-256 verification receipts
  */
 
-export const NETRUNNER_MEMORY_SCHEMA_VERSION = '2.4.0';
+export const NETRUNNER_MEMORY_SCHEMA_VERSION = '2.4.1';
 export const NETRUNNER_MEMORY_DAEMON_PORT = 8094;
 
 export const DEFAULT_STDP_PARAMS = Object.freeze({
@@ -1400,4 +1400,32 @@ export function formatNetrunnerMemoryExports(snapshot, evalResult, playbooks = [
     markdown: mdLines.join('\n'),
     csv: [csvHeader, ...csvRows].join('\n'),
   };
+}
+
+export const NETRUNNER_TAB_COUNT = 4;
+export const NETRUNNER_HOPS = Object.freeze([1, 2, 3]);
+
+export function parseNetrunnerDeepLink(search) {
+  const out = { tab: 0, hops: 2 };
+  let params = null;
+  try {
+    params = new URLSearchParams(String(search || ''));
+  } catch {
+    return out;
+  }
+  const t = Number.parseInt(params.get('tab') || '', 10);
+  if (Number.isInteger(t) && t >= 0 && t < NETRUNNER_TAB_COUNT) out.tab = t;
+  const h = Number.parseInt(params.get('hops') || '', 10);
+  if (NETRUNNER_HOPS.indexOf(h) !== -1) out.hops = h;
+  return out;
+}
+
+export function buildNetrunnerDeepLink(origin, pathname, opts = {}) {
+  const q = new URLSearchParams();
+  const t = Number.parseInt(String(opts.tab), 10);
+  if (Number.isInteger(t) && t >= 1 && t < NETRUNNER_TAB_COUNT) q.set('tab', String(t));
+  const h = Number.parseInt(String(opts.hops), 10);
+  if (NETRUNNER_HOPS.indexOf(h) !== -1 && h !== 2) q.set('hops', String(h));
+  const qs = q.toString();
+  return `${String(origin || '')}${String(pathname || '')}${qs ? `?${qs}` : ''}`;
 }

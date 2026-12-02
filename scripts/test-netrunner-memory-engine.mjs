@@ -21,6 +21,10 @@ import {
   sampleStdpCurve,
   sha256Hex,
   synthesizeMemoryPlaybooks,
+  NETRUNNER_TAB_COUNT,
+  NETRUNNER_HOPS,
+  parseNetrunnerDeepLink,
+  buildNetrunnerDeepLink,
 } from '../src/utils/netrunnerMemoryEngine.js';
 import { studioMiddleware } from '../server/studio-api.mjs';
 
@@ -270,4 +274,19 @@ test('/api/studio/netrunner-memory* enforces Host/Origin 403, 64KB 413, HEAD 200
   } finally {
     server.close();
   }
+});
+
+test('parseNetrunnerDeepLink validates tab and hop depth, defaults to tab 0 + 2-hop', () => {
+  assert.deepEqual(parseNetrunnerDeepLink('?tab=2&hops=3'), { tab: 2, hops: 3 });
+  assert.deepEqual(parseNetrunnerDeepLink('?tab=9&hops=7'), { tab: 0, hops: 2 });
+  assert.deepEqual(parseNetrunnerDeepLink(''), { tab: 0, hops: 2 });
+  assert.equal(NETRUNNER_TAB_COUNT, 4);
+  assert.deepEqual([...NETRUNNER_HOPS], [1, 2, 3]);
+  assert.equal(NETRUNNER_MEMORY_SCHEMA_VERSION, '2.4.1');
+});
+
+test('buildNetrunnerDeepLink emits only validated tab and non-default hop params', () => {
+  assert.equal(buildNetrunnerDeepLink('http://127.0.0.1:3000', '/workstations/netrunner-memory', { tab: 2, hops: 3 }), 'http://127.0.0.1:3000/workstations/netrunner-memory?tab=2&hops=3');
+  assert.equal(buildNetrunnerDeepLink('http://x', '/w', { tab: 9, hops: 7 }), 'http://x/w');
+  assert.equal(buildNetrunnerDeepLink('http://x', '/w', { tab: 0, hops: 2 }), 'http://x/w');
 });

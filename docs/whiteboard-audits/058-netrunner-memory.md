@@ -64,3 +64,31 @@ All 32 screenshots across `/workstations/netrunner-memory` (`light`/`dark` × `3
 
 - **Invariants verified on every surface**: `wcagF === 0`, `darkSlabs === 0`, `headingSkips === []`, `unlabeledInputs === 0`, `overflowPx === 0`, `coffeeCount === 1`, `hasFaqSchema === true`, `externalReqs === []`, `consoleErrors === []`, `iframes === 0`, `depayLinks === 0`, `homeLeaks === 0`, `hype === []`.
 - **Visual confirmation**: Editorial Ivory Light Mode renders the Synaptic Constellation, Asymmetric STDP curve (`Δw(0) = 0`), Ebbinghaus Retention Decay curve, Ranked Hybrid Recall cards, CA3/CA1 Multi-Hop Trace, and Copy-Only Playbooks cleanly on warm parchment surfaces with zero dark slabs; Obsidian Gold Dark Mode renders crisp high-contrast dark surfaces; `/memory` and `/memory/docs` display accurate `python3 -m neuro_memory_daemon.cli serve --port 8094` commands and a single canonical Footer support strip.
+
+## 7. Post-Marathon Enhancement (`v2.4.1` — Shareable Tab+Hops Deep Links, 2026-12-02)
+
+Locked `v2` scorecard above is unchanged. This section records a strictly additive
+post-marathon enhancement; no locked score, verdict, or evidence row was modified.
+
+- **Feature**: `?tab=&hops=` deep-links the Netrunner deck — a `Copy Deep Link`
+  button (MUI, `>= 44px`, `Link Copied` feedback) under the tab bar builds the URL from the
+  live tab + CA3 trace hop depth via new pure engine helpers `parseNetrunnerDeepLink` /
+  `buildNetrunnerDeepLink` in `src/utils/netrunnerMemoryEngine.js` (mirrored byte-identical
+  to `server/netrunner-memory-engine.mjs` per the enforced parity test); one-shot prefill
+  applies the validated tab (0–3) and hop depth (`1|2|3`) once on mount, manual operator
+  input wins after. `NETRUNNER_MEMORY_SCHEMA_VERSION` advanced `2.4.0` → `2.4.1` (engine,
+  server mirror, workstation manifest, `site.js` FAQ JSON-LD, `test-serve.mjs` API
+  assertion).
+- **Tests**: 2 new `node --test` cases in `scripts/test-netrunner-memory-engine.mjs` pin tab
+  range, hop allowlist, defaults, and link emission filtering.
+- **Verification**: `9/9` engine tests pass; `test-serve.mjs` green against a fresh
+  ephemeral server; `dist` rebuilt via `npm run build` (177 prerendered routes);
+  exact-px CDP capture (`390×844`, `834×1112`, `1440×900`) of live
+  `:3000/workstations/netrunner-memory` shows `overflowPx: 0`, `0` console errors, `0`
+  non-loopback requests, and live prefill proven (`?tab=2&hops=3` selects the Hybrid
+  Recall & Graph Explorer deck tab with the 3-hop trace depth applied);
+  desktop/tablet/mobile + scrolled deck screenshots visually inspected; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py` (`169` rows).
+- **Environment note**: the standing `:3000` service serves the pre-restart API snapshot
+  from its startup-time module load; fresh servers spawned from this source report the new
+  schema version. The standing service is never restarted mid-stream (owner scheduled).

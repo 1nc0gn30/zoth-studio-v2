@@ -543,7 +543,7 @@
       "band": "Studio",
       "type": "enclave_daemon",
       "executionType": "hybrid",
-      "version": "2.4.0",
+      "version": "2.4.1",
       "route": "/memory",
       "path": "/workstations/netrunner-memory",
       "pullCommand": "zoth open netrunner-memory",
