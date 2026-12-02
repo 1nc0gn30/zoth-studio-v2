@@ -75,6 +75,23 @@
   loopback posture, no-XFO rule); roster-port mapping (`:8137` = daemon-table
   entry, `:8145` = console) recorded here so the next audit doesn't re-derive it.
 
+## Addendum — `?desk=` shareable desktop links (deck increment, 2026-12-02)
+
+- `public/zothos_share.js` (new, pure UMD, no DOM): `parseDeskView` /
+  `buildDeskQuery` over a strict 1–8 allowlist; non-numeric, zero, and
+  out-of-range desks rejected (incl. `2.5` via digit-shape check).
+- Deck: `?desk=N` deep link clicks the matching static `.desk-card` once on
+  load (real user path through existing `selectDesktop`), then
+  `history.replaceState` consumes the param so reloads don't re-fire;
+  `⧉ Copy View Link` button copies `origin + path + ?desk=<active>`.
+- Prefill-only client-side view state: no auto-launch, no daemon calls, no
+  secrets in the URL. Zero external loads added (https hits are pre-existing
+  anchors/meta only).
+- Tests: `tests/test_zothos_share.py` (4 tests, green); caught two real bugs
+  pre-ship (float acceptance, desk-1 off-by-one). Ephemeral `:18371` staging:
+  HTTP 200 on `/?desk=3`, badge read `Active: Desktop 3 (Meta+F3)`,
+  `?desk=99` leaves default, triple-viewport captures inspected.
+
 ## Files changed
 
 - `opt/zothos-lite/server.js` — loopback CORS + nosniff/length; bounded
