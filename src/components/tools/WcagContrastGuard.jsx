@@ -30,6 +30,9 @@ import {
   classifyPair,
   autoFixColor,
   buildRamp,
+  parsePalette,
+  auditPalette,
+  MIN_RATIOS,
 } from '../../utils/wcagContrastEngine';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
@@ -43,6 +46,16 @@ export default function WcagContrastGuard() {
   const [bgColor, setBgColor] = useState('#090A0F');
   const [copiedKey, setCopiedKey] = useState(null);
   const [iframeLoaded, setIframeLoaded] = useState(false);
+  const [paletteSource, setPaletteSource] = useState(
+    '#FFFFFF\n#F8FAFC\n#C7D2FE\n#94A3B8\n#64748B\n#475569\n#334155\n#1E293B\n#0F172A\n#38BDF8\n#34D399\n#FFB020\n#EF4444'
+  );
+  const [paletteTarget, setPaletteTarget] = useState('AA-N');
+
+  const parsedPalette = useMemo(() => parsePalette(paletteSource), [paletteSource]);
+  const paletteAudit = useMemo(
+    () => auditPalette(parsedPalette, bgColor, paletteTarget),
+    [parsedPalette, bgColor, paletteTarget],
+  );
 
   const fgRgb = useMemo(() => hexToRgb(fgColor), [fgColor]);
   const bgRgb = useMemo(() => hexToRgb(bgColor), [bgColor]);
@@ -495,6 +508,120 @@ export default function WcagContrastGuard() {
             )}
           </Box>
         </Stack>
+      </Box>
+
+      {/* Palette Auditor · whole-set WCAG / APCA screening */}
+      <Box
+        sx={{
+          mt: 2,
+          p: 2.5,
+          borderRadius: 2,
+          bgcolor: isDark ? 'rgba(255,255,255,0.02)' : '#F8FAFC',
+          border: `1px solid ${paletteAudit.failCount === 0 ? 'rgba(52,211,153,0.35)' : 'rgba(239,68,68,0.35)'}`,
+        }}
+      >
+        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5, flexWrap: 'wrap', gap: 1 }}>
+          <Stack direction="row" spacing={1} alignItems="center">
+            <PaletteIcon sx={{ fontSize: 20, color: '#38BDF8' }} />
+            <Typography sx={{ fontFamily: mono, fontSize: '0.82rem', fontWeight: 800, color: 'text.primary' }}>
+              PALETTE AUDITOR · ENGINE v1.2.0
+            </Typography>
+          </Stack>
+          <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+            <Chip
+              label={`READY ${paletteAudit.total} · PASS ${paletteAudit.passCount} · FAIL ${paletteAudit.failCount}`}
+              size="small"
+              sx={{
+                fontFamily: mono, fontWeight: 800, fontSize: '0.65rem',
+                color: paletteAudit.failCount === 0 ? '#34D399' : '#EF4444',
+                bgcolor: paletteAudit.failCount === 0 ? 'rgba(52,211,153,0.1)' : 'rgba(239,68,68,0.1)',
+              }}
+            />
+            <TextField
+              select size="small" value={paletteTarget}
+              SelectProps={{ native: true }}
+              onChange={(e) => setPaletteTarget(e.target.value)}
+              label="Target" sx={{ minWidth: 150 }}
+              inputProps={{ style: { fontFamily: mono, fontSize: '0.72rem' } }}
+            >
+              <option value="AA-N">AA Normal · 4.5</option>
+              <option value="AA-L">AA Large · 3.0</option>
+              <option value="AAA-N">AAA Normal · 7.0</option>
+              <option value="AAA-L">AAA Large · 4.5</option>
+            </TextField>
+          </Stack>
+        </Stack>
+
+        <Grid container spacing={2}>
+          <Grid xs={12} md={5}>
+            <Typography sx={{ fontFamily: mono, fontSize: '0.7rem', color: 'text.secondary', mb: 1 }}>
+              PALETTE AGAINST {bgColor.toUpperCase()} · ONE HEX PER LINE (COMMAS OR SEMICOLONS OK)
+            </Typography>
+            <TextField
+              value={paletteSource}
+              onChange={(e) => setPaletteSource(e.target.value)}
+              multiline minRows={9} maxRows={14} fullWidth
+              placeholder={'#FFFFFF\n#64748B\n#EF4444'}
+              inputProps={{ style: { fontFamily: mono, fontSize: '0.75rem' } }}
+            />
+            {parsedPalette.length === 0 && (
+              <Typography sx={{ fontFamily: mono, fontSize: '0.68rem', color: '#EF4444', mt: 1 }}>
+                No valid hex colors parsed — check the palette.
+              </Typography>
+            )}
+            <Button
+              size="small" variant="outlined"
+              startIcon={<ContentCopyIcon />}
+              sx={{ fontFamily: mono, fontSize: '0.7rem', mt: 1.5, color: '#34D399', borderColor: 'rgba(52,211,153,0.4)' }}
+              onClick={() => handleCopy(paletteAudit.conformant.join('\n'), 'paletteOk')}
+              disabled={paletteAudit.conformant.length === 0}
+            >
+              {copiedKey === 'paletteOk' ? 'COPIED CONFORMANT' : `COPY ${paletteAudit.conformant.length} CONFORMANT`}
+            </Button>
+          </Grid>
+          <Grid xs={12} md={7}>
+            <Typography sx={{ fontFamily: mono, fontSize: '0.7rem', color: 'text.secondary', mb: 1 }}>
+              PER-COLOR SCREEN · WCAG {paletteTarget} MIN {MIN_RATIOS[paletteTarget].toFixed(1)}:1
+            </Typography>
+            <Box sx={{ maxHeight: 320, overflowY: 'auto', pr: 0.5 }}>
+              <Stack spacing={0.75}>
+                {paletteAudit.rows.map((r) => (
+                  <Stack
+                    key={r.hex}
+                    direction="row" spacing={1.25} alignItems="center"
+                    sx={{
+                      p: 0.75, borderRadius: 1.5,
+                      bgcolor: r.pass ? 'rgba(52,211,153,0.07)' : 'rgba(239,68,68,0.07)',
+                      border: `1px solid ${r.pass ? 'rgba(52,211,153,0.25)' : 'rgba(239,68,68,0.25)'}`,
+                      cursor: 'pointer',
+                      '&:hover': { outline: '1px solid #38BDF8' },
+                    }}
+                    onClick={() => { setFgColor(r.hex.toUpperCase()); }}
+                  >
+                    <Box sx={{ width: 26, height: 26, borderRadius: 1, bgcolor: r.hex, border: '1px solid rgba(255,255,255,0.2)', flexShrink: 0 }} />
+                    <Typography sx={{ fontFamily: mono, fontSize: '0.72rem', fontWeight: 800, color: 'text.primary', width: 76, textTransform: 'uppercase' }}>
+                      {r.hex}
+                    </Typography>
+                    <Typography sx={{ fontFamily: mono, fontSize: '0.68rem', color: 'text.secondary', width: 64 }}>
+                      {r.ratio.toFixed(2)}:1
+                    </Typography>
+                    <Typography sx={{ fontFamily: mono, fontSize: '0.66rem', color: '#38BDF8', width: 64 }}>
+                      Lc {Math.round(r.apca)}
+                    </Typography>
+                    <Typography sx={{ fontFamily: mono, fontSize: '0.66rem', color: 'text.secondary', flex: 1, textAlign: 'right' }}>
+                      {r.pass ? `✓ ${r.best}` : '✕ FAIL'}
+                    </Typography>
+                  </Stack>
+                ))}
+              </Stack>
+            </Box>
+            {paletteAudit.worst && (
+              <Typography sx={{ fontFamily: mono, fontSize: '0.66rem', color: '#FBBF24', mt: 1 }}>
+                WORST FAILING: {paletteAudit.worst.hex.toUpperCase()} · {paletteAudit.worst.ratio.toFixed(2)}:1
+              </Typography>
+            )}
+          </Grid>
+        </Grid>
       </Box>
 
       {/* Embedded Live Sovereign Workstation (:8150) */}

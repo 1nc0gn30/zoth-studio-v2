@@ -8,7 +8,7 @@
  * Accessibility Studio" widget, kept fully side-effect-free for Node unit tests.
  */
 
-export const WCG_VERSION = '1.1.0';
+export const WCG_VERSION = '1.2.0';
 
 /** Hex (#rgb/#rrggbb/#rrggbbaa) -> {r,g,b} in 0..255. Invalid inputs fall back to a safe default. */
 export function hexToRgb(hex) {
@@ -209,4 +209,71 @@ export function buildRamp(fgRgb, bgRgb, count = 5, step = 2.0) {
     ...e,
     label: `Step ${i + 1} · ${e.ratio}:1`,
   }));
+}
+
+/**
+ * Parse a free-form palette source (newlines, commas, or both) into a de-duplicated
+ * list of normalized #rrggbb hex strings. Whitespace, leading '#' and invalid rows are
+ * dropped silently — the returned list only ever contains usable color strings.
+ */
+export function parsePalette(raw) {
+  const out = [];
+  const seen = new Set();
+  for (const seg of String(raw ?? '').split(/[\n,;]+/)) {
+    const t = seg.trim().replace(/^#/, '');
+    if (!/^([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(t)) continue;
+    let hex = t.length === 3 ? t.split('').map((x) => x + x).join('') : t;
+    if (hex.length === 8) hex = hex.slice(0, 6);
+    hex = hex.toLowerCase();
+    if (!seen.has(hex)) { seen.add(hex); out.push(`#${hex}`); }
+  }
+  return out;
+}
+
+/**
+ * Audit a palette against a single background: for each color compute the WCAG 2.2
+ * ratio, the AA/AAA normal+large classifications and the APCA 0.98G score, and reduce
+ * the whole set to a small report (conformant subset, failing count, worst ratio).
+ * Pure and side-effect-free; deterministic for unit tests.
+ */
+export function auditPalette(hexes, bgHex = '#090A0F', target = 'AA-N') {
+  const list = (hexes ?? []).map((h) => {
+    const hex = rgbToHex(hexToRgb(h)).toLowerCase();
+    return hex.startsWith('#') ? hex : `#${hex}`;
+  });
+  const bgRgb = hexToRgb(bgHex);
+  const rows = list.reduce((acc, hex) => {
+    const fgRgb = hexToRgb(hex);
+    const cls = classifyPair(fgRgb, bgRgb);
+    const ratio = parseFloat(cls.ratio.toFixed(2));
+    const pass = ratio >= MIN_RATIOS[target];
+    acc.total++;
+    acc.pass += pass ? 1 : 0;
+    acc.fail += pass ? 0 : 1;
+    if (!pass && (acc.worst === null || ratio < acc.worst.ratio)) {
+      acc.worst = { hex, ratio };
+    }
+    acc.rows.push({
+      hex,
+      ratio,
+      apca: calcApca(fgRgb, bgRgb),
+      best: cls.best,
+      passes: cls.passes,
+      pass,
+    });
+    return acc;
+  }, { total: 0, pass: 0, fail: 0, worst: null, rows: [] });
+
+  return {
+    target,
+    bg: rgbToHex(bgRgb).toLowerCase(),
+    total: rows.total,
+    passCount: rows.pass,
+    failCount: rows.fail,
+    rowCount: rows.rows.length,
+    worst: rows.worst,
+    conformant: rows.rows.filter((r) => r.pass).map((r) => r.hex),
+    failing: rows.rows.filter((r) => !r.pass).map((r) => r.hex),
+    rows: rows.rows,
+  };
 }

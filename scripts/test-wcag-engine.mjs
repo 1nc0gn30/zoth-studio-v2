@@ -11,10 +11,12 @@ import {
   autoFixColor,
   buildRamp,
   MIN_RATIOS,
+  parsePalette,
+  auditPalette,
 } from '../src/utils/wcagContrastEngine.js';
 
-test('wcagContrastEngine version is 1.1.0 and hex round-trips', () => {
-  assert.equal(WCG_VERSION, '1.1.0');
+test('wcagContrastEngine version is 1.2.0 and hex round-trips', () => {
+  assert.equal(WCG_VERSION, '1.2.0');
   assert.deepEqual(hexToRgb('#38BDF8'), { r: 56, g: 189, b: 248 });
   assert.deepEqual(hexToRgb('#0af'), { r: 0, g: 170, b: 255 });
   assert.equal(rgbToHex({ r: 56, g: 189, b: 248 }), '#38bdf8');
@@ -108,4 +110,49 @@ test('buildRamp returns count descending-ratio steps with hex+label', () => {
     assert.match(s.label, /^Step \d+ · \d+(\.\d+)?:1$/);
     assert.ok(s.ratio > 0);
   }
+});
+
+test('parsePalette normalizes mixed delimiters, short hex, and dedupes', () => {
+  const p = parsePalette(' #FFF\nfff;  #38BDF8,  38BDF8 \n not-a-color \n #a1b2c3\n ff\n rgb(1,2,3)');
+  // fff dedupes FFF, #a1b2c3 survives, 'ff' (2 chars) + rgb(...) are dropped
+  assert.deepEqual(p, ['#ffffff', '#38bdf8', '#a1b2c3']);
+});
+
+test('parsePalette drops empty/garbage input', () => {
+  assert.deepEqual(parsePalette(''), []);
+  assert.deepEqual(parsePalette('   \n , ;  '), []);
+  assert.deepEqual(parsePalette('zzzzzz,##12345'), []);
+});
+
+test('auditPalette: reports AA-normal pass/fail counts and worst ratio', () => {
+  const res = auditPalette(['#FFFFFF', '#777777', '#38BDF8'], '#090A0F', 'AA-N');
+  assert.equal(res.total, 3);
+  assert.equal(res.rowCount, 3);
+  // white on near-black ~19.6:1, sky ~9.2:1 pass; mid-grey on near-black fails AA normal
+  assert.equal(res.passCount, 2);
+  assert.equal(res.failCount, 1);
+  assert.equal(res.conformant.length, 2);
+  assert.deepEqual(res.failing, ['#777777']);
+  assert.equal(res.worst.hex, '#777777');
+  assert.ok(res.worst.ratio < 4.5);
+  assert.equal(res.bg, '#090a0f');
+  assert.equal(res.target, 'AA-N');
+});
+
+test('auditPalette: target AAA-normal tightens the conformant subset', () => {
+  const res = auditPalette(['#FFFFFF', '#777777'], '#090A0F', 'AAA-N');
+  // only pure white clears 7.0 against near-black
+  assert.equal(res.passCount, 1);
+  assert.equal(res.failCount, 1);
+  assert.deepEqual(res.conformant, ['#ffffff']);
+});
+
+test('auditPalette: every row carries ratio, apca, best level and pass flag', () => {
+  const res = auditPalette(['#38BDF8'], '#090A0F', 'AA-N');
+  const row = res.rows[0];
+  assert.equal(row.ratio, 9.23);
+  assert.ok(Math.abs(row.apca) > 60);
+  assert.equal(row.best, 'AAA-N');
+  assert.equal(row.pass, true);
+  assert.equal(row.passes['AA-N'], true);
 });
