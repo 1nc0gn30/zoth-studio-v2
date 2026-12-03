@@ -7,6 +7,8 @@ import {
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import MemoryIcon from '@mui/icons-material/Memory';
+import AddCircleIcon from '@mui/icons-material/AddCircle';
+import UploadIcon from '@mui/icons-material/UploadFile';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import BoltIcon from '@mui/icons-material/Bolt';
@@ -16,6 +18,15 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import DeleteIcon from '@mui/icons-material/Delete';
 import CloudOffIcon from '@mui/icons-material/CloudOff';
 import { SovereignEyebrow } from '../sovereign/typography.jsx';
+import {
+  AMT_ENGINE_VERSION as amtEngineVersion,
+  usdForTokens,
+  estimateTokens,
+  providerBaseUrl as amtProviderBaseUrl,
+  resolveMatch as amtResolveMatch,
+  templateToRegExp,
+  validateCustomRoute as amtValidateCustomRoute,
+} from '../../utils/mockTwinEngine';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
 const DAEMON_BASE = 'http://127.0.0.1:8097';
@@ -255,6 +266,76 @@ export function AgentMockTwinGodModeTool() {
     setExecutionResult(null);
   };
 
+  // ---- In-Browser Route Builder (client-side custom route authoring) ----
+  const [customRoutes, setCustomRoutes] = useState([]);
+  const [builderMethod, setBuilderMethod] = useState('POST');
+  const [builderPath, setBuilderPath] = useState('/v1/custom/checkout');
+  const [builderProvider, setBuilderProvider] = useState('custom');
+  const [builderStatus, setBuilderStatus] = useState('200');
+  const [builderBody, setBuilderBody] = useState('{}');
+  const [builderDescription, setBuilderDescription] = useState('');
+  const [builderErrors, setBuilderErrors] = useState([]);
+  const [builderPreview, setBuilderPreview] = useState(null);
+
+  const allRoutes = daemonOnline ? routes : [...PREVIEW_ROUTES, ...customRoutes];
+
+  const handleBuilderValidate = () => {
+    const result = amtValidateCustomRoute({
+      method: builderMethod,
+      path: builderPath,
+      provider: builderProvider,
+      status: Number(builderStatus),
+      response_body: builderBody,
+      description: builderDescription,
+    });
+    if (!result.ok) {
+      setBuilderErrors(result.errors);
+      setBuilderPreview(null);
+      return;
+    }
+    setBuilderErrors([]);
+    setBuilderPreview({
+      tokenEstimate: result.route.token_estimate,
+      usdEstimate: usdForTokens(result.route.token_estimate),
+      mswPath: result.route.path.replace(/\{([^}]+)\}/g, ':$1'),
+      resolvedBase: amtProviderBaseUrl(result.route),
+    });
+  };
+
+  const handleBuilderAdd = () => {
+    const result = amtValidateCustomRoute({
+      method: builderMethod,
+      path: builderPath,
+      provider: builderProvider,
+      status: Number(builderStatus),
+      response_body: builderBody,
+      description: builderDescription,
+    });
+    if (!result.ok) { setBuilderErrors(result.errors); return; }
+    setCustomRoutes((prev) => [...prev, result.route]);
+    setBuilderErrors([]);
+    setBuilderPreview(null);
+    setBuilderDescription('');
+  };
+
+  const handleBuilderRemove = (id) => {
+    setCustomRoutes((prev) => prev.filter((r) => r.id !== id));
+  };
+
+  const handleBuilderUpload = async () => {
+    if (!daemonOnline) { setOfflinePreview(true); return; }
+    try {
+      const resp = await fetch(`${DAEMON_BASE}/api/upload`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(customRoutes),
+      });
+      if (resp.ok) await syncFromDaemon();
+    } catch (err) {
+      setSyncError(String(err));
+    }
+  };
+
   const handleExecuteMockRequest = async () => {
     const method = testEndpoint === '/v1/users/42' ? 'GET' : testMethod;
     if (daemonOnline) {
@@ -309,22 +390,22 @@ export function AgentMockTwinGodModeTool() {
       return;
     }
 
-    const matched = PREVIEW_ROUTES.find(
-      (r) => r.path === testEndpoint || (r.path === '/v1/users/{id}' && testEndpoint.startsWith('/v1/users/'))
-    );
+    const matchedRes = amtResolveMatch(testMethod === '/v1/users/42' ? 'GET' : testMethod, testEndpoint, allRoutes);
+    const matched = matchedRes.route;
     const tokens = matched ? matched.token_estimate : 35;
-    const usd = Number(((tokens / 1000) * USD_PER_1K_TOKENS).toFixed(5));
+    const usd = usdForTokens(tokens);
     let parsed = { mock: true, path: testEndpoint, status: 'offline_preview' };
     if (matched) {
       try { parsed = JSON.parse(matched.response_body); } catch (_) {}
     }
 
+    const tierMap = { EXACT: 'EXACT', TEMPLATE: 'TEMPLATE', FALLBACK: 'FALLBACK', NONE: 'FALLBACK' };
     setExecutionResult({
       source: 'offline-preview',
-      status: 200,
-      statusText: matched ? (matched.path.includes('{') ? '200 (TEMPLATE)' : '200 (EXACT)') : '200 (FALLBACK)',
+      status: matched ? Number(matched.response_status || 200) : 200,
+      statusText: matched ? `${matched.response_status || 200} (${tierMap[matchedRes.tier] || 'FALLBACK'})` : '400 (NONE)',
       latencyMs: baseLatencyMs,
-      matchTier: matched ? (matched.path.includes('{') ? 'TEMPLATE' : 'EXACT') : 'FALLBACK',
+      matchTier: matched ? (matchedRes.tier === 'NONE' ? 'FALLBACK' : matchedRes.tier) : 'NONE',
       tokensSaved: tokens,
       usdSaved: usd,
       response: parsed,
@@ -334,14 +415,13 @@ export function AgentMockTwinGodModeTool() {
       total_hits: prev.total_hits + 1,
       total_tokens_saved: prev.total_tokens_saved + tokens,
       total_usd_saved: Number((prev.total_usd_saved + usd).toFixed(4)),
-      routes_count: PREVIEW_ROUTES.length,
+      routes_count: allRoutes.length,
     }));
   };
 
   const generateMswCode = () => {
-    const list = activeRoutes.length ? activeRoutes : PREVIEW_ROUTES;
-    return `// Mock Service Worker (MSW) Handlers — Agent Mock Twin v${daemonVersion}
-import { http, HttpResponse } from 'msw';
+    const list = allRoutes.length ? allRoutes : PREVIEW_ROUTES;
+    return `// Mock Service Worker (MSW) Handlers — Agent Mock Twin v${daemonVersion || amtEngineVersion}\nimport { http, HttpResponse } from 'msw';
 
 export const handlers = [
 ${list
@@ -357,8 +437,8 @@ ${list
   };
 
   const generatePytestCode = () => {
-    const list = activeRoutes.length ? activeRoutes : PREVIEW_ROUTES;
-    return `# pytest / responses fixtures — Agent Mock Twin v${daemonVersion}
+    const list = allRoutes.length ? allRoutes : PREVIEW_ROUTES;
+    return `# pytest / responses fixtures — Agent Mock Twin v${daemonVersion || amtEngineVersion}
 import pytest
 import responses
 
@@ -577,6 +657,7 @@ ${list
           <Tab icon={<PlayArrowIcon />} iconPosition="start" label="REPLAY SIMULATOR" />
           <Tab icon={<MemoryIcon />} iconPosition="start" label={`ROUTES (${activeRoutes.length})`} />
           <Tab icon={<CodeIcon />} iconPosition="start" label="CODE EXPORT (MSW & PYTEST)" />
+          <Tab icon={<AddCircleIcon />} iconPosition="start" label={`ROUTE BUILDER (${customRoutes.length})`} />
         </Tabs>
 
         {activeTab === 0 && (
@@ -887,6 +968,137 @@ ${list
                 <pre style={{ margin: 0, fontFamily: mono, fontSize: '0.72rem', color: codeInk, maxHeight: 300, overflowY: 'auto' }}>
                   {generatePytestCode()}
                 </pre>
+              </Paper>
+            </Grid>
+          </Grid>
+        )}
+
+        {activeTab === 3 && (
+          <Grid container spacing={2.5}>
+            <Grid xs={12} lg={6}>
+              <Paper sx={{ p: 2, bgcolor: elevatedBg, border: `1px solid ${cardBorder}`, borderRadius: 2 }}>
+                <Stack spacing={1.5}>
+                  <Typography variant="caption" sx={{ fontFamily: mono, color: cyan, fontWeight: 800 }}>
+                    AUTHOR A CUSTOM ROUTE — VALIDATED & NORMALIZED CLIENT-SIDE BY THE AMT v{amtEngineVersion} ENGINE
+                  </Typography>
+                  <Grid container spacing={1.5}>
+                    <Grid xs={6}>
+                      <FormControl fullWidth size="small">
+                        <InputLabel id="amt-method-label">Method</InputLabel>
+                        <Select labelId="amt-method-label" value={builderMethod} label="Method"
+                          onChange={(e) => setBuilderMethod(e.target.value)}
+                          sx={{ fontFamily: mono, minHeight: 44 }}>
+                          {['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'].map((m) => (
+                            <MenuItem key={m} value={m}>{m}</MenuItem>
+                          ))}
+                        </Select>
+                      </FormControl>
+                    </Grid>
+                    <Grid xs={6}>
+                      <FormControl fullWidth size="small">
+                        <InputLabel id="amt-provider-label">Provider</InputLabel>
+                        <Select labelId="amt-provider-label" value={builderProvider} label="Provider"
+                          onChange={(e) => setBuilderProvider(e.target.value)}
+                          sx={{ fontFamily: mono, minHeight: 44 }}>
+                          <MenuItem value="openai">openai</MenuItem>
+                          <MenuItem value="anthropic">anthropic</MenuItem>
+                          <MenuItem value="ollama">ollama</MenuItem>
+                          <MenuItem value="custom">custom</MenuItem>
+                        </Select>
+                      </FormControl>
+                    </Grid>
+                  </Grid>
+                  <TextField size="small" label="Path Template (use {param})" value={builderPath}
+                    onChange={(e) => setBuilderPath(e.target.value)}
+                    sx={{ '& input': { fontFamily: mono } }}
+                    helperText={`Resolves to ${builderPath.includes('{') ? amtProviderBaseUrl({ provider: builderProvider, path: builderPath }) + builderPath.replace(/\{([^}]+)\}/g, ':$1') : amtProviderBaseUrl({ provider: builderProvider, path: builderPath }) + builderPath}`}
+                  />
+                  <Grid container spacing={1.5}>
+                    <Grid xs={4}>
+                      <TextField size="small" label="Status" value={builderStatus}
+                        onChange={(e) => setBuilderStatus(e.target.value)}
+                        sx={{ '& input': { fontFamily: mono } }} />
+                    </Grid>
+                    <Grid xs={8}>
+                      <TextField size="small" label="Description" value={builderDescription}
+                        onChange={(e) => setBuilderDescription(e.target.value)} />
+                    </Grid>
+                  </Grid>
+                  <TextField size="small" label="Response Body (JSON)" value={builderBody}
+                    onChange={(e) => setBuilderBody(e.target.value)} multiline minRows={3} maxRows={6}
+                    sx={{ '& textarea': { fontFamily: mono } }} />
+
+                  {builderErrors.length > 0 && (
+                    <Alert severity="error" sx={{ '& .MuiAlert-message': { fontFamily: mono, fontSize: '0.72rem' } }}>
+                      <Stack spacing={0.5}>
+                        {builderErrors.map((e, i) => <div key={i}>{e}</div>)}
+                      </Stack>
+                    </Alert>
+                  )}
+
+                  {builderPreview && (
+                    <Typography variant="caption" sx={{ fontFamily: mono, color: '#34D399', display: 'block' }}>
+                      ✓ VALID — ~{builderPreview.tokenEstimate} tokens · ${builderPreview.usdEstimate} · {builderPreview.mswPath}
+                    </Typography>
+                  )}
+
+                  <Stack direction="row" spacing={1.5}>
+                    <Button size="small" startIcon={<BoltIcon />} onClick={handleBuilderValidate}
+                      sx={{ minHeight: 44, fontFamily: mono, color: cyan, fontWeight: 700, border: `1px solid ${cyan}` }}>
+                      VALIDATE
+                    </Button>
+                    <Button size="small" startIcon={<AddCircleIcon />} onClick={handleBuilderAdd}
+                      sx={{ minHeight: 44, fontFamily: mono, color: '#fff', fontWeight: 700, bgcolor: cyan, '&:hover': { bgcolor: cyan } }}>
+                      ADD ROUTE
+                    </Button>
+                  </Stack>
+                </Stack>
+              </Paper>
+            </Grid>
+
+            <Grid xs={12} lg={6}>
+              <Paper sx={{ p: 2, bgcolor: elevatedBg, border: `1px solid ${cardBorder}`, borderRadius: 2 }}>
+                <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
+                  <Typography variant="caption" sx={{ fontFamily: mono, color: gold, fontWeight: 800 }}>
+                    CUSTOM ROUTE SHEET ({customRoutes.length}) — MERGED INTO MATCHING & EXPORT
+                  </Typography>
+                  <Button size="small" startIcon={<UploadIcon />} onClick={handleBuilderUpload} disabled={customRoutes.length === 0}
+                    sx={{ minHeight: 44, fontFamily: mono, fontSize: '0.72rem', color: gold, fontWeight: 700 }}>
+                    {daemonOnline ? 'UPLOAD TO DAEMON' : 'ENABLE OFFLINE'}
+                  </Button>
+                </Stack>
+                {customRoutes.length === 0 ? (
+                  <Typography sx={{ fontFamily: mono, fontSize: '0.78rem', color: goldSoft, mt: 1, opacity: 0.7 }}>
+                    No custom routes yet. Author one on the left — it is validated against the AMT engine and added to the
+                    route sheet, then participates in offline EXACT/TEMPLATE matching (ACME v{amtEngineVersion}) and MSW/pytest export.
+                  </Typography>
+                ) : (
+                  <TableContainer>
+                    <Table size="small">
+                      <TableHead>
+                        <TableRow>
+                          <TableCell sx={{ color: goldSoft, fontFamily: mono }}>METHOD</TableCell>
+                          <TableCell sx={{ color: goldSoft, fontFamily: mono }}>PATH</TableCell>
+                          <TableCell sx={{ color: goldSoft, fontFamily: mono }}>STATUS</TableCell>
+                          <TableCell sx={{ color: goldSoft, fontFamily: mono }} />
+                        </TableRow>
+                      </TableHead>
+                      <TableBody>
+                        {customRoutes.map((r) => (
+                          <TableRow key={r.id}>
+                            <TableCell sx={{ color: cyan, fontFamily: mono, fontSize: '0.72rem' }}>{r.method}</TableCell>
+                            <TableCell sx={{ color: codeInk, fontFamily: mono, fontSize: '0.72rem' }}>{r.path}</TableCell>
+                            <TableCell sx={{ color: '#34D399', fontFamily: mono, fontSize: '0.72rem' }}>{r.response_status}</TableCell>
+                            <TableCell align="right">
+                              <Button size="small" startIcon={<DeleteIcon />} onClick={() => handleBuilderRemove(r.id)}
+                                sx={{ minHeight: 36, minWidth: 36, color: '#ff5370', fontFamily: mono }} />
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
+                )}
               </Paper>
             </Grid>
           </Grid>
