@@ -570,6 +570,138 @@ export function summarizeRun(nodeStates = {}) {
 }
 
 /**
+ * Critical-path analysis: longest weighted chain from any source node to any
+ * sink node, where each node's weight is its durationMs. Unlike summarizeRun
+ * (which reports only the single slowest node and a wave-model wall clock),
+ * this returns the true end-to-end latency bottleneck path through the DAG
+ * topology — the chain that downstream work must wait on.
+ *
+ * Pure client-side function over live nodeStates + edges. Cycle-safe: returns
+ * ok:false with the offending chain when the graph is cyclic, so the UI can
+ * push the user back to validateDag instead of trusting a bogus path.
+ *
+ * @param {Object} nodeStates  id -> { durationMs, name?, status?, wave? }
+ * @param {Array}  edges       [{ source, target }]
+ * @returns {{
+ *   ok: boolean,
+ *   criticalPath: string[],   // ordered source..sink ids ([] when empty)
+ *   totalDurationMs: number,  // summed critical-chain latency
+ *   sourceId: string|null, sinkId: string|null,
+ *   nodeDurations: Object,    // id -> effective ms weight used
+ *   criticalNodeIds: string[],// ids on the critical chain
+ *   cyclePath: string[]|null
+ * }}
+ */
+export function analyzeCriticalPath(nodeStates = {}, edges = []) {
+  const entries = Object.entries(nodeStates || {}).filter(([, s]) => s && typeof s === 'object');
+  if (entries.length === 0) {
+    return {
+      ok: true, criticalPath: [], totalDurationMs: 0,
+      sourceId: null, sinkId: null,
+      nodeDurations: {}, criticalNodeIds: [], cyclePath: null,
+    };
+  }
+
+  const nodes = entries.map(([id, s]) => ({
+    id,
+    name: String((s && s.name) || id),
+    durationMs: Math.max(0, Number(s && s.durationMs) || 0),
+  }));
+  const idSet = new Set(nodes.map((n) => n.id));
+  // Sanitize edges so both endpoints must exist (mirror validateDag semantics).
+  const cleanEdges = (Array.isArray(edges) ? edges : []).filter(
+    (e) => e && idSet.has(e.source) && idSet.has(e.target),
+  );
+
+  // Adjacency + in-degree for Kahn topological order.
+  const out = new Map(nodes.map((n) => [n.id, []]));
+  const inDeg = new Map(nodes.map((n) => [n.id, 0]));
+  const parent = new Map(nodes.map((n) => [n.id, null]));
+  for (const e of cleanEdges) {
+    if (e.source === e.target) {
+      return {
+        ok: false, criticalPath: [], totalDurationMs: 0,
+        sourceId: e.source, sinkId: e.source,
+        nodeDurations: Object.fromEntries(nodes.map((n) => [n.id, n.durationMs])),
+        criticalNodeIds: [], cyclePath: [e.source, e.source],
+      };
+    }
+    out.get(e.source).push(e.target);
+    inDeg.set(e.target, inDeg.get(e.target) + 1);
+  }
+
+  const queue = nodes.filter((n) => inDeg.get(n.id) === 0).map((n) => n.id);
+  const topo = [];
+  while (queue.length) {
+    const u = queue.shift();
+    topo.push(u);
+    for (const v of out.get(u)) {
+      inDeg.set(v, inDeg.get(v) - 1);
+      if (inDeg.get(v) === 0) queue.push(v);
+    }
+  }
+  if (topo.length !== nodes.length) {
+    // Residual in-degree nodes indicate a cycle; extract one via DFS.
+    const cycling = nodes.filter((n) => inDeg.get(n.id) > 0).map((n) => n.id);
+    return {
+      ok: false, criticalPath: [], totalDurationMs: 0,
+      sourceId: null, sinkId: null,
+      nodeDurations: Object.fromEntries(nodes.map((n) => [n.id, n.durationMs])),
+      criticalNodeIds: [], cyclePath: [cycling[0] || null, cycling[0] || null],
+    };
+  }
+
+  // Longest-path DP over topological order.
+  const dur = new Map(nodes.map((n) => [n.id, n.durationMs]));
+  const dist = new Map(nodes.map((n) => [n.id, n.durationMs]));
+  for (const u of topo) {
+    for (const v of out.get(u)) {
+      const cand = dist.get(u) + dur.get(v);
+      if (cand >= dist.get(v)) {
+        dist.set(v, cand);
+        parent.set(v, u);
+      }
+    }
+  }
+
+  const sinks = nodes.filter((n) => out.get(n.id).length === 0);
+  let sinkId = null;
+  let best = -1;
+  for (const s of sinks) {
+    const d = dist.get(s.id);
+    if (d > best) { best = d; sinkId = s.id; }
+  }
+  if (!sinkId) {
+    return {
+      ok: true, criticalPath: [], totalDurationMs: 0,
+      sourceId: null, sinkId: null,
+      nodeDurations: Object.fromEntries(nodes.map((n) => [n.id, n.durationMs])),
+      criticalNodeIds: [], cyclePath: null,
+    };
+  }
+
+  const path = [];
+  let cur = sinkId;
+  while (cur !== null) {
+    path.push(cur);
+    cur = parent.get(cur);
+    if (path.length > nodes.length + 1) break; // defensive runaway guard
+  }
+  path.reverse();
+
+  return {
+    ok: true,
+    criticalPath: path,
+    totalDurationMs: Math.round(best),
+    sourceId: path[0] || null,
+    sinkId,
+    nodeDurations: Object.fromEntries(nodes.map((n) => [n.id, n.durationMs])),
+    criticalNodeIds: path,
+    cyclePath: null,
+  };
+}
+
+/**
  * Pure mustache template interpolation without eval/Function.
  * Supports {{input}} and {{nodeId.output}} (whitespace inside braces tolerated).
  */

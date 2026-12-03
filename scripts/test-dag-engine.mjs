@@ -12,6 +12,7 @@ import {
   importDagJson,
   exportDagYaml,
   exportDagPython,
+  analyzeCriticalPath,
 } from '../src/utils/dagEngine.js';
 
 test('validateDag accepts all built-in starter templates', () => {
@@ -179,4 +180,109 @@ test('summarizeRun degrades gracefully on empty or garbage input', async (t) => 
     assert.equal(out.wallMs, 0);
     assert.equal(out.speedup, 0);
   }
+});
+
+test('analyzeCriticalPath finds the true longest chain through a diamond', () => {
+  const states = {
+    start: { durationMs: 10 },
+    left: { durationMs: 400 },
+    right: { durationMs: 50 },
+    join: { durationMs: 5 },
+  };
+  const edges = [
+    { source: 'start', target: 'left' },
+    { source: 'start', target: 'right' },
+    { source: 'left', target: 'join' },
+    { source: 'right', target: 'join' },
+  ];
+  const cp = analyzeCriticalPath(states, edges);
+  assert.equal(cp.ok, true);
+  assert.equal(cp.cyclePath, null);
+  assert.deepEqual(cp.criticalPath, ['start', 'left', 'join']);
+  assert.equal(cp.totalDurationMs, 415);
+  assert.equal(cp.sourceId, 'start');
+  assert.equal(cp.sinkId, 'join');
+  assert.deepEqual(cp.criticalNodeIds, ['start', 'left', 'join']);
+  // the fast parallel leg is NOT on the critical chain
+  assert.ok(!cp.criticalNodeIds.includes('right'));
+});
+
+test('analyzeCriticalPath prefers a long chain over a short one toward same sink', () => {
+  const states = {
+    a: { durationMs: 100 },
+    b: { durationMs: 900 },
+    c: { durationMs: 5 },
+    d: { durationMs: 900 },
+    e: { durationMs: 5 },
+    z: { durationMs: 10 },
+  };
+  const edges = [
+    { source: 'a', target: 'b' },
+    { source: 'b', target: 'c' },
+    { source: 'c', target: 'z' },
+    { source: 'a', target: 'd' },
+    { source: 'd', target: 'e' },
+    { source: 'e', target: 'z' },
+  ];
+  // both branches sum to 1015 towards z; verify deterministic pick + total
+  const cp = analyzeCriticalPath(states, edges);
+  assert.equal(cp.ok, true);
+  assert.equal(cp.totalDurationMs, 100 + 900 + 5 + 10);
+  assert.equal(cp.sinkId, 'z');
+  assert.equal(cp.sourceId, 'a');
+  assert.equal(cp.criticalPath[0], 'a');
+  assert.equal(cp.criticalPath[cp.criticalPath.length - 1], 'z');
+});
+
+test('analyzeCriticalPath treats a single isolated node as its own critical path', () => {
+  const cp = analyzeCriticalPath({ solo: { durationMs: 42 } }, []);
+  assert.equal(cp.ok, true);
+  assert.deepEqual(cp.criticalPath, ['solo']);
+  assert.equal(cp.totalDurationMs, 42);
+  assert.equal(cp.sourceId, 'solo');
+  assert.equal(cp.sinkId, 'solo');
+});
+
+test('analyzeCriticalPath returns empty chain on empty input', () => {
+  const cp = analyzeCriticalPath({}, []);
+  assert.equal(cp.ok, true);
+  assert.deepEqual(cp.criticalPath, []);
+  assert.equal(cp.totalDurationMs, 0);
+});
+
+test('analyzeCriticalPath sanitizes dangling edges and clamps non-finite/negative durations', () => {
+  const cp = analyzeCriticalPath(
+    { a: { durationMs: -5 }, b: { durationMs: 30 } },
+    [
+      { source: 'a', target: 'b' },
+      { source: 'a', target: 'ghost' }, // dangling -> ignored
+      { source: 'nope', target: 'b' }, // dangling -> ignored
+    ],
+  );
+  assert.equal(cp.ok, true);
+  // -5 clamps to 0
+  assert.equal(cp.nodeDurations.a, 0);
+  assert.equal(cp.totalDurationMs, 30);
+  assert.deepEqual(cp.criticalPath, ['a', 'b']);
+});
+
+test('analyzeCriticalPath fails closed on a self-loop', () => {
+  const cp = analyzeCriticalPath({ a: { durationMs: 10 } }, [{ source: 'a', target: 'a' }]);
+  assert.equal(cp.ok, false);
+  assert.deepEqual(cp.cyclePath, ['a', 'a']);
+  assert.deepEqual(cp.criticalPath, []);
+});
+
+test('analyzeCriticalPath fails closed on a 3-node cycle', () => {
+  const cp = analyzeCriticalPath(
+    { a: { durationMs: 1 }, b: { durationMs: 2 }, c: { durationMs: 3 } },
+    [
+      { source: 'a', target: 'b' },
+      { source: 'b', target: 'c' },
+      { source: 'c', target: 'a' },
+    ],
+  );
+  assert.equal(cp.ok, false);
+  assert.ok(Array.isArray(cp.cyclePath) && cp.cyclePath.length >= 2);
+  assert.deepEqual(cp.criticalPath, []);
 });

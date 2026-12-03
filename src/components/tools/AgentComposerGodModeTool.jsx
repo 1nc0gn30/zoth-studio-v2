@@ -48,6 +48,7 @@ import {
   validateDag,
   topologicalWaves,
   summarizeRun,
+  analyzeCriticalPath,
   interpolateTemplate,
   executeTransformNode,
   computeAutoLayout,
@@ -112,6 +113,42 @@ function loadInitialState() {
 
 function getProviderMeta(providerId) {
   return DAG_PROVIDERS.find((p) => p.id === providerId) || DAG_PROVIDERS[4];
+}
+
+/**
+ * Live critical-path surface: longest weighted chain through the DAG topology.
+ * Reads real per-node durationMs from nodeStates so it reflects the actual
+ * bottleneck a downstream run waits on — distinct from summarizeRun's single
+ * slowestNodeId. Cycle-safe (shows a fail-closed warning instead of a bogus path).
+ */
+function CriticalPathLine({ nodeStates = {}, edges = [] }) {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
+  const gold = isDark ? 'rgba(232, 177, 60, 0.92)' : 'rgba(154, 114, 9, 0.95)';
+  const red = isDark ? '#E4574F' : '#9A241B';
+  const muted = isDark ? '#8A93A5' : '#78716C';
+  const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
+  const pathRun = useMemo(() => analyzeCriticalPath(nodeStates, edges), [nodeStates, edges]);
+
+  if (pathRun.ok === false) {
+    const cyc = Array.isArray(pathRun.cyclePath) ? pathRun.cyclePath.filter(Boolean).join(' → ') : '';
+    return (
+      <Typography sx={{ fontFamily: mono, fontSize: '0.66rem', color: red, mt: 0.75, lineHeight: 1.45 }}>
+        ⚠ CRITICAL PATH BLOCKED · cycle detected {cyc ? `(${cyc})` : ''} — resolve via Validate, then re-run.
+      </Typography>
+    );
+  }
+  if (!pathRun.criticalPath.length) return null;
+
+  const names = pathRun.criticalPath
+    .map((id) => (nodeStates[id] && nodeStates[id].name) || id)
+    .join(' → ');
+  return (
+    <Typography sx={{ fontFamily: mono, fontSize: '0.66rem', color: gold, mt: 0.75, lineHeight: 1.45 }}>
+      ▸ CRITICAL PATH {pathRun.criticalPath.length} nodes · {(pathRun.totalDurationMs / 1000).toFixed(2)}s (bottleneck) —{' '}
+      <span style={{ color: muted }}> {names}</span>
+    </Typography>
+  );
 }
 
 export default function AgentComposerGodModeTool() {
@@ -1762,6 +1799,7 @@ export default function AgentComposerGodModeTool() {
                   <Typography sx={{ fontFamily: MONO, fontSize: '0.68rem', fontWeight: 800, color: T.gold, mb: 0.5 }}>
                     RUN SUMMARY ▸ {s.ok}/{s.nodeCount} ok · {s.failed} failed · {s.totalTokens.toLocaleString()} tok · wall {(s.wallMs / 1000).toFixed(1)}s / seq {(s.totalDurationMs / 1000).toFixed(1)}s ({s.waveCount} waves, ×{s.speedup} parallel) · slowest {s.slowestNodeId || '—'} {(s.slowestMs / 1000).toFixed(1)}s
                   </Typography>
+                  <CriticalPathLine nodeStates={nodeStates} edges={edges} />
                 </Box>
               );
             })()}
