@@ -19,53 +19,21 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh';
+import PaletteIcon from '@mui/icons-material/Palette';
 import SovereignBand from '../sovereign/SovereignBand.jsx';
 import { SovereignEyebrow, titleBaseSx } from '../sovereign/typography.jsx';
+import {
+  hexToRgb,
+  relLum,
+  calcRatio,
+  calcApca,
+  classifyPair,
+  autoFixColor,
+  buildRamp,
+} from '../../utils/wcagContrastEngine';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
 const display = '"Celtic Garamond", Georgia, "Times New Roman", serif';
-
-function hexToRgb(hex) {
-  let c = hex.replace(/^#/, '');
-  if (c.length === 3) c = c.split('').map((x) => x + x).join('');
-  if (c.length === 8) c = c.substring(0, 6);
-  const n = parseInt(c, 16);
-  if (isNaN(n)) return { r: 56, g: 189, b: 248 };
-  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
-}
-
-function relLum(r, g, b) {
-  const a = [r, g, b].map((v) => {
-    const s = v / 255;
-    return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-  });
-  return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
-}
-
-function calcRatio(fgRgb, bgRgb) {
-  const l1 = relLum(fgRgb.r, fgRgb.g, fgRgb.b);
-  const l2 = relLum(bgRgb.r, bgRgb.g, bgRgb.b);
-  const max = Math.max(l1, l2);
-  const min = Math.min(l1, l2);
-  return (max + 0.05) / (min + 0.05);
-}
-
-function calcApca(fgRgb, bgRgb) {
-  const toY = (c) => 0.2126729 * Math.pow(c.r / 255, 2.4) + 0.7151522 * Math.pow(c.g / 255, 2.4) + 0.072175 * Math.pow(c.b / 255, 2.4);
-  let yTxt = Math.max(0.001, toY(fgRgb));
-  let yBg = Math.max(0.001, toY(bgRgb));
-  let lc;
-  if (yBg >= yTxt) {
-    const yTxtC = yTxt > 0.022 ? yTxt : yTxt + Math.pow(0.022 - yTxt, 1.414);
-    const sapc = (Math.pow(yBg, 0.56) - Math.pow(yTxtC, 0.57)) * 1.14;
-    lc = sapc < 0.1 ? 0 : (sapc - 0.027) * 100;
-  } else {
-    const yTxtC = yTxt > 0.022 ? yTxt : yTxt + Math.pow(0.022 - yTxt, 1.414);
-    const sapc = (Math.pow(yBg, 0.65) - Math.pow(yTxtC, 0.62)) * 1.14;
-    lc = sapc > -0.1 ? 0 : (sapc + 0.027) * 100;
-  }
-  return Math.round(lc * 10) / 10;
-}
 
 export default function WcagContrastGuard() {
   const theme = useTheme();
@@ -80,6 +48,14 @@ export default function WcagContrastGuard() {
   const bgRgb = useMemo(() => hexToRgb(bgColor), [bgColor]);
   const ratio = useMemo(() => calcRatio(fgRgb, bgRgb), [fgRgb, bgRgb]);
   const apcaLc = useMemo(() => calcApca(fgRgb, bgRgb), [fgRgb, bgRgb]);
+  const classification = useMemo(() => classifyPair(fgRgb, bgRgb), [fgRgb, bgRgb]);
+  const ramp = useMemo(() => buildRamp(fgRgb, bgRgb, 6), [fgRgb, bgRgb]);
+
+  // Hue-preserving nearest passing color at AA normal (the fresh, high-utility behavior)
+  const autoFix = useMemo(() => {
+    if (ratio >= 4.5) return null;
+    return autoFixColor(fgRgb, bgRgb, 4.5);
+  }, [fgRgb, bgRgb, ratio]);
 
   const passesAaNormal = ratio >= 4.5;
   const passesAaaNormal = ratio >= 7.0;
@@ -99,13 +75,14 @@ export default function WcagContrastGuard() {
     setBgColor(tmp);
   };
 
+  // Apply the hue-preserving auto-fix (nearest passing color) instead of snapping to pure black/white
   const handleRemediate = () => {
-    // Increase contrast toward 4.5:1
-    const lBg = relLum(bgRgb.r, bgRgb.g, bgRgb.b);
-    if (lBg < 0.5) {
-      setFgColor('#FFFFFF');
-    } else {
-      setFgColor('#090A0F');
+    if (autoFix) {
+      setFgColor(autoFix.hex);
+    } else if (!passesAaNormal) {
+      const lBg = relLum(bgRgb.r, bgRgb.g, bgRgb.b);
+      if (lBg < 0.5) setFgColor('#FFFFFF');
+      else setFgColor('#090A0F');
     }
   };
 
@@ -118,9 +95,12 @@ export default function WcagContrastGuard() {
       passes_aaa_normal: passesAaaNormal,
       passes_aa_large: passesAaLarge,
       apca_lc: apcaLc,
-      engine: 'WCAG 2.2 SC 1.4.3 & APCA 0.98G',
+      best_level: classification.best,
+      auto_fix_hex: autoFix ? autoFix.hex : null,
+      auto_fix_ratio: autoFix ? parseFloat(autoFix.ratio.toFixed(2)) : null,
+      engine: 'WCAG 2.2 SC 1.4.3 & APCA 0.98G (+ pure engine v1.1.0)',
     };
-  }, [fgColor, bgColor, ratio, passesAaNormal, passesAaaNormal, passesAaLarge, apcaLc]);
+  }, [fgColor, bgColor, ratio, passesAaNormal, passesAaaNormal, passesAaLarge, apcaLc, classification.best, autoFix]);
 
   return (
     <Paper
@@ -409,6 +389,113 @@ export default function WcagContrastGuard() {
           </Box>
         </Grid>
       </Grid>
+
+      {/* Accessible Ramp · Hue-Preserving Auto-Fix · Pair Classification */}
+      <Box
+        sx={{
+          mt: 2,
+          p: 2.5,
+          borderRadius: 2,
+          bgcolor: isDark ? 'rgba(255,255,255,0.02)' : '#F8FAFC',
+          border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'}`,
+        }}
+      >
+        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5, flexWrap: 'wrap', gap: 1 }}>
+          <Stack direction="row" spacing={1} alignItems="center">
+            <PaletteIcon sx={{ fontSize: 20, color: '#38BDF8' }} />
+            <Typography sx={{ fontFamily: mono, fontSize: '0.82rem', fontWeight: 800, color: 'text.primary' }}>
+              ACCESSIBLE PALETTE RAMP · ENGINE v1.1.0
+            </Typography>
+          </Stack>
+          <Chip
+            label={`CLASSIFIED: ${classification.label}`}
+            size="small"
+            sx={{
+              fontFamily: mono,
+              fontWeight: 800,
+              fontSize: '0.65rem',
+              color: classification.passes['AA-N'] ? '#34D399' : classification.passes['AA-L'] ? '#FBBF24' : '#EF4444',
+              bgcolor: classification.passes['AA-N'] ? 'rgba(52,211,153,0.1)' : classification.passes['AA-L'] ? 'rgba(251,191,36,0.1)' : 'rgba(239,68,68,0.1)',
+            }}
+          />
+        </Stack>
+
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography sx={{ fontFamily: mono, fontSize: '0.7rem', color: 'text.secondary', mb: 1 }}>
+              RAMP · SAME HUE, INCREASING CONTRAST AGAINST {bgColor.toUpperCase()}
+            </Typography>
+            <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ mb: 0.5 }}>
+              {ramp.map((step) => (
+                <Box
+                  key={step.hex}
+                  sx={{
+                    width: { xs: 'calc(50% - 4px)', sm: 'calc(33% - 6px)', md: 84 },
+                    borderRadius: 1.5,
+                    p: 1,
+                    textAlign: 'center',
+                    bgcolor: step.hex,
+                    color: isDark ? '#FFFFFF' : '#090A0F',
+                    border: '1px solid rgba(255,255,255,0.18)',
+                    cursor: 'pointer',
+                    '&:hover': { outline: '2px solid #38BDF8', outlineOffset: 1 },
+                  }}
+                  onClick={() => handleCopy(step.hex, `ramp-${step.hex}`)}
+                  title={step.label}
+                >
+                  <Typography sx={{ fontFamily: mono, fontSize: '0.6rem', fontWeight: 800, textTransform: 'uppercase', mixBlendMode: 'difference' }}>
+                    {step.hex}
+                  </Typography>
+                  <Typography sx={{ fontFamily: mono, fontSize: '0.56rem', opacity: 0.85, mixBlendMode: 'difference' }}>
+                    {step.ratio.toFixed(1)}:1
+                  </Typography>
+                </Box>
+              ))}
+            </Stack>
+            <Typography sx={{ fontFamily: mono, fontSize: '0.62rem', color: 'text.secondary' }}>
+              Click any swatch to copy its hex. The palette preserves the foreground hue while stepping toward accessible ratios against the chosen background.
+            </Typography>
+          </Box>
+
+          <Box
+            sx={{
+              flex: 1,
+              minWidth: 0,
+              p: 2,
+              borderRadius: 2,
+              bgcolor: autoFix ? 'rgba(56,189,248,0.08)' : 'rgba(52,211,153,0.08)',
+              border: `1px solid ${autoFix ? 'rgba(56,189,248,0.35)' : 'rgba(52,211,153,0.35)'}`,
+            }}
+          >
+            <Typography sx={{ fontFamily: mono, fontSize: '0.7rem', fontWeight: 800, color: autoFix ? '#38BDF8' : '#34D399', mb: 1 }}>
+              {autoFix ? 'NEAREST PASSING COLOR (AA NORMAL)' : '✓ AA NORMAL ALREADY MET'}
+            </Typography>
+            {autoFix ? (
+              <Stack spacing={1}>
+                <Typography sx={{ fontFamily: mono, fontSize: '0.95rem', fontWeight: 800 }}>
+                  Auto-fix hue-preserving: <Box component="span" sx={{ fontFamily: mono, color: isDark ? '#E2E8F0' : '#090A0F' }}>{autoFix.hex.toUpperCase()}</Box>
+                </Typography>
+                <Typography sx={{ fontFamily: mono, fontSize: '0.72rem', color: 'text.secondary' }}>
+                  Achieves {autoFix.ratio.toFixed(2)}:1 (target ≥ 4.5) while keeping the original hue — no crude snap to black or white.
+                </Typography>
+                <Button
+                  variant="contained"
+                  size="small"
+                  startIcon={<AutoFixHighIcon />}
+                  sx={{ alignSelf: 'flex-start', textTransform: 'none', fontFamily: mono, fontWeight: 800 }}
+                  onClick={handleRemediate}
+                >
+                  APPLY {autoFix.hex.toUpperCase()}
+                </Button>
+              </Stack>
+            ) : (
+              <Typography sx={{ fontFamily: mono, fontSize: '0.78rem', color: 'text.secondary' }}>
+                Current pair clears WCAG 2.2 AA for normal text ({classification.ratio.toFixed(2)}:1 ≥ 4.5). Tested against APCA 0.98G too ({apcaLc} Lc).
+              </Typography>
+            )}
+          </Box>
+        </Stack>
+      </Box>
 
       {/* Embedded Live Sovereign Workstation (:8150) */}
       <Box sx={{ mt: 2 }}>

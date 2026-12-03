@@ -29,6 +29,7 @@
     "test:consensus": "node --test scripts/test-consensus-engine.mjs",
     "test:cron-rhythm": "node --test scripts/test-cron-rhythm-engine.mjs",
     "test:cwv-speed": "node --test scripts/test-cwv-speed-engine.mjs",
+    "test:wcag": "node --test scripts/test-wcag-engine.mjs",
     "test:cyber-turtle": "node --test scripts/test-cyber-turtle-engine.mjs",
     "test:cyberpunk-hud": "node --test scripts/test-cyberpunk-hud-engine.mjs",
     "test:datamosh": "node --test scripts/test-datamosh-engine.mjs",
