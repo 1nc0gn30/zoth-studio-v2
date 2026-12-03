@@ -1684,7 +1684,7 @@
       "name": "CWV Speed Engine",
       "category": "Autonomous Web",
       "execution_type": "browser",
-      "version": "2.5.0",
+      "version": "2.8.0",
       "studio_url": "https://zoth.nullai.tech/tools/cwv-speed-engine/",
       "local_url": "http://127.0.0.1:8128",
       "port": 8128,

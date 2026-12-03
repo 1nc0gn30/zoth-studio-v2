@@ -30,6 +30,7 @@ import {
   compareDiff,
   generateSpeculationRules,
   auditPerformanceBudget,
+  auditThirdParties,
 } from '../../utils/cwvSpeedEngine.js';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
@@ -101,7 +102,8 @@ export default function CwvSpeedEngineGodModeTool() {
     const diff = compareDiff(htmlInput, diffTarget, device);
     const speculation = generateSpeculationRules(htmlInput, 'https://example.com', specAggressiveness);
     const budget = auditPerformanceBudget(htmlInput);
-    return { before, after, transformed, changes, diff, speculation, budget };
+    const thirdParty = auditThirdParties(htmlInput, 'https://example.com');
+    return { before, after, transformed, changes, diff, speculation, budget, thirdParty };
   }, [
     htmlInput,
     device,
@@ -194,7 +196,7 @@ export default function CwvSpeedEngineGodModeTool() {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
           <Chip
             icon={<BoltIcon sx={{ color: `${tk.primaryBtnFg} !important`, fontSize: 16 }} />}
-            label="100% FREE & OPEN ACCESS · v2.6.0"
+            label="100% FREE & OPEN ACCESS · v2.8.0"
             size="small"
             sx={{ bgcolor: tk.primaryBtnBg, color: tk.primaryBtnFg, fontWeight: 800, fontFamily: mono }}
           />
@@ -224,7 +226,7 @@ export default function CwvSpeedEngineGodModeTool() {
       <SovereignBand
         seed="cwv-speed-engine"
         eyebrow="Autonomous Web"
-        caption="CWV Speed Engine v2.6.0"
+        caption="CWV Speed Engine v2.8.0"
         label="CWV Speed Engine — Zoth sovereign visualisation"
       />
 
@@ -394,7 +396,8 @@ export default function CwvSpeedEngineGodModeTool() {
               <Tab label="Transformed HTML" sx={{ fontSize: '0.76rem', fontWeight: 800, minHeight: 44 }} />
               <Tab label="Diff" sx={{ fontSize: '0.76rem', fontWeight: 800, minHeight: 44 }} />
               <Tab label="Speculation" sx={{ fontSize: '0.76rem', fontWeight: 800, minHeight: 44 }} />
-              <Tab label="Budget / LoAF" sx={{ fontSize: '0.76rem', fontWeight: 800, minHeight: 44 }} />
+              <Tab label={`Budget / LoAF`} sx={{ fontSize: '0.76rem', fontWeight: 800, minHeight: 44 }} />
+              <Tab label={`3P Audit (${analysis.thirdParty.distinctOrigins})`} sx={{ fontSize: '0.76rem', fontWeight: 800, minHeight: 44 }} />
             </Tabs>
 
             {/* Tab 0: Diagnostics */}
@@ -617,19 +620,120 @@ export default function CwvSpeedEngineGodModeTool() {
                   {JSON.stringify(analysis.budget.lighthouseBudgetJson, null, 2)}
                 </Box>
                 <Button
-                  variant="contained"
-                  startIcon={<DownloadIcon />}
-                  onClick={() =>
-                    downloadFile(
-                      JSON.stringify(analysis.budget.lighthouseBudgetJson, null, 2),
-                      'budget.json',
-                      'application/json;charset=utf-8',
-                    )
-                  }
-                  sx={{ minHeight: 44, bgcolor: tk.primaryBtnBg, color: tk.primaryBtnFg, fontFamily: mono, fontWeight: 800 }}
-                >
-                  Export Lighthouse budget.json
-                </Button>
+                                    variant="contained"
+                                    startIcon={<DownloadIcon />}
+                                    onClick={() =>
+                                      downloadFile(
+                                        JSON.stringify(analysis.budget.lighthouseBudgetJson, null, 2),
+                                        'budget.json',
+                                        'application/json;charset=utf-8',
+                                      )
+                                    }
+                                    sx={{ minHeight: 44, bgcolor: tk.primaryBtnBg, color: tk.primaryBtnFg, fontFamily: mono, fontWeight: 800 }}
+                                  >
+                                    Export Lighthouse budget.json
+                                  </Button>
+                              </Stack>
+                            )}
+
+            {/* Tab 5: Third-Party & Mixed-Content Inspector */}
+            {activeTab === 5 && (
+              <Stack spacing={1.5} sx={{ flexGrow: 1 }}>
+                <Box sx={{ p: 1.8, borderRadius: 2, bgcolor: tk.subtle, border: `1px solid ${theme.palette.divider}` }}>
+                  <Typography variant="h6" sx={{ fontFamily: mono, fontWeight: 900, mb: 0.5 }}>
+                    3P Origin Score: {analysis.thirdParty.score}/100
+                    <Chip
+                      label={analysis.thirdParty.rating.replace('_', ' ')}
+                      size="small"
+                      sx={{
+                        ml: 1,
+                        height: 22,
+                        fontSize: '0.68rem',
+                        fontFamily: mono,
+                        fontWeight: 800,
+                        bgcolor: metricBg(analysis.thirdParty.rating),
+                        color: metricColor(analysis.thirdParty.rating),
+                        border: `1px solid ${metricColor(analysis.thirdParty.rating)}`,
+                      }}
+                    />
+                  </Typography>
+                  <Grid container spacing={1}>
+                    {[
+                      { dt: 'External Resources', v: analysis.thirdParty.externalCount },
+                      { dt: 'Distinct Origins', v: analysis.thirdParty.distinctOrigins },
+                      { dt: 'Est. Weight', v: `${analysis.thirdParty.weightKb} KB` },
+                      { dt: 'Insecure (HTTP)', v: analysis.thirdParty.insecureCount },
+                      { dt: 'Blocking Origins', v: analysis.thirdParty.blockingOrigins },
+                    ].map((s) => (
+                      <Grid xs={4} sm={2.4} key={s.dt}>
+                        <Box sx={{ p: 1, borderRadius: 1.5, bgcolor: tk.surface, border: `1px solid ${theme.palette.divider}` }}>
+                          <Typography variant="caption" sx={{ fontFamily: mono, fontWeight: 800, display: 'block' }}>
+                            {s.dt}
+                          </Typography>
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              fontFamily: mono,
+                              fontWeight: 900,
+                              color: (s.dt === 'Insecure (HTTP)' || s.dt === 'Blocking Origins') && s.v > 0 ? tk.poor : s.dt === 'Est. Weight' && s.v > 700 ? tk.warn : 'text.primary',
+                            }}
+                          >
+                            {s.v}
+                          </Typography>
+                        </Box>
+                      </Grid>
+                    ))}
+                  </Grid>
+                </Box>
+
+                {analysis.thirdParty.origins.length === 0 ? (
+                  <Box sx={{ p: 2, borderRadius: 2, bgcolor: tk.goodBg, border: `1px solid ${tk.good}` }}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 800, color: tk.good }}>
+                      No external third-party origins detected — all resources are same-origin.
+                    </Typography>
+                  </Box>
+                ) : (
+                  <Stack spacing={1}>
+                    {analysis.thirdParty.origins.map((o) => (
+                      <Box key={o.host} sx={{ p: 1.5, borderRadius: 2, bgcolor: tk.surface, border: `1px solid ${theme.palette.divider}` }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
+                          <Typography variant="subtitle2" sx={{ fontWeight: 800, fontFamily: mono, fontSize: '0.8rem' }}>
+                            {o.host}
+                          </Typography>
+                          <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+                            {o.insecure && (
+                              <Chip label="HTTP" size="small" sx={{ height: 18, fontSize: '0.62rem', fontFamily: mono, fontWeight: 800, bgcolor: tk.poorBg, color: tk.poor, border: `1px solid ${tk.poor}` }} />
+                            )}
+                            {o.blocking && (
+                              <Chip label="BLOCKING" size="small" sx={{ height: 18, fontSize: '0.62rem', fontFamily: mono, fontWeight: 800, bgcolor: tk.warnBg, color: tk.warn, border: `1px solid ${tk.warn}` }} />
+                            )}
+                            {o.kinds.map((k) => (
+                              <Chip key={k} label={k} size="small" sx={{ height: 18, fontSize: '0.62rem', fontFamily: mono, fontWeight: 700 }} />
+                            ))}
+                          </Box>
+                        </Box>
+                        <Typography variant="caption" color="text.secondary" sx={{ fontFamily: mono, display: 'block', mt: 0.5 }}>
+                          {o.count} resource(s) · {o.weightKb} KB
+                        </Typography>
+                      </Box>
+                    ))}
+                  </Stack>
+                )}
+
+                {analysis.thirdParty.issues.length > 0 && (
+                  <Stack spacing={1}>
+                    {analysis.thirdParty.issues.map((iss) => (
+                      <Box key={iss.id} sx={{ p: 1.5, borderRadius: 2, bgcolor: tk.subtle, border: `1px solid ${theme.palette.divider}` }}>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 800, fontSize: '0.82rem', color: iss.severity === 'CRITICAL' ? tk.poor : iss.severity === 'WARNING' ? tk.warn : 'text.primary' }}>
+                          {iss.title} [{iss.severity}]
+                        </Typography>
+                        <Typography variant="caption" sx={{ fontFamily: mono, color: 'text.secondary', display: 'block', mt: 0.5 }}>
+                          {iss.fix}
+                        </Typography>
+                      </Box>
+                    ))}
+                  </Stack>
+                )}
               </Stack>
             )}
           </Paper>

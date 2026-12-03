@@ -8,10 +8,11 @@ import {
   compareDiff,
   generateSpeculationRules,
   auditPerformanceBudget,
+  auditThirdParties,
 } from '../src/utils/cwvSpeedEngine.js';
 
-test('cwvSpeedEngine version is 2.6.0 and default sample contains zero banned hype words', () => {
-  assert.equal(CWV_VERSION, '2.6.0');
+test('cwvSpeedEngine version is 2.8.0 and default sample contains zero banned hype words', () => {
+  assert.equal(CWV_VERSION, '2.8.0');
   assert.ok(!/next-gen|revolutionary|world-class|cutting-edge/i.test(DEFAULT_SAMPLE_HTML));
 });
 
@@ -63,4 +64,54 @@ test('auditPerformanceBudget flags synchronous LoAF blockers and outputs Lightho
   const bud = auditPerformanceBudget(DEFAULT_SAMPLE_HTML);
   assert.equal(bud.loafRisks.length, 2);
   assert.equal(bud.lighthouseBudgetJson[0].path, '/*');
+});
+
+test('auditThirdParties isolates external origins, kinds, and same-origin filtering', () => {
+  const html = `<!DOCTYPE html><html><head>
+    <script src="https://cdn.example.com/analytics-heavy.js"></script>
+    <script src="https://bothird.dom/tag.js" async></script>
+    <link rel="stylesheet" href="/assets/app.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter">
+  </head><body><img src="https://imgs.example.net/x.png"></body></html>`;
+  const r = auditThirdParties(html, 'https://example.com');
+  assert.ok(r.distinctOrigins >= 3); // cdn.example.com, bothird.dom, fonts.googleapis.com, imgs.example.net
+  assert.ok(r.externalCount >= 4);
+  assert.ok(r.origins.every((o) => o.host !== 'example.com')); // same-origin /assets excluded
+  assert.ok(!r.origins.some((o) => o.kinds.includes('stylesheet') && o.host === 'example.com'));
+  assert.ok(r.origins.some((o) => o.host === 'cdn.example.com' && o.kinds.includes('script') && o.blocking));
+  assert.ok(r.origins.some((o) => o.host === 'bothird.dom' && !o.blocking)); // async => non-blocking
+  assert.ok(r.origins.some((o) => o.host === 'imgs.example.net' && o.kinds.includes('image')));
+});
+
+test('auditThirdParties flags insecure http:// mixed content as a CRITICAL issue and penalizes score', () => {
+  const insecureHtml = `<!DOCTYPE html><html><head>
+    <script src="http://trackers.dom/pixel.js"></script>
+  </head><body></body></html>`;
+  const r = auditThirdParties(insecureHtml, 'https://example.com');
+  assert.equal(r.insecureCount, 1);
+  assert.equal(r.insecure[0].host, 'trackers.dom');
+  assert.equal(r.insecure[0].origin, 'http://trackers.dom');
+  assert.ok(r.issues.some((i) => i.id === 'mixed-content' && i.severity === 'CRITICAL'));
+  assert.ok(r.score < 100);
+});
+
+test('auditThirdParties returns a clean 100/100 GOOD report for dependency-free same-origin HTML', () => {
+  const clean = `<!DOCTYPE html><html><head>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head><body><img src="/hero.png" alt="hero" width="1280" height="720"></body></html>`;
+  const r = auditThirdParties(clean, 'https://example.com');
+  assert.equal(r.externalCount, 0);
+  assert.equal(r.distinctOrigins, 0);
+  assert.equal(r.insecureCount, 0);
+  assert.equal(r.score, 100);
+  assert.equal(r.rating, 'GOOD');
+  assert.equal(r.issues.length, 0);
+});
+
+test('auditThirdParties detects Google Fonts by hostname and estimates payload weight', () => {
+  const r = auditThirdParties(DEFAULT_SAMPLE_HTML, 'https://example.com');
+  assert.ok(r.distinctOrigins >= 2); // cdn.example.com + fonts.googleapis.com
+  assert.ok(r.origins.some((o) => o.host === 'fonts.googleapis.com' && o.kinds.includes('font')));
+  assert.ok(r.weightKb > 0);
 });

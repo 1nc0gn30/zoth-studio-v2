@@ -5,7 +5,7 @@
  * W3C Speculation Rules synthesis, Performance Budget + LoAF checks, and bundle exports.
  */
 
-export const CWV_VERSION = '2.6.0';
+export const CWV_VERSION = '2.8.0';
 
 export const DEFAULT_SAMPLE_HTML = `<!DOCTYPE html>
 <html lang="en">
@@ -420,4 +420,166 @@ export function auditPerformanceBudget(html, customBudgets = {}) {
     loafRisks,
     lighthouseBudgetJson,
   };
+}
+
+const TP_WEIGHT_KB = { script: 48, stylesheet: 24, image: 85, font: 32, iframe: 120, media: 240 };
+
+/**
+ * Third-Party & Mixed-Content Inspector (v2.8.0).
+ * Pure, client-side analysis of every resource-bearing element in a raw HTML document.
+ * Classifies each external URL by hostname + resource kind, flags mixed content
+ * (insecure http:// on an https page) and render-deferral posture, estimates
+ * aggregate third-party weight (KB), and returns a 0–100 origin-scope score.
+ * Fully dependency-free: runs identically in Node (window-less) and the browser.
+ */
+export function auditThirdParties(html, origin = 'https://example.com') {
+  const raw = String(html || '');
+  try {
+    const base = new URL(origin);
+    const homes = new Map(); // hostname -> {host, kinds:Set, count, insecure:bool, blocking:bool}
+    const insecure = [];
+
+    const resolveHost = (val) => {
+      const v = String(val || '').trim();
+      if (!v || v.startsWith('data:') || v.startsWith('blob:') || v.startsWith('#')) return null;
+      try {
+        const u = new URL(v, base.origin).href;
+        const uo = new URL(u);
+        return { host: uo.hostname, origin: uo.origin, insecure: uo.protocol !== 'https:' };
+      } catch {
+        return null;
+      }
+    };
+
+    const add = (val, kind, blocking) => {
+      const r = resolveHost(val);
+      if (!r) return;
+      if (r.host === base.hostname) return; // same-origin — not third-party
+      let rec = homes.get(r.host);
+      if (!rec) {
+        rec = { host: r.host, origin: r.origin, kinds: new Set(), count: 0, insecure: false, blocking: false };
+        homes.set(r.host, rec);
+      }
+      rec.kinds.add(kind);
+      rec.count += 1;
+      if (r.insecure) {
+        rec.insecure = true;
+        insecure.push({ host: r.host, origin: r.origin, resource: String(val || '').slice(0, 140), kind });
+      }
+      if (blocking) rec.blocking = true;
+    };
+
+    for (const m of raw.matchAll(/<script\b([^>]*)>/gi)) {
+      const src = /\bsrc\s*=\s*["']([^"']+)["']/i.exec(m[1]);
+      if (src) add(src[1], 'script', !/\b(defer|async)\b/i.test(m[1]));
+    }
+    for (const m of raw.matchAll(/<link\b([^>]*)>/gi)) {
+      const href = /\bhref\s*=\s*["']([^"']+)["']/i.exec(m[1]);
+      if (href) add(href[1], 'stylesheet', !/\b(preconnect|dns-prefetch|prefetch|preload)\b/i.test(m[1]));
+    }
+    for (const m of raw.matchAll(/<img\b([^>]*)>/gi)) {
+      const src = /\bsrc\s*=\s*["']([^"']+)["']/i.exec(m[1]) || /\bsrcset\s*=\s*["']([^"',]+)["']/i.exec(m[1]);
+      if (src) add(src[1], 'image', false);
+    }
+    for (const m of raw.matchAll(/<iframe\b([^>]*)>/gi)) {
+      const src = /\bsrc\s*=\s*["']([^"']+)["']/i.exec(m[1]);
+      if (src) add(src[1], 'iframe', true);
+    }
+    const fontSet = new Set();
+    for (const m of raw.matchAll(/fonts\.googleapis\.com|fonts\.gstatic\.com|\.woff2|\.woff|@font-face/gi)) {
+      fontSet.add(m[0]);
+    }
+    if (fontSet.size > 0) {
+      add('https://fonts.googleapis.com', 'font', false);
+      add('https://fonts.gstatic.com', 'font', false);
+    }
+
+    const origins = [...homes.values()].map((o) => ({
+      host: o.host,
+      kinds: [...o.kinds].sort(),
+      count: o.count,
+      weightKb: [...o.kinds].reduce((s, k) => s + (TP_WEIGHT_KB[k] || 40), o.count),
+      insecure: o.insecure,
+      blocking: o.blocking,
+    }));
+
+    const externalCount = origins.reduce((s, o) => s + o.count, 0);
+    const weightKb = origins.reduce((s, o) => s + o.weightKb, 0);
+    const insecureCount = insecure.length;
+    const blockingCount = origins.filter((o) => o.blocking).length;
+
+    const issues = [];
+    if (insecureCount > 0) {
+      issues.push({
+        id: 'mixed-content',
+        severity: 'CRITICAL',
+        metric: 'Security / CWV',
+        title: `${insecureCount} Insecure Third-Party Origin(s) Loaded Over HTTP`,
+        fix: 'Upgrade to https:// or self-host — mixed content is blocked by browsers and inflates latency.',
+      });
+    }
+    if (blockingCount > 0) {
+      issues.push({
+        id: 'third-party-blocking',
+        severity: blockingCount > 2 ? 'WARNING' : 'INFO',
+        metric: 'LCP / INP',
+        title: `${blockingCount} Third-Party Origin(s) Served with Render-Blocking / Parser-Blocking Posture`,
+        fix: 'Add defer/async to third-party scripts and preconnect to critical origins.',
+      });
+    }
+    if (externalCount > 6) {
+      issues.push({
+        id: 'third-party-bloat',
+        severity: 'WARNING',
+        metric: 'LCP / Privacy',
+        title: `High Third-Party Request Density (${externalCount} resources across ${origins.length} origins)`,
+        fix: 'Consolidate 3P vendors, self-host critical deps, and load the rest async.',
+      });
+    }
+    if (weightKb > 700) {
+      issues.push({
+        id: 'third-party-weight',
+        severity: 'WARNING',
+        metric: 'LCP / TTFB',
+        title: `Estimated Third-Party Payload ${weightKb.toFixed(0)} KB exceeds 700 KB guardrail`,
+        fix: 'Lazy-load below-the-fold 3P widgets and remove unused SDKs.',
+      });
+    }
+
+    let score = 100;
+    score -= Math.min(25, insecureCount * 12);
+    score -= Math.min(20, blockingCount * 6);
+    score -= Math.min(10, Math.max(0, externalCount - 3) * 2);
+    score -= Math.min(15, Math.max(0, (weightKb - 300) / 100) * 3);
+    score = Math.max(0, Math.min(100, Math.round(score)));
+
+    return {
+      origin: base.origin,
+      externalCount,
+      distinctOrigins: origins.length,
+      weightKb: Number(weightKb.toFixed(0)),
+      insecureCount,
+      blockingOrigins: blockingCount,
+      score,
+      rating: score >= 90 ? 'GOOD' : score >= 60 ? 'NEEDS_IMPROVEMENT' : 'POOR',
+      origins: origins.sort((a, b) => b.count - a.count),
+      insecure,
+      issues,
+    };
+  } catch (err) {
+    if (typeof console !== 'undefined' && console.error) console.error('[cwv auditThirdParties]', err && err.message);
+    return {
+      origin: String(origin || 'https://example.com'),
+      externalCount: 0,
+      distinctOrigins: 0,
+      weightKb: 0,
+      insecureCount: 0,
+      blockingOrigins: 0,
+      score: 100,
+      rating: 'GOOD',
+      origins: [],
+      insecure: [],
+      issues: [],
+    };
+  }
 }

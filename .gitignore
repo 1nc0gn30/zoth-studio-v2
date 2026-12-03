@@ -47,3 +47,6 @@ docs/agent_mock.db
 
 # Layer E evidence screenshots — regenerable; the verdict JSONL is what is tracked
 docs/shots-*/
+shots/
+shots-*/
+.verify/
