@@ -30,6 +30,7 @@ import {
   verifyHmacJwt,
   verifyAsymmetricJwt,
   generateEs256KeypairAndSign,
+  generateRsaKeypairAndSign,
   createEs256DpopProof,
   verifyEs256DpopProof,
   crackHmacWeakSecret,
@@ -132,6 +133,8 @@ export function JwtInspectorGodModeTool() {
   const [jwtInput, setJwtInput] = useState(SAMPLE_TOKENS[0].token);
   const [hmacSecret, setHmacSecret] = useState(SAMPLE_TOKENS[0].secret);
   const [mintAlg, setMintAlg] = useState('HS256');
+  const [rsaAlg, setRsaAlg] = useState('RS256');
+  const [generatingRsa, setGeneratingRsa] = useState(false);
   const [jwkInput, setJwkInput] = useState('');
   const [sigStatus, setSigStatus] = useState({
     state: 'info',
@@ -239,6 +242,30 @@ export function JwtInspectorGodModeTool() {
     setJwtInput(token);
     setJwkInput(JSON.stringify(publicJwk, null, 2));
     setSigStatus({ state: 'success', text: `✔ Generated ephemeral ECDSA P-256 keypair (jkt: ${thumbprint}) & signed ES256 JWT.` });
+  };
+
+  const handleGenerateRsa = async () => {
+    setGeneratingRsa(true);
+    try {
+      const now = Math.floor(Date.now() / 1000);
+      const { token, publicJwk, thumbprint, algorithm, modulusLength } = await generateRsaKeypairAndSign(
+        {
+          sub: 'operator_rsa',
+          iss: 'https://auth.nullai.tech',
+          role: 'auditor',
+          iat: now,
+          exp: now + 86400,
+        },
+        { alg: rsaAlg }
+      );
+      setJwtInput(token);
+      setJwkInput(JSON.stringify(publicJwk, null, 2));
+      setSigStatus({ state: 'success', text: `✔ Generated ${modulusLength}-bit RSA keypair & signed ${algorithm} JWT (jkt: ${thumbprint}).` });
+    } catch (e) {
+      setSigStatus({ state: 'error', text: `✘ RSA mint failed: ${e.message}` });
+    } finally {
+      setGeneratingRsa(false);
+    }
   };
 
   const handleTamper = async (attackType) => {
@@ -762,6 +789,26 @@ export function JwtInspectorGodModeTool() {
                     >
                       GENERATE ES256 &amp; SIGN
                     </Button>
+                    <Button
+                      variant="outlined"
+                      onClick={handleGenerateRsa}
+                      startIcon={<KeyIcon />}
+                      disabled={generatingRsa}
+                      sx={{ minHeight: 44, borderColor: palette.gold, color: palette.gold, fontWeight: 700, fontFamily: mono }}
+                    >
+                      {generatingRsa ? 'MINTING RSA…' : `MINT ${rsaAlg} & SIGN`}
+                    </Button>
+                    <FormControl size="small" variant="outlined" sx={{ minWidth: 130 }}>
+                      <Select
+                        value={rsaAlg}
+                        onChange={(e) => setRsaAlg(e.target.value)}
+                        sx={{ minHeight: 44, fontFamily: mono, fontSize: '0.78rem', color: palette.gold, '& .MuiOutlinedInput-notchedOutline': { borderColor: palette.gold } }}
+                      >
+                        <MenuItem value="RS256">RS256 (SHA-256)</MenuItem>
+                        <MenuItem value="RS384">RS384 (SHA-384)</MenuItem>
+                        <MenuItem value="RS512">RS512 (SHA-512)</MenuItem>
+                      </Select>
+                    </FormControl>
                   </Stack>
                   <Alert
                     severity={sigStatus.state}

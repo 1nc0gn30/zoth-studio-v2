@@ -16,6 +16,7 @@ import {
   verifyHmacJwt,
   verifyAsymmetricJwt,
   generateEs256KeypairAndSign,
+  generateRsaKeypairAndSign,
   createEs256DpopProof,
   verifyEs256DpopProof,
   crackHmacWeakSecret,
@@ -35,7 +36,7 @@ test('engine mirror byte-identical to browser src/utils/jwtInspectorEngine.js', 
   const browserSrc = fs.readFileSync(path.join(rootDir, 'src', 'utils', 'jwtInspectorEngine.js'));
   const serverSrc = fs.readFileSync(path.join(rootDir, 'server', 'jwt-inspector-engine.mjs'));
   assert.equal(Buffer.compare(browserSrc, serverSrc), 0);
-  assert.equal(JWT_ENGINE_VERSION, '2.6.0');
+  assert.equal(JWT_ENGINE_VERSION, '2.7.0');
 });
 
 test('Base64URL JSON roundtrip and Shannon entropy calculation', () => {
@@ -183,4 +184,41 @@ test('Token lifetime analysis: active, expiring-soon, not-yet-valid, and expirat
   assert.equal(hms(3600), '01:00:00');
   assert.equal(compact(31557600), '365d 6h');
   assert.equal(compact(120), '2m 0s');
+});
+
+test('generateRsaKeypairAndSign mints self-verifiable RS256/384/512 JWTs via Web Crypto', async () => {
+  const payload = { sub: 'operator_rsa', iss: 'https://auth.nullai.tech', role: 'auditor', exp: 1893456000 };
+
+  for (const alg of ['RS256', 'RS384', 'RS512']) {
+    const { token, publicJwk, thumbprint, algorithm, modulusLength } = await generateRsaKeypairAndSign(payload, { alg });
+    assert.equal(token.split('.').length, 3);
+    assert.equal(publicJwk.kty, 'RSA');
+    assert.equal(publicJwk.alg, alg);
+    assert.equal(algorithm, alg);
+    assert.equal(modulusLength, 2048);
+    assert.equal(thumbprint.length, 43); // SHA-256 thumbprint is 32 bytes -> 43 base64url chars
+    // Thumbprint must recompute deterministically from the public JWK.
+    const recomputed = await (await import('../server/jwt-inspector-engine.mjs')).computeJwkThumbprint(publicJwk);
+    assert.equal(recomputed, thumbprint);
+    // Self round-trip: verify signature with the exported public JWK only.
+    const res = await verifyAsymmetricJwt(token, publicJwk);
+    assert.equal(res.valid, true, `${alg} self-verified`);
+    assert.equal(res.algorithm, alg);
+    // Local lint still parses the minted token cleanly.
+    const lint = lintJwtSecurity(token);
+    assert.equal(lint.parsed.isValidFormat, true);
+    assert.equal(lint.parsed.algorithm, alg);
+  }
+});
+
+test('generateRsaKeypairAndSign rejects irrelevant algs and sign-tampers are detected', async () => {
+  await assert.rejects(() => generateRsaKeypairAndSign({}, { alg: 'HS256' }), /supports RS256\/RS384\/RS512/);
+  await assert.rejects(() => generateRsaKeypairAndSign({}, { alg: 'none' }), /supports RS256\/RS384\/RS512/);
+
+  const { token, publicJwk } = await generateRsaKeypairAndSign({ sub: 'a', exp: 1893456000 });
+  const [h, p, sig] = token.split('.');
+  const flipCharAt = (s, i) => (s[i] === 'A' ? 'B' : 'A');
+  const tampered = `${h}.${p}.${flipCharAt(sig, 4) + sig.slice(5)}`;
+  const res = await verifyAsymmetricJwt(tampered, publicJwk);
+  assert.equal(res.valid, false);
 });

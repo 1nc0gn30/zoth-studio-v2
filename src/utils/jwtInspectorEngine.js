@@ -6,7 +6,7 @@
  * Zero external dependencies. Uses standard Web Crypto (globalThis.crypto.subtle).
  */
 
-export const JWT_ENGINE_VERSION = '2.6.0';
+export const JWT_ENGINE_VERSION = '2.7.0';
 
 export const WEAK_HMAC_SECRETS = [
   'secret', 'password', 'password123', '123456', '12345678', 'admin', 'jwt', 'key', 'root',
@@ -447,6 +447,33 @@ export async function generateEs256KeypairAndSign(payload, headerExtra = {}) {
   const token = `${hB64}.${pB64}.${bytesToBase64Url(sigBuf)}`;
   const thumbprint = await computeJwkThumbprint(publicJwk);
   return { token, publicJwk, thumbprint };
+}
+
+export async function generateRsaKeypairAndSign(payload, options = {}) {
+  const alg = String(options.alg || 'RS256').toUpperCase();
+  if (!['RS256', 'RS384', 'RS512'].includes(alg)) {
+    throw new Error(`generateRsaKeypairAndSign supports RS256/RS384/RS512; got ${alg}.`);
+  }
+  const hash = alg === 'RS384' ? 'SHA-384' : alg === 'RS512' ? 'SHA-512' : 'SHA-256';
+  const modulusLength = Number(options.modulusLength || 2048);
+  const kp = await getSubtle().generateKey(
+    { name: 'RSASSA-PKCS1-v1_5', modulusLength, publicExponent: new Uint8Array([1, 0, 1]), hash },
+    true,
+    ['sign', 'verify']
+  );
+  const rawPub = await getSubtle().exportKey('jwk', kp.publicKey);
+  const publicJwk = { kty: 'RSA', n: rawPub.n, e: rawPub.e, alg, use: 'sig' };
+  const header = { alg, typ: 'JWT', ...(options.headerExtra || {}) };
+  const hB64 = base64UrlEncodeJson(header);
+  const pB64 = base64UrlEncodeJson(payload);
+  const sigBuf = await getSubtle().sign(
+    { name: 'RSASSA-PKCS1-v1_5' },
+    kp.privateKey,
+    new TextEncoder().encode(`${hB64}.${pB64}`)
+  );
+  const token = `${hB64}.${pB64}.${bytesToBase64Url(sigBuf)}`;
+  const thumbprint = await computeJwkThumbprint(publicJwk);
+  return { token, publicJwk, thumbprint, algorithm: alg, modulusLength };
 }
 
 export async function computeJwkThumbprint(jwk) {

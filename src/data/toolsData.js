@@ -255,8 +255,8 @@ export const microTools = [
     priceCents: 0,
     stripeUrl: 'https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X',
     pricing: '100% Free & Open-Access',
-    description: 'Zero-egress JWT decoder, HS256/384/512 & RS256/ES256 JWK verifier, 1,954-word HMAC dictionary cracker, RFC 9449 ECDSA P-256 DPoP studio, CVE linter, and 11-tool MCP server.',
-    version: '2.6.0',
+    description: 'Zero-egress JWT decoder, HS256/384/512 & RS256/ES256 JWK verifier, 1,954-word HMAC dictionary cracker, RFC 9449 ECDSA P-256 DPoP studio, on-device RS256/384/512 RSA keypair minting + signing via Web Crypto, CVE linter, and 11-tool MCP server.',
+    version: '2.7.0',
     pull: 'git clone https://github.com/1nc0gn30/jwt-inspector-guard.git && cd jwt-inspector-guard && python3 server.py',
   },
   {
