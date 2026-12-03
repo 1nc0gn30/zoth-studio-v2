@@ -31,7 +31,7 @@ test('parseNotesDeepLink validates left and right tab ranges with safe defaults'
   assert.deepEqual(parseNotesDeepLink('?left=9&right=9'), { left: 0, right: 0 });
   assert.deepEqual(parseNotesDeepLink(''), { left: 0, right: 0 });
   assert.deepEqual([...NOTES_LEFT_TABS], [0, 1]);
-  assert.deepEqual([...NOTES_RIGHT_TABS], [0, 1, 2, 3]);
+  assert.deepEqual([...NOTES_RIGHT_TABS], [0, 1, 2, 3, 4]);
 });
 
 test('buildNotesDeepLink emits only non-default validated params', () => {

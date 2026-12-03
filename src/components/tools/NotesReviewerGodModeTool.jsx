@@ -1,6 +1,16 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { parseNotesDeepLink, buildNotesDeepLink } from '../../utils/notesDeepLink';
 import {
+  extractHeadings,
+  extractTasks,
+  extractLinks,
+  reviewNotes,
+  diffLines,
+  buildActionIntel,
+  dueLabel,
+  DUE_STATUS,
+} from '../../utils/notesEngine';
+import {
   Box,
   Typography,
   Paper,
@@ -15,6 +25,7 @@ import {
 import { useTheme } from '@mui/material/styles';
 import DescriptionIcon from '@mui/icons-material/Description';
 import FactCheckIcon from '@mui/icons-material/FactCheck';
+import RadarIcon from '@mui/icons-material/Radar';
 import DifferenceIcon from '@mui/icons-material/Difference';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import CheckIcon from '@mui/icons-material/Check';
@@ -23,7 +34,6 @@ import SovereignBand from '../sovereign/SovereignBand.jsx';
 import { SovereignEyebrow } from '../sovereign/typography.jsx';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
-const HYPE_RE = /\b(revolutionary|game-?changer|world-?class|blazingly|cutting-?edge|next-?gen|groundbreaking|disruptive|10x|100x|ultra-)\b/i;
 
 const DEFAULT_NOTES = `# Fleet Sync — 2026-11-28
 
@@ -33,8 +43,9 @@ const DEFAULT_NOTES = `# Fleet Sync — 2026-11-28
 
 ## Action items
 - [x] Rebuild showcase data and deploy to Netlify
-- [ ] Sync the nexus-3d audit fix to /opt and chroot copies
-- [ ] Draft #062 workstation plan
+- [ ] P0: Sync nexus-3d audit fix to /opt + chroot copies due: 2026-12-04 @neal
+- [ ] P1: Draft #062 workstation plan due: 2026-12-07 @muse
+- [ ] P2: Update notes-reviewer garden docs by 2026-12-12 @antigravity
 
 ## Links
 - [Whiteboard audits](https://zoth-whiteboard-audits.netlify.app)
@@ -53,8 +64,8 @@ const DEFAULT_REVISION = `# Fleet Sync — 2026-11-28 (revised)
 
 ## Action items
 - [x] Rebuild showcase data and deploy to Netlify
-- [x] Sync the nexus-3d audit fix to /opt and chroot copies
-- [ ] Draft #063 tool scope
+- [x] Sync nexus-3d audit fix to /opt and chroot copies due: 2026-12-04 @neal
+- [ ] P1: Draft #062 workstation plan due: 2026-12-07 @muse
 
 ## Links
 - [Whiteboard audits](https://zoth-whiteboard-audits.netlify.app)
@@ -63,80 +74,6 @@ const DEFAULT_REVISION = `# Fleet Sync — 2026-11-28 (revised)
 curl -s http://127.0.0.1:8799/health | jq .agy_health
 \`\`\`
 `;
-
-function extractHeadings(md) {
-  return md
-    .split('\n')
-    .map((line) => (/^(#{1,6})\s+(.+?)\s*$/.exec(line) || null))
-    .filter(Boolean)
-    .map((m) => ({ level: m[1].length, text: m[2].trim() }));
-}
-
-function extractTasks(md) {
-  return md
-    .split('\n')
-    .map((line) => (/^\s*[-*]\s+\[( |x|X)\]\s+(.+?)\s*$/.exec(line) || null))
-    .filter(Boolean)
-    .map((m) => ({ done: m[1].toLowerCase() === 'x', text: m[2].trim() }));
-}
-
-function extractLinks(md) {
-  const out = [];
-  const re = /\[([^\]]+)\]\(([^)\s]+)\)/g;
-  let m;
-  while ((m = re.exec(md)) !== null) out.push({ text: m[1].trim(), url: m[2].trim() });
-  return out;
-}
-
-function countFencedBlocks(md) {
-  const fences = (md.match(/```/g) || []).length;
-  return { fences, balanced: fences % 2 === 0, blocks: Math.floor(fences / 2) };
-}
-
-function reviewNotes(md) {
-  const words = md.split(/\s+/).filter(Boolean).length;
-  const headings = extractHeadings(md);
-  const tasks = extractTasks(md);
-  const links = extractLinks(md);
-  const fenced = countFencedBlocks(md);
-  const hype = md.match(new RegExp(HYPE_RE.source, 'gi')) || [];
-  const hasNext = /(next|todo|follow-?up|action item)/i.test(md);
-  const checks = [
-    { id: 'title', label: headings.some((h) => h.level === 1) ? 'Has H1 title' : 'Missing H1 title', pass: headings.some((h) => h.level === 1) },
-    { id: 'tasks', label: tasks.length > 0 ? `${tasks.length} action items (${tasks.filter((t) => t.done).length} done)` : 'No action items', pass: tasks.length > 0 },
-    { id: 'links', label: links.length > 0 ? `${links.length} links, all well-formed` : 'No links found', pass: links.every((l) => /^(https?:\/\/|\/)/.test(l.url)) },
-    { id: 'fenced', label: fenced.balanced ? `${fenced.blocks} fenced blocks, balanced` : 'Unbalanced code fences', pass: fenced.balanced },
-    { id: 'hype', label: hype.length === 0 ? 'Zero hype adjectives' : `Hype found: ${[...new Set(hype.map((h) => h.toLowerCase()))].join(', ')}`, pass: hype.length === 0 },
-    { id: 'next', label: hasNext ? 'Next steps referenced' : 'No next steps referenced', pass: hasNext },
-    { id: 'length', label: words >= 30 ? `${words} words` : `Only ${words} words (thin)`, pass: words >= 30 },
-  ];
-  const score = Math.round((checks.filter((c) => c.pass).length / checks.length) * 100);
-  return { words, headings, tasks, links, fenced, checks, score };
-}
-
-function diffLines(a, b) {
-  const A = a.split('\n');
-  const B = b.split('\n');
-  const m = A.length;
-  const n = B.length;
-  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
-  for (let i = m - 1; i >= 0; i -= 1) {
-    for (let j = n - 1; j >= 0; j -= 1) {
-      dp[i][j] = A[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
-    }
-  }
-  const rows = [];
-  let i = 0;
-  let j = 0;
-  while (i < m && j < n) {
-    if (A[i] === B[j]) { rows.push({ type: 'same', text: A[i] }); i += 1; j += 1; }
-    else if (dp[i + 1][j] >= dp[i][j + 1]) { rows.push({ type: 'del', text: A[i] }); i += 1; }
-    else { rows.push({ type: 'add', text: B[j] }); j += 1; }
-  }
-  while (i < m) { rows.push({ type: 'del', text: A[i] }); i += 1; }
-  while (j < n) { rows.push({ type: 'add', text: B[j] }); j += 1; }
-  return rows;
-}
 
 export default function NotesReviewerGodModeTool() {
   const theme = useTheme();
@@ -180,10 +117,15 @@ export default function NotesReviewerGodModeTool() {
   const diff = useMemo(() => diffLines(sourceMd, revisionMd), [sourceMd, revisionMd]);
   const added = diff.filter((r) => r.type === 'add').length;
   const removed = diff.filter((r) => r.type === 'del').length;
+  const intel = useMemo(() => buildActionIntel(sourceMd, new Date()), [sourceMd]);
+  const openIntel = intel.items.filter((it) => !it.done);
+  const intelFlag = intel.stats.overdue > 0
+    ? `⛨ ${intel.stats.overdue}`
+    : intel.stats.dueToday > 0 ? `◈ ${intel.stats.dueToday}` : `${intel.stats.open}`;
 
   const exportBundle = useMemo(() => JSON.stringify(
     {
-      generator: 'Notes Reviewer v1.0.1',
+      generator: 'Notes Reviewer v1.1.0',
       synthesisScore: review.score,
       words: review.words,
       outline: review.headings,
@@ -191,6 +133,13 @@ export default function NotesReviewerGodModeTool() {
       links: review.links,
       checks: review.checks.map((c) => ({ id: c.id, label: c.label, pass: c.pass })),
       consensusDiff: { addedLines: added, removedLines: removed },
+      actionIntel: {
+        stats: intel.stats,
+        items: intel.items.map((it) => ({
+          text: it.text, done: it.done, priority: it.priority, owner: it.owner,
+          deadline: { iso: it.deadline.iso, status: it.deadline.status },
+        })),
+      },
     },
     null,
     2,
@@ -298,6 +247,7 @@ export default function NotesReviewerGodModeTool() {
               <Tab label={`Extract (${review.headings.length + review.tasks.length + review.links.length})`} sx={{ fontSize: '0.76rem', fontWeight: 800, minHeight: 36 }} />
               <Tab label={`Review (${review.score})`} sx={{ fontSize: '0.76rem', fontWeight: 800, minHeight: 36 }} />
               <Tab label={`Diff (+${added}/-${removed})`} sx={{ fontSize: '0.76rem', fontWeight: 800, minHeight: 36 }} />
+              <Tab label={`Intel ${intelFlag}`} sx={{ fontSize: '0.76rem', fontWeight: 800, minHeight: 36 }} />
               <Tab label="JSON" sx={{ fontSize: '0.76rem', fontWeight: 800, minHeight: 36 }} />
             </Tabs>
 
@@ -369,7 +319,7 @@ export default function NotesReviewerGodModeTool() {
               </Box>
             )}
 
-            {rightTab === 3 && (
+            {rightTab === 4 && (
               <Box
                 component="pre"
                 sx={{
@@ -378,6 +328,64 @@ export default function NotesReviewerGodModeTool() {
                 }}
               >
                 {exportBundle}
+              </Box>
+            )}
+
+            {rightTab === 3 && (
+              <Box sx={{ flexGrow: 1, maxHeight: 380, overflowY: 'auto', pr: 0.5 }}>
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1, mb: 1.5 }}>
+                  {[
+                    { k: 'Open', v: intel.stats.open, c: '#E5E7EB' },
+                    { k: 'Overdue', v: intel.stats.overdue, c: intel.stats.overdue > 0 ? '#F87171' : '#34D399' },
+                    { k: 'Due Today', v: intel.stats.dueToday, c: intel.stats.dueToday > 0 ? '#FBBF24' : '#E5E7EB' },
+                    { k: 'Scheduled', v: intel.stats.upcoming, c: '#38BDF8' },
+                  ].map((s) => (
+                    <Box key={s.k} sx={{ border: '1px solid rgba(255,255,255,0.12)', borderRadius: 2, p: 1, textAlign: 'center' }}>
+                      <Typography variant="h6" sx={{ fontFamily: mono, fontWeight: 900, color: s.c, lineHeight: 1.2 }}>
+                        {s.v}
+                      </Typography>
+                      <Typography variant="caption" sx={{ fontFamily: mono, color: 'text.secondary' }}>{s.k}</Typography>
+                    </Box>
+                  ))}
+                </Box>
+                <Typography variant="caption" sx={{ fontFamily: mono, fontWeight: 800, color: '#D4AF37' }}>DUE RADAR · RANKED (P0 → P2, open first)</Typography>
+                {openIntel.length === 0 && (
+                  <Typography variant="body2" sx={{ mt: 1 }}>
+                    No open action items. Parse `P0/P1/P2`, `due: 2026-12-05`, `@owner` from any `- [ ]` line to light this up.
+                  </Typography>
+                )}
+                {openIntel.map((it, idx) => (
+                  <Box key={idx} sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 0.5, borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                    <Box
+                      sx={{
+                        width: 18, height: 18, borderRadius: '50%', flex: '0 0 auto',
+                        bgcolor: it.deadline.status === DUE_STATUS.OVERDUE ? '#EF4444'
+                          : it.deadline.status === DUE_STATUS.TODAY ? '#F59E0B'
+                          : it.priority === 'P0' ? '#D4AF37'
+                          : it.priority === 'P1' ? '#38BDF8'
+                          : 'rgba(255,255,255,0.15)',
+                      }}
+                      aria-hidden="true"
+                    />
+                    <Typography variant="body2" sx={{ fontSize: '0.78rem', flex: '1 1 auto', fontFamily: mono }}>
+                      {it.priority ? `${it.priority} · ` : ''}{it.text}
+                    </Typography>
+                    {it.owner && (
+                      <Chip size="small" label={`@${it.owner}`} sx={{ fontFamily: mono, fontSize: '0.62rem', bgcolor: 'rgba(212,175,55,0.12)', color: '#D4AF37' }} />
+                    )}
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        fontFamily: mono, fontWeight: 800, textAlign: 'right', flex: '0 0 auto',
+                        color: it.deadline.status === DUE_STATUS.OVERDUE ? '#F87171'
+                          : it.deadline.status === DUE_STATUS.TODAY ? '#FBBF24'
+                          : it.deadline.iso ? '#38BDF8' : 'text.secondary',
+                      }}
+                    >
+                      {it.deadline.iso ? `${dueLabel(it.deadline.status)} ${it.deadline.iso.slice(5)}` : dueLabel(it.deadline.status)}
+                    </Typography>
+                  </Box>
+                ))}
               </Box>
             )}
 

@@ -113,9 +113,9 @@ export const workstations = [
     path: "/workstations/notes-reviewer",
     band: "Observe",
     type: "cockpit",
-    version: "1.0.0",
+    version: "1.1.0",
     pullCommand: "zoth open notes-reviewer",
-    description: "Multi-agent markdown knowledge extraction, synthesis review, and consensus diffs.",
+    description: "Multi-agent markdown knowledge extraction, synthesis review, consensus diffs, and action-intelligence due-radar (deadline/priority/owner).",
     alsoInApp: "/workstations/notes-reviewer"
   },
   {

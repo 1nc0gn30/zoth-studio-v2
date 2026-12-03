@@ -8,7 +8,7 @@
 
 export const NOTES_DEEP_LINK_VERSION = '1.0.1';
 export const NOTES_LEFT_TABS = Object.freeze([0, 1]);
-export const NOTES_RIGHT_TABS = Object.freeze([0, 1, 2, 3]);
+export const NOTES_RIGHT_TABS = Object.freeze([0, 1, 2, 3, 4]);
 
 export function parseNotesDeepLink(search) {
   const out = { left: 0, right: 0 };

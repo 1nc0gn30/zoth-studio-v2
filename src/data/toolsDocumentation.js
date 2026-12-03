@@ -4731,12 +4731,12 @@ export const toolsDocumentation = {
       ]
   },
   "notes-reviewer": {
-      "whyUse": "Zoth Visual Notes & Agent Reviewer (v1.0.0) gives engineers a deterministic, zero-egress workstation for turning raw fleet markdown into an outline, action-item ledger, link inventory, 7-point synthesis review, and A/B consensus diff — entirely in the browser over 127.0.0.1:3000.",
-      "problemSolved": "Fleet notes rot into untracked decisions: buried action items, malformed links, unbalanced code fences, and unreviewed revisions. Notes Reviewer extracts headings, tasks, and links, scores synthesis quality, and renders a line-level consensus diff without any note ever leaving the loopback workstation.",
-      "architecture": "Pure client-side Studio workstation (NotesReviewerGodModeTool.jsx): zero-dependency outline/task/link extractors, 7-check synthesis scorer, and LCS line diff, all computed in React useMemo. No backend, no Studio API calls, no network egress — clipboard and file download only.",
+      "whyUse": "Zoth Visual Notes & Agent Reviewer (v1.1.0) gives engineers a deterministic, zero-egress workstation for turning raw fleet markdown into an outline, action-item ledger, link inventory, 7-point synthesis review, A/B consensus diff, and an action-intelligence due-radar — entirely in the browser over 127.0.0.1:3000.",
+      "problemSolved": "Fleet notes rot into untracked decisions: buried action items, malformed links, unbalanced code fences, and unreviewed revisions. Notes Reviewer extracts headings, tasks, and links, scores synthesis quality, renders a line-level consensus diff, and surfaces what is overdue / due today / who owns what — all without any note ever leaving the loopback workstation.",
+      "architecture": "Pure client-side Studio workstation (NotesReviewerGodModeTool.jsx) backed by the notesEngine module: zero-dependency outline/task/link extractors, 7-check synthesis scorer, LCS line diff, and a new action-intelligence layer (parsePriority / parseOwner / parseDeadline / deadlineStatus / buildActionIntel) all computed in React useMemo. No backend, no Studio API calls, no network egress — clipboard and file download only.",
       "aiAgentProtocol": {
           "mcpTool": "None — fully client-side (paste notes into /workstations/notes-reviewer)",
-          "description": "Deterministic markdown extraction, synthesis review, and consensus diff over 127.0.0.1:3000 with no data leaving the browser.",
+          "description": "Deterministic markdown extraction, synthesis review, consensus diff, and action-intelligence due-radar over 127.0.0.1:3000 with no data leaving the browser.",
           "cliExample": "zoth open notes-reviewer --json",
           "inputSchema": {
               "type": "object",
@@ -4749,7 +4749,8 @@ export const toolsDocumentation = {
               "synthesisScore": "number",
               "outline": "array",
               "actionItems": "array",
-              "consensusDiff": "object"
+              "consensusDiff": "object",
+              "actionIntel": "object"
           }
       },
       "quickstart": [
@@ -4763,7 +4764,8 @@ export const toolsDocumentation = {
           "Markdown Knowledge Extraction — Headings outline, check-box action ledger with done counts, link inventory, fenced-block and word telemetry.",
           "7-Point Synthesis Review — H1 presence, action items, link well-formedness, balanced fences, zero hype adjectives, next-step references, and note depth with a live 0-100 score.",
           "A/B Consensus Diff — LCS line-level added/removed rendering between source and revision with live counts.",
-          "Copy & Download Review Bundle — One-click clipboard copy plus notes-review.json download; nothing is transmitted anywhere."
+          "Action-Intelligence Due Radar — Parses P0/P1/P2 priority, @owner handles, and due:/by:/⏰ deadlines from any `- [ ]` task; buckets overdue / due-today / scheduled; ranks open work P0→P2 by nearest deadline with color-coded status tiles and owner chips.",
+          "Copy & Download Review Bundle — One-click clipboard copy plus notes-review.json download (now including actionIntel); nothing is transmitted anywhere."
       ]
   }
 };
