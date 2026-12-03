@@ -30,6 +30,7 @@ import DownloadIcon from '@mui/icons-material/Download';
 import SyncIcon from '@mui/icons-material/Sync';
 import SovereignBand from '../sovereign/SovereignBand.jsx';
 import { SovereignEyebrow } from '../sovereign/typography.jsx';
+import { lintJsonLd, AEO_INTEGRITY_VERSION } from '../../utils/aeoGraphIntegrity.js';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
 const headingSans = '"Space Grotesk", "Inter", system-ui, -apple-system, sans-serif';
@@ -121,6 +122,8 @@ export default function AeoGraphEngineGodModeTool() {
   const [autoAgent, setAutoAgent] = useState('agy_bridge');
   const [autoLoading, setAutoLoading] = useState(false);
   const [autoResult, setAutoResult] = useState(null);
+  const [lintSource, setLintSource] = useState('');
+  const [lintPaste, setLintPaste] = useState(false);
 
   const canvasRef = useRef(null);
 
@@ -382,6 +385,16 @@ export default function AeoGraphEngineGodModeTool() {
       ],
     };
   }, [profile, compiledGraph, includeSpeakable, includeBreadcrumb]);
+
+  // Graph Integrity Inspector — lints the live compiledGraph AND any pasted JSON-LD.
+  const integrityReport = useMemo(() => {
+    const target = lintPaste && lintSource.trim()
+      ? lintSource
+      : (typeof compiledGraph === 'object' && compiledGraph
+        ? JSON.stringify(compiledGraph)
+        : '');
+    return lintJsonLd(target);
+  }, [compiledGraph, lintSource, lintPaste]);
 
   const validateOnLocalDaemon = async () => {
     try {
@@ -987,6 +1000,115 @@ export default function AeoGraphEngineGodModeTool() {
                 </Typography>
               </Box>
             )}
+
+            {/* Graph Integrity Inspector (client-side JSON-LD linter) */}
+            <Box
+              sx={{
+                borderRadius: 2,
+                bgcolor: palette.cardBg,
+                border: `1px solid ${
+                  integrityReport.code === 'error'
+                    ? (isDark ? 'rgba(251,113,133,0.4)' : 'rgba(185,28,28,0.35)')
+                    : integrityReport.code === 'warn'
+                      ? (isDark ? 'rgba(251,191,36,0.4)' : 'rgba(146,64,14,0.35)')
+                      : (isDark ? 'rgba(52,211,153,0.3)' : 'rgba(4,120,87,0.3)')
+                }`,
+                overflow: 'hidden',
+              }}
+            >
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                justifyContent="space-between"
+                alignItems={{ xs: 'stretch', sm: 'center' }}
+                spacing={1}
+                sx={{ px: 1.25, py: 0.6, bgcolor: palette.codeHeaderBg, borderBottom: `1px solid ${palette.goldBorder}` }}
+              >
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <VerifiedIcon sx={{ fontSize: 16, color: integrityReport.code === 'clean' ? palette.accentEmerald : (integrityReport.code === 'warn' ? '#D97706' : '#DC2626') }} />
+                  <Typography sx={{ fontFamily: mono, fontSize: '0.72rem', color: palette.accentSky, fontWeight: 700 }}>
+                    GRAPH INTEGRITY INSPECTOR
+                  </Typography>
+                  <Chip
+                    size="small"
+                    label={`${integrityReport.code.toUpperCase()} · ${integrityReport.stats.nodes} NODES · ${integrityReport.stats.edges} EDGES`}
+                    sx={{
+                      height: 18,
+                      fontFamily: mono,
+                      fontSize: '0.62rem',
+                      color: integrityReport.code === 'clean' ? palette.accentEmerald : '#fff',
+                      bgcolor: integrityReport.code === 'clean' ? 'rgba(4,120,87,0.15)' : (integrityReport.code === 'warn' ? 'rgba(146,64,14,0.85)' : 'rgba(185,28,28,0.9)'),
+                    }}
+                  />
+                </Stack>
+                <Chip
+                  size="small"
+                  label={`CLIENT-SIDE v${AEO_INTEGRITY_VERSION} · 0 EGRESS`}
+                  sx={{ height: 18, fontFamily: mono, fontSize: '0.6rem', color: palette.accentSky, bgcolor: 'transparent', border: `1px solid ${palette.border}` }}
+                />
+              </Stack>
+
+              <Box sx={{ px: 1.25, py: 1 }}>
+                <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
+                  <Switch
+                    size="small"
+                    checked={lintPaste}
+                    onChange={(e) => { setLintPaste(e.target.checked); setLintSource(''); }}
+                  />
+                  <Typography sx={{ fontFamily: mono, fontSize: '0.68rem', color: theme.palette.text.secondary }}>
+                    {lintPaste ? 'LINT PASTED JSON-LD' : 'LIVE GRAPH (read-only)'}
+                  </Typography>
+                </Stack>
+
+                {lintPaste ? (
+                  <TextField
+                    fullWidth
+                    multiline
+                    minRows={4}
+                    maxRows={10}
+                    size="small"
+                    placeholder='Paste raw JSON-LD body here — e.g. {"@context":"https://schema.org","@graph":[...]}'
+                    value={lintSource}
+                    onChange={(e) => setLintSource(e.target.value)}
+                    sx={{ '& .MuiInputBase-root': { fontFamily: mono, fontSize: '0.72rem', bgcolor: palette.codeBg } }}
+                  />
+                ) : null}
+
+                <Stack spacing={0.75} sx={{ mt: lintPaste ? 1.25 : 0.75 }}>
+                  {integrityReport.issues.length === 0 ? (
+                    <Typography sx={{ fontFamily: mono, fontSize: '0.72rem', color: palette.accentEmerald }}>
+                      ✓ Graph integrity verified — every fragment @id resolves, no identity collisions, all top-level nodes typed.
+                    </Typography>
+                  ) : integrityReport.issues.map((issue, idx) => (
+                    <Typography
+                      key={idx}
+                      sx={{
+                        fontFamily: mono,
+                        fontSize: '0.7rem',
+                        color: issue.severity === 'error' ? (isDark ? '#FDA4AF' : '#B91C1C') : (isDark ? '#FCD34D' : '#92400E'),
+                      }}
+                    >
+                      {issue.severity === 'error' ? '✖' : '▲'} [{issue.severity.toUpperCase()}] {issue.message}
+                    </Typography>
+                  ))}
+                  <Stack direction="row" spacing={2} sx={{ pt: 0.75, borderTop: `1px dashed ${palette.border}` }}>
+                    {[
+                      ['NODES', integrityReport.stats.nodes],
+                      ['TOP-LEVEL', integrityReport.stats.topLevel],
+                      ['EDGES', integrityReport.stats.edges],
+                      ['FRAGMENT REFS', integrityReport.stats.fragmentRefs],
+                      ['TYPE KINDS', Object.keys(integrityReport.stats.types).length],
+                      ['STATUS', integrityReport.code === 'clean' ? 'OK' : integrityReport.code.toUpperCase()],
+                    ]
+                      .filter(Boolean)
+                      .map(([k, v]) => (
+                        <Typography key={k} sx={{ fontFamily: mono, fontSize: '0.66rem', color: theme.palette.text.secondary }}>
+                          {k}: <Box component="span" sx={{ color: palette.accentSky, fontWeight: 700 }}>{v}</Box>
+                        </Typography>
+                      ))}
+                  </Stack>
+                </Stack>
+              </Box>
+            </Box>
 
             {/* Multi-Artifact Compiled Output (JSON-LD, llms.txt, ai.txt, robots.txt) */}
             <Box
