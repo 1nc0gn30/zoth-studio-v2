@@ -1,6 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { parseEntropyDeepLink, buildEntropyDeepLink } from '../../utils/entropyDeepLink';
 import {
+  computeChiSquare,
+  assessChiSquare,
+  packingScore,
+} from '../../utils/entropyStats';
+import {
   Box, Typography, Paper, Chip, Button, Unstable_Grid2 as Grid, Stack, TextField,
   Divider, Card, CardContent, LinearProgress, Switch, FormControlLabel,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, IconButton,
@@ -180,6 +185,9 @@ export function PayloadEntropyGodModeTool() {
 
   // Risk & Entropy Classification
   const score = entropyData.entropy;
+  const chiSquared = computeChiSquare(entropyData.frequencies, entropyData.totalBytes);
+  const packingConfidence = packingScore(score, chiSquared, entropyData.totalBytes);
+  const chiAssessment = assessChiSquare(chiSquared, entropyData.totalBytes);
   let classification = 'Structured Plaintext';
   let badgeCol = emerald;
   let riskAssessment = 'Low threat probability. Consistent with standard natural language or structured data.';
@@ -187,15 +195,17 @@ export function PayloadEntropyGodModeTool() {
   if (score > 7.2) {
     classification = 'Encrypted / High-Entropy Payload';
     badgeCol = crimson;
-    riskAssessment = 'High probability of encrypted ciphertext, compressed shellcode, or cryptographic secret key material.';
+    riskAssessment = `High probability of encrypted ciphertext, compressed shellcode, or cryptographic secret key material. Chi-square ${chiSquared.toFixed(0)} confirms high byte uniformity (${chiAssessment.label}).`;
   } else if (score > 5.8) {
     classification = 'Packed / Obfuscated Code';
     badgeCol = gold;
-    riskAssessment = 'Consistent with Base64 encoding, packed executables, or heavily minified scripts.';
+    riskAssessment = 'Consistent with Base64 encoding, packed executables, or heavily minified scripts. ';
+    if (chiSquared < 600) riskAssessment += `Chi-square ${chiSquared.toFixed(0)} indicates compression/packing (${chiAssessment.label}).`;
+    else riskAssessment += `However, chi-square ${chiSquared.toFixed(0)} suggests structured data rather than true packing.`;
   } else if (score > 3.5) {
     classification = 'Program Source Code';
     badgeCol = cyan;
-    riskAssessment = 'Normal code structure with balanced keyword and punctuation distributions.';
+    riskAssessment = `Normal code structure with balanced keyword and punctuation distributions. Chi-square ${chiSquared.toFixed(0)} is typical of repetitive programming tokens.`;
   }
 
   // WAF Rules Generator
@@ -308,7 +318,7 @@ SecRule REQUEST_BODY "@rx .+" \\
         label={"Payload Entropy Studio — Zoth sovereign visualisation"}
       />
       <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid xs={6} md={3}>
+        <Grid xs={6} md={2}>
           <Card sx={{ bgcolor: isDark ? surfaceDark : theme.palette.background.paper, border: `1px solid ${cardBorder}`, borderRadius: 2 }}>
             <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
               <Typography variant="caption" color="text.secondary" sx={{ fontFamily: mono }}>
@@ -320,7 +330,40 @@ SecRule REQUEST_BODY "@rx .+" \\
             </CardContent>
           </Card>
         </Grid>
-        <Grid xs={6} md={3}>
+        <Grid xs={6} md={2}>
+          <Card sx={{ bgcolor: isDark ? surfaceDark : theme.palette.background.paper, border: `1px solid ${cardBorder}`, borderRadius: 2 }}>
+            <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
+              <Typography variant="caption" color="text.secondary" sx={{ fontFamily: mono }}>
+                CHI-SQUARE
+              </Typography>
+              <Typography variant="h5" sx={{ fontWeight: 800, fontFamily: mono, color: badgeCol, mt: 0.5 }}>
+                {chiSquared.toFixed(0)}
+              </Typography>
+              <Typography variant="caption" sx={{ color: 'text.secondary', fontFamily: mono, display: 'block', mt: 0.5 }}>
+                {chiAssessment.label}
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid xs={6} md={2}>
+          <Card sx={{ bgcolor: isDark ? surfaceDark : theme.palette.background.paper, border: `1px solid ${cardBorder}`, borderRadius: 2 }}>
+            <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
+              <Typography variant="caption" color="text.secondary" sx={{ fontFamily: mono }}>
+                PACKING CONFIDENCE
+              </Typography>
+              <Typography variant="h5" sx={{ fontWeight: 800, fontFamily: mono, color: packingConfidence >= 60 ? crimson : gold, mt: 0.5 }}>
+                {packingConfidence}/100
+              </Typography>
+              <LinearProgress
+                variant="determinate"
+                value={packingConfidence}
+                sx={{ mt: 0.5, height: 5, borderRadius: 3, bgcolor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
+                  '& .MuiLinearProgress-bar': { bgcolor: packingConfidence >= 60 ? crimson : gold } }}
+              />
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid xs={6} md={2}>
           <Card sx={{ bgcolor: isDark ? surfaceDark : theme.palette.background.paper, border: `1px solid ${cardBorder}`, borderRadius: 2 }}>
             <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
               <Typography variant="caption" color="text.secondary" sx={{ fontFamily: mono }}>
@@ -332,7 +375,7 @@ SecRule REQUEST_BODY "@rx .+" \\
             </CardContent>
           </Card>
         </Grid>
-        <Grid xs={6} md={3}>
+        <Grid xs={6} md={2}>
           <Card sx={{ bgcolor: isDark ? surfaceDark : theme.palette.background.paper, border: `1px solid ${cardBorder}`, borderRadius: 2 }}>
             <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
               <Typography variant="caption" color="text.secondary" sx={{ fontFamily: mono }}>
@@ -344,7 +387,7 @@ SecRule REQUEST_BODY "@rx .+" \\
             </CardContent>
           </Card>
         </Grid>
-        <Grid xs={6} md={3}>
+        <Grid xs={6} md={2}>
           <Card sx={{ bgcolor: isDark ? surfaceDark : theme.palette.background.paper, border: `1px solid ${cardBorder}`, borderRadius: 2 }}>
             <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
               <Typography variant="caption" color="text.secondary" sx={{ fontFamily: mono }}>

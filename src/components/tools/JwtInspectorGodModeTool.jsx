@@ -34,6 +34,10 @@ import {
   verifyEs256DpopProof,
   crackHmacWeakSecret,
   tamperJwt,
+  analyzeTokenLifetime,
+  hms,
+  compact,
+  statusLabel,
   buildAuditExports,
 } from '../../utils/jwtInspectorEngine.js';
 
@@ -150,6 +154,17 @@ export function JwtInspectorGodModeTool() {
 
   const audit = useMemo(() => lintJwtSecurity(jwtInput, { hmacSecret }), [jwtInput, hmacSecret]);
   const exportsBundle = useMemo(() => buildAuditExports(audit), [audit]);
+
+  // Live token-lifetime dashboard (ticks every second like a real countdown).
+  const [nowSec, setNowSec] = useState(() => Math.floor(Date.now() / 1000));
+  useEffect(() => {
+    const id = setInterval(() => setNowSec(Math.floor(Date.now() / 1000)), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const lifetime = useMemo(
+    () => analyzeTokenLifetime(audit.parsed.payload, nowSec),
+    [audit.parsed.payload, nowSec]
+  );
 
   useEffect(() => {
     setSigStatus({
@@ -553,6 +568,106 @@ export function JwtInspectorGodModeTool() {
               </Grid>
 
               <Grid xs={12} lg={6}>
+                <Paper
+                  sx={{
+                    p: 2,
+                    mb: 2,
+                    bgcolor: palette.surfaceAlt,
+                    border: `1px solid ${palette.border}`,
+                    borderRadius: 2,
+                  }}
+                >
+                  <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
+                    <Typography variant="caption" sx={{ fontFamily: mono, fontWeight: 800, color: palette.gold }}>
+                      TOKEN LIFETIME DASHBOARD (LIVE CLOCK)
+                    </Typography>
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        fontFamily: mono,
+                        fontWeight: 800,
+                        px: 1,
+                        py: 0.4,
+                        borderRadius: 1,
+                        color:
+                          lifetime.status === 'EXPIRED'
+                            ? '#fff'
+                            : lifetime.status === 'NOT_YET_VALID'
+                            ? palette.amber
+                            : palette.emerald,
+                        bgcolor:
+                          lifetime.status === 'EXPIRED'
+                            ? palette.crimson
+                            : lifetime.status === 'NOT_YET_VALID'
+                            ? 'rgba(233,174,72,0.15)'
+                            : 'rgba(52,211,153,0.12)',
+                        border: `1px solid ${
+                          lifetime.status === 'EXPIRED'
+                            ? palette.crimson
+                            : lifetime.status === 'NOT_YET_VALID'
+                            ? palette.amber
+                            : palette.emerald
+                        }`,
+                      }}
+                    >
+                      {statusLabel(lifetime)}
+                    </Typography>
+                  </Stack>
+
+                  <Stack direction="row" spacing={2} sx={{ mb: 1.5 }}>
+                    <Box flexGrow={1}>
+                      <Typography variant="caption" sx={{ fontFamily: mono, color: palette.muted }}>
+                        TIME TO EXPIRY
+                      </Typography>
+                      <Typography sx={{ fontFamily: mono, fontWeight: 800, fontSize: '1.5rem', color: palette.text }}>
+                        {lifetime.exp !== null
+                          ? lifetime.status === 'EXPIRED'
+                            ? `-${hms(lifetime.secPastExp)}`
+                            : hms(lifetime.remainingSec)
+                          : '—'}
+                      </Typography>
+                    </Box>
+                    <Box flexGrow={1}>
+                      <Typography variant="caption" sx={{ fontFamily: mono, color: palette.muted }}>
+                        TOKEN AGE
+                      </Typography>
+                      <Typography sx={{ fontFamily: mono, fontWeight: 800, fontSize: '1.5rem', color: palette.sapphire }}>
+                        {lifetime.ageSec !== null ? hms(lifetime.ageSec) : '—'}
+                      </Typography>
+                    </Box>
+                    <Box flexGrow={1}>
+                      <Typography variant="caption" sx={{ fontFamily: mono, color: palette.muted }}>
+                        NOT-BEFORE
+                      </Typography>
+                      <Typography sx={{ fontFamily: mono, fontWeight: 800, fontSize: '1.5rem', color: palette.amber }}>
+                        {lifetime.nbf !== null ? hms(lifetime.nbfSec) : '—'}
+                      </Typography>
+                    </Box>
+                  </Stack>
+
+                  <Typography variant="caption" sx={{ fontFamily: mono, color: palette.muted, display: 'block', mb: 0.5 }}>
+                    LIFETIME CONSUMED {lifetime.pctConsumed}%
+                  </Typography>
+                  <Box sx={{ width: '100%', bgcolor: palette.codeBg, borderRadius: 2, overflow: 'hidden', border: `1px solid ${palette.border}` }}>
+                    <Box
+                      sx={{
+                        height: 12,
+                        width: `${lifetime.pctConsumed}%`,
+                        bgcolor: lifetime.pctConsumed >= 80 ? palette.crimson : lifetime.pctConsumed >= 50 ? palette.amber : palette.emerald,
+                        transition: 'width 1s linear',
+                      }}
+                    />
+                  </Box>
+                  <Stack direction="row" justifyContent="space-between" sx={{ mt: 1 }}>
+                    <Typography variant="caption" sx={{ fontFamily: mono, color: palette.muted }}>
+                      {lifetime.iat !== null ? `iat ${new Date(lifetime.iat * 1000).toISOString()}` : 'iat —'}
+                    </Typography>
+                    <Typography variant="caption" sx={{ fontFamily: mono, color: palette.muted }}>
+                      {lifetime.exp !== null ? `exp ${new Date(lifetime.exp * 1000).toISOString()}` : 'exp —'}
+                    </Typography>
+                  </Stack>
+                </Paper>
+
                 <Paper sx={{ p: 2, bgcolor: palette.surfaceAlt, border: `1px solid ${palette.border}`, borderRadius: 2 }}>
                   <Typography variant="caption" sx={{ fontFamily: mono, fontWeight: 800, color: palette.text, mb: 1.5, display: 'block' }}>
                     SECURITY LINTER &amp; CVE SCANNER ({audit.findings.length} FINDINGS)

@@ -20,6 +20,10 @@ import {
   verifyEs256DpopProof,
   crackHmacWeakSecret,
   tamperJwt,
+  analyzeTokenLifetime,
+  hms,
+  compact,
+  statusLabel,
   csvSafeCell,
   buildAuditExports,
 } from '../server/jwt-inspector-engine.mjs';
@@ -137,4 +141,46 @@ test('Security linter catches alg:none, kid traversal, jku SSRF, PII, and weak s
   assert.ok(ex.json.includes('CVE-2015-9235'));
   assert.ok(ex.markdown.includes('JWT Inspector Guard Audit'));
   assert.ok(ex.csv.includes('"CVE-2015-9235"'));
+});
+
+test('Token lifetime analysis: active, expiring-soon, not-yet-valid, and expiration states', () => {
+  const now = 1_000_000;
+  // ACTIVE, far from expiry
+  const active = analyzeTokenLifetime({ iat: now - 86400, exp: now + 31557600 }, now);
+  assert.equal(active.status, 'ACTIVE');
+  assert.equal(active.remainingSec, 31557600);
+  assert.equal(active.lifetimeSec, 31644000);
+  assert.ok(active.pctConsumed >= 0 && active.pctConsumed <= 1);
+  assert.equal(statusLabel(active), '365d 06:00:00 left');
+
+  // EXPIRES SOON (<= 3600s)
+  const soon = analyzeTokenLifetime({ exp: now + 3600 }, now);
+  assert.equal(soon.status, 'ACTIVE');
+  assert.equal(soon.remainingSec, 3600);
+  assert.ok(statusLabel(soon).includes('EXPIRES SOON'));
+  assert.ok(statusLabel(soon).includes('01:00:00'));
+
+  // EXPIRED
+  const expired = analyzeTokenLifetime({ exp: now - 120 }, now);
+  assert.equal(expired.status, 'EXPIRED');
+  assert.equal(expired.secPastExp, 120);
+  assert.ok(statusLabel(expired).includes('EXPIRED'));
+
+  // NOT_YET_VALID (nbf in the future)
+  const pending = analyzeTokenLifetime({ nbf: now + 300, exp: now + 320 }, now);
+  assert.equal(pending.status, 'NOT_YET_VALID');
+  assert.equal(pending.nbfSec, 300);
+  assert.ok(statusLabel(pending).includes('unlocks in'));
+
+  // NO exp claim -> NO_EXP with null remaining
+  const noExp = analyzeTokenLifetime({ sub: 'u1' }, now);
+  assert.equal(noExp.status, 'NO_EXP');
+  assert.equal(noExp.remainingSec, null);
+  assert.equal(statusLabel(noExp), 'no exp claim');
+
+  // hms / compact formatting
+  assert.equal(hms(90061), '1d 01:01:01');
+  assert.equal(hms(3600), '01:00:00');
+  assert.equal(compact(31557600), '365d 6h');
+  assert.equal(compact(120), '2m 0s');
 });

@@ -611,6 +611,94 @@ export async function tamperJwt(token, attackType) {
   return token;
 }
 
+export function analyzeTokenLifetime(payload, nowSec) {
+  const now = Number.isFinite(nowSec) ? nowSec : Math.floor(Date.now() / 1000);
+  const exp = Number(payload && payload.exp) || null;
+  const iat = Number(payload && payload.iat) || null;
+  const nbf = Number(payload && payload.nbf) || null;
+
+  let status;
+  let remainingSec = null;
+  let secPastExp = null;
+  let nbfSec = null;
+
+  if (exp !== null) {
+    if (now >= exp) {
+      status = 'EXPIRED';
+      secPastExp = Math.max(0, now - exp);
+      remainingSec = 0;
+    } else {
+      status = 'ACTIVE';
+      remainingSec = exp - now;
+      if (nbf !== null && now < nbf) {
+        status = 'NOT_YET_VALID';
+        nbfSec = Math.max(0, nbf - now);
+      }
+    }
+  } else {
+    status = nbf !== null && now < nbf ? 'NOT_YET_VALID' : 'NO_EXP';
+    if (status === 'NOT_YET_VALID') {
+      nbfSec = Math.max(0, nbf - now);
+    }
+  }
+
+  const lifetimeSec = exp !== null && iat !== null ? Math.max(0, exp - iat) : null;
+  const ageSec = iat !== null ? Math.max(0, now - iat) : null;
+  const pctConsumed =
+    lifetimeSec !== null && lifetimeSec > 0
+      ? Math.min(100, Math.max(0, Math.round(((ageSec || 0) / lifetimeSec) * 100)))
+      : 0;
+
+  return {
+    status,
+    remainingSec,
+    secPastExp,
+    ageSec,
+    nbfSec,
+    lifetimeSec,
+    pctConsumed,
+    exp,
+    iat,
+    nbf,
+  };
+}
+
+export function hms(sec) {
+  const total = Math.max(0, Math.floor(sec || 0));
+  const d = Math.floor(total / 86400);
+  const h = Math.floor((total % 86400) / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const hhmmss = [h, m, s].map((v) => String(v).padStart(2, '0')).join(':');
+  return d > 0 ? `${d}d ${hhmmss}` : hhmmss;
+}
+
+export function compact(sec) {
+  if (!Number.isFinite(sec)) return null;
+  const s = Math.max(0, Math.floor(sec || 0));
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const secs = s % 60;
+  if (d > 0) return `${d}d ${h}h`;
+  if (h > 0) return `${h}h ${m}m`;
+  if (m > 0) return `${m}m ${secs}s`;
+  return `${secs}s`;
+}
+
+export function statusLabel(res) {
+  switch (res.status) {
+    case 'NOT_YET_VALID': return `unlocks in ${hms(res.nbfSec)}`;
+    case 'EXPIRED': return `EXPIRED ${compact(res.secPastExp)} past exp`;
+    case 'NO_EXP': return 'no exp claim';
+    case 'ACTIVE':
+      return res.remainingSec <= 3600
+        ? `EXPIRES SOON — ${hms(res.remainingSec)} left`
+        : `${hms(res.remainingSec)} left`;
+    default: return 'unknown';
+  }
+}
+
 export function csvSafeCell(value) {
   const s = String(value ?? '');
   const guarded = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
