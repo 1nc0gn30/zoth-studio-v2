@@ -27,17 +27,17 @@ import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import { SovereignEyebrow, titleBaseSx } from '../sovereign/typography.jsx';
 import SovereignTutorialModal from '../SovereignTutorialModal.jsx';
+import {
+  computeForecast30d,
+  computeOffloadOptimal,
+  computeProjection,
+  formatRunway,
+  MODEL_TIERS,
+} from '../../utils/agentBudgetEngine.js';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
 const display = '"Celtic Garamond", Georgia, "Times New Roman", serif';
 const DAEMON_BASE = 'http://127.0.0.1:8110';
-
-const MODEL_TIERS = [
-  { name: 'Local Sovereign Ollama / AGY / Hermes', inCostPer1M: 0.0, outCostPer1M: 0.0, darkColor: '#34D399', lightColor: '#047857' },
-  { name: 'Gemini 3.8 Flash / DeepSeek V3', inCostPer1M: 0.15, outCostPer1M: 0.6, darkColor: '#38BDF8', lightColor: '#0369A1' },
-  { name: 'Claude Sonnet 4 / GPT-4.1 / GPT-5', inCostPer1M: 2.0, outCostPer1M: 10.0, darkColor: '#D4AF37', lightColor: '#8A620C' },
-  { name: 'Claude Opus 4 / o1 Reasoning Tier', inCostPer1M: 15.0, outCostPer1M: 60.0, darkColor: '#EF4444', lightColor: '#B91C1C' },
-];
 
 export default function AgentBudgetSentinelGodModeTool() {
   const theme = useTheme();
@@ -159,26 +159,23 @@ export default function AgentBudgetSentinelGodModeTool() {
     }
   };
 
-  const projections = useMemo(() => {
-    const totalInM = (dailyCalls * avgInputTokens) / 1_000_000;
-    const totalOutM = (dailyCalls * avgOutputTokens) / 1_000_000;
-    const cloudFraction = (100 - localOffloadPct) / 100;
+  const projections = useMemo(
+    () => computeProjection({ dailyCalls, avgInputTokens, avgOutputTokens, localOffloadPct, hardCapUsd, isDark }),
+    [dailyCalls, avgInputTokens, avgOutputTokens, hardCapUsd, localOffloadPct, isDark],
+  );
 
-    return MODEL_TIERS.map((m) => {
-      const rawDaily = totalInM * m.inCostPer1M + totalOutM * m.outCostPer1M;
-      const routedDaily = rawDaily * cloudFraction;
-      const monthly = routedDaily * 30;
-      const tripped = routedDaily > hardCapUsd;
-      return {
-        ...m,
-        color: isDark ? m.darkColor : m.lightColor,
-        rawDaily: Number(rawDaily.toFixed(2)),
-        routedDaily: Number(routedDaily.toFixed(2)),
-        monthly: Number(monthly.toFixed(2)),
-        tripped,
-      };
-    });
-  }, [dailyCalls, avgInputTokens, avgOutputTokens, hardCapUsd, localOffloadPct, isDark]);
+  // NEW: minimum-offload advisor — answers "what slider setting pins the priciest
+  // cloud tier under the hard cap?" instead of guessing.
+  const offloadAdvice = useMemo(
+    () => computeOffloadOptimal({ dailyCalls, avgInputTokens, avgOutputTokens, targetDailyUsd: hardCapUsd, hardCapUsd }),
+    [dailyCalls, avgInputTokens, avgOutputTokens, hardCapUsd],
+  );
+
+  // NEW: cumulative 30-day trajectory, used to flag the first day each tier trips the cap.
+  const forecast = useMemo(
+    () => computeForecast30d({ dailyCalls, avgInputTokens, avgOutputTokens, localOffloadPct, hardCapUsd }),
+    [dailyCalls, avgInputTokens, avgOutputTokens, localOffloadPct, hardCapUsd],
+  );
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -601,6 +598,63 @@ export default function AgentBudgetSentinelGodModeTool() {
           </Stack>
         </Grid>
       </Grid>
+
+      {/* NEW: OFFLOAD ADVISOR + 30-DAY FORECAST (client-side optimized) */}
+      <Box sx={{ mt: 3, p: 2, border: `1px solid ${borderCol}`, borderRadius: 2, bgcolor: subSurface }}>
+        <Typography sx={{ fontFamily: mono, fontSize: '0.76rem', fontWeight: 800, color: muted, mb: 1 }}>
+          OFFLOAD ADVISOR · MINIMUM LOCAL ROUTE TO PIN {offloadAdvice.priciestTier} UNDER ${offloadAdvice.capDailyUsd}/DAY
+        </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.5 }}>
+          <Chip
+            size="small"
+            label={`RECOMMEND ${offloadAdvice.recommendedOffloadPct}% LOCAL OFFLOAD`}
+            sx={{ fontFamily: mono, fontSize: '0.74rem', fontWeight: 900, color: emerald, bgcolor: emeraldBg }}
+          />
+          <Typography sx={{ fontFamily: mono, fontSize: '0.78rem', color: offloadAdvice.feasible ? ink : ruby }}>
+            {offloadAdvice.note}
+          </Typography>
+          {offloadAdvice.feasible ? (
+            <Button
+              size="small"
+              variant="outlined"
+              onClick={() => setLocalOffloadPct(offloadAdvice.recommendedOffloadPct)}
+              sx={{ fontFamily: mono, fontSize: '0.72rem', color: emerald, borderColor: emerald, '&:hover': { borderColor: emerald } }}
+            >
+              ⚡ APPLY RECOMMENDATION
+            </Button>
+          ) : (
+            <Chip size="small" label="INFEASIBLE — REDUCE CALL VOLUME" sx={{ fontFamily: mono, fontSize: '0.7rem', fontWeight: 900, color: ruby, bgcolor: rubyBg }} />
+          )}
+        </Box>
+        <Typography sx={{ fontFamily: mono, fontSize: '0.74rem', color: muted, mt: 1.5, mb: 0.5 }}>
+          30-DAY CUMULATIVE BURN TRAJECTORY · FIRST TRIP DAY PER TIER
+        </Typography>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+          {forecast.rows.map((r) => {
+            const barPct = Math.min(100, (r.cumulativeAfter30dUsd / Math.max(1, hardCapUsd)) * 100);
+            return (
+              <Box key={r.name} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                <Typography sx={{ fontFamily: mono, fontSize: '0.72rem', color: muted, width: 240, flexShrink: 0 }}>{r.name}</Typography>
+                <Box sx={{ flex: 1, minWidth: 80 }}>
+                  <LinearProgress
+                    variant="determinate"
+                    value={barPct}
+                    sx={{
+                      height: 6,
+                      borderRadius: 2,
+                      bgcolor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(16,24,40,0.08)',
+                      '& .MuiLinearProgress-bar': { bgcolor: r.firstTripDay ? ruby : r.color },
+                    }}
+                  />
+                </Box>
+                <Typography sx={{ fontFamily: mono, fontSize: '0.72rem', color: r.firstTripDay ? ruby : emerald, width: 150, textAlign: 'right', flexShrink: 0 }}>
+                  {r.firstTripDay ? `TRIP DAY ${r.firstTripDay}` : 'NO TRIP'} · ${r.cumulativeAfter30dUsd}/30d
+                </Typography>
+              </Box>
+            );
+          })}
+        </Box>
+      </Box>
 
       {/* LIVE TRANSACTION LEDGER FROM :8110 */}
       <Box sx={{ mt: 3 }}>
