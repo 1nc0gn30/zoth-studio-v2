@@ -4,6 +4,8 @@ import {
   computeChiSquare,
   assessChiSquare,
   packingScore,
+  computeBlockEntropies,
+  segmentEntropy,
 } from '../../utils/entropyStats';
 import {
   Box, Typography, Paper, Chip, Button, Unstable_Grid2 as Grid, Stack, TextField,
@@ -493,6 +495,7 @@ SecRule REQUEST_BODY "@rx .+" \\
               <Tab label="256-BYTE HISTOGRAM" />
               <Tab label="WAF RULES GENERATOR" />
               <Tab label="HEX DUMP" />
+              <Tab label="ENTROPY SEGMENT MAP" />
             </Tabs>
             <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1.5 }}>
               <Button
@@ -585,6 +588,83 @@ SecRule REQUEST_BODY "@rx .+" \\
                 </pre>
               </Box>
             )}
+            {/* TAB 3: ENTROPY SEGMENT MAP */}
+            {activeTab === 3 && (() => {
+              const totalBytes = currentBuffer.length;
+              const blockSize = 256;
+              const blockEntropies = computeBlockEntropies(currentBuffer, blockSize);
+              const segments = segmentEntropy(blockEntropies);
+              const segColors = { high: crimson, mid: gold, low: '#334155' };
+              const band = (s) => `${((s.end - s.start) / Math.max(1, totalBytes)) * 100}%`;
+              return (
+                <Box>
+                  <Typography variant="caption" sx={{ fontFamily: mono, color: 'text.secondary', display: 'block', mb: 1 }}>
+                    BLOCK-WISE ENTROPY (256-BYTES/BLOCK) · LOCATES PACKED / CIPHER / SHELLCODE REGIONS
+                  </Typography>
+                  <Box sx={{ border: `1px solid ${cardBorder}`, borderRadius: 1.5, overflow: 'hidden', mb: 2, bgcolor: isDark ? voidDark : '#0F172A', p: 1.5 }}>
+                    <Stack
+                      direction="row"
+                      spacing={0.5}
+                      sx={{ width: '100%', alignItems: 'stretch', minHeight: 48, mb: 1 }}
+                    >
+                      {segments.map((s, i) => (
+                        <Tooltip
+                          key={`${s.start}-${i}`}
+                          title={`${s.cls.toUpperCase()} 0x${s.start.toString(16).toUpperCase()}..0x${s.end.toString(16).toUpperCase()} · ${s.count} block(s) · peak ${s.maxEntropy.toFixed(3)} bits/byte`}
+                        >
+                          <Box
+                            sx={{
+                              width: band(s),
+                              bgcolor: segColors[s.cls],
+                              opacity: s.cls === 'low' ? 0.22 : 0.9,
+                              borderRadius: 0.5,
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              overflow: 'hidden',
+                              px: 0.25
+                            }}
+                          >
+                            {s.count >= 2 && s.cls !== 'low' && (
+                              <Typography variant="caption" sx={{ fontFamily: mono, color: '#020617', fontWeight: 800, fontSize: '0.6rem', whiteSpace: 'nowrap' }}>
+                                H{s.maxEntropy.toFixed(2)}
+                              </Typography>
+                            )}
+                          </Box>
+                        </Tooltip>
+                      ))}
+                    </Stack>
+                    <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap sx={{ mt: 0.5 }}>
+                      <Typography variant="caption" sx={{ color: crimson, fontFamily: mono }}>■ HIGH (≥7.2 · crypto/packed)</Typography>
+                      <Typography variant="caption" sx={{ color: gold, fontFamily: mono }}>■ MID (≥5.8 · compressed/obfuscated)</Typography>
+                      <Typography variant="caption" sx={{ color: '#334155', fontFamily: mono }}>■ LOW (structured/plaintext)</Typography>
+                    </Stack>
+                  </Box>
+                  <Stack spacing={1}>
+                    {segments.filter((s) => s.cls !== 'low').map((s, i) => (
+                      <Paper key={`${s.cls}-${i}`} sx={{ p: 1.25, bgcolor: isDark ? surfaceDark : theme.palette.background.paper, border: `1px solid ${s.cls === 'high' ? crimson + '55' : gold + '44'}`, borderRadius: 1.5 }}>
+                        <Stack direction="row" justifyContent="space-between" alignItems="center">
+                          <Typography variant="caption" sx={{ fontFamily: mono, color: s.cls === 'high' ? crimson : gold, fontWeight: 800 }}>
+                            {s.cls.toUpperCase()} SEGMENT
+                          </Typography>
+                          <Typography variant="caption" sx={{ fontFamily: mono, color: cyan }}>
+                            0x{s.start.toString(16).toUpperCase()} → 0x{s.end.toString(16).toUpperCase()}
+                          </Typography>
+                        </Stack>
+                        <Typography variant="caption" sx={{ fontFamily: mono, color: 'text.secondary', display: 'block', mt: 0.5 }}>
+                          {s.count} × {blockSize}B = {s.count * blockSize === Math.round(s.count * blockSize) ? (s.count * blockSize).toLocaleString() : '—'} bytes · peak entropy {s.maxEntropy.toFixed(3)} bits/byte · offset {(s.start / Math.max(1, totalBytes) * 100).toFixed(1)}% of payload
+                        </Typography>
+                      </Paper>
+                    ))}
+                    {segments.filter((s) => s.cls !== 'low').length === 0 && blockEntropies.length > 0 && (
+                      <Typography variant="caption" sx={{ fontFamily: mono, color: 'text.secondary' }}>
+                        No high-entropy segments detected — payload is uniformly low/structured entropy.
+                      </Typography>
+                    )}
+                  </Stack>
+                </Box>
+              );
+            })()}
           </Paper>
         </Grid>
       </Grid>

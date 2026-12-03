@@ -30,7 +30,7 @@ test('parseEntropyDeepLink validates tab and sample with safe defaults', () => {
   assert.deepEqual(parseEntropyDeepLink('?tab=1&sample=3'), { tab: 1, sample: 3 });
   assert.deepEqual(parseEntropyDeepLink('?tab=9&sample=9'), { tab: 0, sample: 0 });
   assert.deepEqual(parseEntropyDeepLink(''), { tab: 0, sample: 0 });
-  assert.deepEqual([...ENTROPY_TABS], [0, 1, 2]);
+  assert.deepEqual([...ENTROPY_TABS], [0, 1, 2, 3]);
   assert.deepEqual([...ENTROPY_SAMPLES], [0, 1, 2, 3]);
 });
 

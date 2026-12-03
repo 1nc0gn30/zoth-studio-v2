@@ -7,7 +7,7 @@
  */
 
 export const ENTROPY_DEEP_LINK_VERSION = '2.5.1';
-export const ENTROPY_TABS = Object.freeze([0, 1, 2]);
+export const ENTROPY_TABS = Object.freeze([0, 1, 2, 3]);
 export const ENTROPY_SAMPLES = Object.freeze([0, 1, 2, 3]);
 
 export function parseEntropyDeepLink(search) {

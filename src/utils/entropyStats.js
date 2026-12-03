@@ -72,3 +72,71 @@ export function packingScore(shannon, chiSq, length) {
 
   return Math.min(100.0, Math.round(score));
 }
+
+/**
+ * Block-wise Shannon entropy segmentation. Splits the buffer into fixed-size
+ * blocks (default 32 bytes) and returns the Shannon entropy of each block so
+ * an analyst can see WHERE in a payload a packed / encrypted / shellcode
+ * region begins, rather than only the whole-stream average.
+ * @param {number[]|Uint8Array} uint8Array  Raw input bytes.
+ * @param {number} [blockSize=256]  Bytes per block (clamped >= 1). 256 is the
+ *   default because a block must be large enough for an 8-bit uniform block to
+ *   reach log2(256)=8 bits/byte; smaller blocks (e.g. 32) cap at log2(size), so
+ *   the HIGH(>=7.2)/MID(>=5.8) thresholds would be unreachable and no packed/
+ *   cipher region could ever be flagged.
+ * @returns {{base:number, size:number, entropy:number}[]}
+ */
+export function computeBlockEntropies(uint8Array, blockSize = 256) {
+  const buf = uint8Array && uint8Array.length ? uint8Array : new Uint8Array(0);
+  const size = Math.max(1, Math.floor(Number(blockSize) || 256));
+  const blocks = [];
+  for (let base = 0; base < buf.length; base += size) {
+    const slice = buf.subarray(base, base + size);
+    const freqs = new Array(256).fill(0);
+    for (let i = 0; i < slice.length; i++) freqs[slice[i]]++;
+    let entropy = 0;
+    for (let i = 0; i < 256; i++) {
+      if (freqs[i] > 0) {
+        const p = freqs[i] / slice.length;
+        entropy -= p * Math.log2(p);
+      }
+    }
+    blocks.push({ base, size: slice.length, entropy: Math.round(entropy * 1000) / 1000 });
+  }
+  return blocks;
+}
+
+/**
+ * Merge consecutive same-class blocks into contiguous entropy segments.
+ * Classification thresholds are the standard heuristic cut-offs:
+ *   high >= highThresh (crypto/packed/shellcode), mid >= lowThresh (compressed/obfuscated),
+ *   low otherwise. Low runs are still returned so a full-width segment map can
+ *   be drawn; use `constituents` to render each block's raw entropy.
+ * @param {{base:number, size:number, entropy:number}[]} blocks  From computeBlockEntropies.
+ * @param {number} [highThresh=7.2]
+ * @param {number} [lowThresh=5.8]
+ * @returns {{cls:'high'|'mid'|'low', start:number, end:number, count:number, maxEntropy:number}[]}
+ */
+export function segmentEntropy(blocks, highThresh = 7.2, lowThresh = 5.8) {
+  const h = Number(highThresh);
+  const l = Number(lowThresh);
+  const segments = [];
+  let run = null;
+  const flush = () => {
+    if (!run) return;
+    segments.push(run);
+    run = null;
+  };
+  for (const b of blocks || []) {
+    const cls = b.entropy >= h ? 'high' : b.entropy >= l ? 'mid' : 'low';
+    if (!run || run.cls !== cls) {
+      flush();
+      run = { cls, start: b.base, end: b.base + b.size, count: 0, maxEntropy: b.entropy };
+    }
+    run.end = b.base + b.size;
+    run.count += 1;
+    if (b.entropy > run.maxEntropy) run.maxEntropy = b.entropy;
+  }
+  flush();
+  return segments;
+}
