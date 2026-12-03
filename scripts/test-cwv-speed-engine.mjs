@@ -9,10 +9,11 @@ import {
   generateSpeculationRules,
   auditPerformanceBudget,
   auditThirdParties,
+  auditBfcache,
 } from '../src/utils/cwvSpeedEngine.js';
 
-test('cwvSpeedEngine version is 2.8.0 and default sample contains zero banned hype words', () => {
-  assert.equal(CWV_VERSION, '2.8.0');
+test('cwvSpeedEngine version is 2.9.0 and default sample contains zero banned hype words', () => {
+  assert.equal(CWV_VERSION, '2.9.0');
   assert.ok(!/next-gen|revolutionary|world-class|cutting-edge/i.test(DEFAULT_SAMPLE_HTML));
 });
 
@@ -114,4 +115,68 @@ test('auditThirdParties detects Google Fonts by hostname and estimates payload w
   assert.ok(r.distinctOrigins >= 2); // cdn.example.com + fonts.googleapis.com
   assert.ok(r.origins.some((o) => o.host === 'fonts.googleapis.com' && o.kinds.includes('font')));
   assert.ok(r.weightKb > 0);
+});
+
+// --- Back/Forward Cache (bfcache) Preflight ---
+
+test('auditBfcache flags unload + beforeunload listeners as CRITICAL evictors', () => {
+  const html = `<!DOCTYPE html><html><head>
+    <script>
+      window.addEventListener('unload', function () {});
+    </script>
+    <script>
+      window.onbeforeunload = function () { return 'bye'; };
+    </script>
+  </head><body></body></html>`;
+  const r = auditBfcache(html, 'https://example.com');
+  assert.equal(r.eligible, false);
+  assert.ok(r.score < 70);
+  assert.ok(r.evictors.some((e) => e.id === 'unload-listener' && e.severity === 'CRITICAL'));
+  assert.ok(r.evictors.some((e) => e.id === 'beforeunload-listener' && e.severity === 'CRITICAL'));
+  assert.ok(r.criticalCount >= 2);
+});
+
+test('auditBfcache flags cross-origin iframes without allow as WARNING', () => {
+  const html = `<!DOCTYPE html><html><head></head><body>
+    <iframe src="https://widgets.thirdparty.com/embed"></iframe>
+    <iframe src="/same-origin-panel.html"></iframe>
+  </body></html>`;
+  const r = auditBfcache(html, 'https://example.com');
+  assert.ok(!r.eligible);
+  const cross = r.evictors.find((e) => e.id === 'cross-origin-iframe');
+  assert.ok(cross);
+  assert.equal(cross.severity, 'WARNING');
+});
+
+test('auditBfcache tolerates same-origin iframes and lazy cross-origin with allow', () => {
+  const html = `<!DOCTYPE html><html><head></head><body>
+    <iframe src="/embed.html"></iframe>
+    <iframe src="https://cdn.example.com/gadget.html" loading="lazy" allow="clipboard-write"></iframe>
+  </body></html>`;
+  const r = auditBfcache(html, 'https://example.com');
+  assert.ok(!r.evictors.some((e) => e.id === 'cross-origin-iframe'));
+  assert.equal(r.score, 100);
+  assert.equal(r.rating, 'GOOD');
+  assert.equal(r.eligible, true);
+});
+
+test('auditBfcache returns an instrumented snippet referencing pagehide/pageshow/persisted', () => {
+  const r = auditBfcache('<html><head></head><body></body></html>', 'https://example.com');
+  assert.ok(r.snippet.includes('pagehide'));
+  assert.ok(r.snippet.includes('pageshow'));
+  assert.ok(r.snippet.includes('persisted'));
+  assert.ok(r.snippet.includes('back_forward'));
+});
+
+test('auditBfcache deduplicates duplicate rel=prefetch hints', () => {
+  const html = `<!DOCTYPE html><html><head>
+    <link rel="prefetch" href="/next">
+    <link rel="prefetch" href="/next">
+    <link rel="prefetch" href="/other">
+  </head><body></body></html>`;
+  const r = auditBfcache(html, 'https://example.com');
+  const dup = r.evictors.find((e) => e.id === 'duplicate-prefetch');
+  assert.ok(dup);
+  assert.equal(dup.severity, 'WARNING');
+  assert.ok(dup.evidence.includes('/next'));
 });

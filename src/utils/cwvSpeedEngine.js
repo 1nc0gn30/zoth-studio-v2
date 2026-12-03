@@ -5,7 +5,7 @@
  * W3C Speculation Rules synthesis, Performance Budget + LoAF checks, and bundle exports.
  */
 
-export const CWV_VERSION = '2.8.0';
+export const CWV_VERSION = '2.9.0';
 
 export const DEFAULT_SAMPLE_HTML = `<!DOCTYPE html>
 <html lang="en">
@@ -583,3 +583,191 @@ export function auditThirdParties(html, origin = 'https://example.com') {
     };
   }
 }
+
+const BF_WEIGHT = {
+  'unload-listener': 18,
+  'beforeunload-listener': 14,
+  'cross-origin-iframe': 10,
+  'broadcast-channel': 8,
+  'worker-lifetime': 8,
+  'unrestored-handle': 6,
+  'duplicate-prefetch': 4,
+};
+
+/**
+ * Back/Forward Cache (bfcache) Preflight Audit (v2.9.0).
+ * Pure, client-side analyser of a raw HTML document for the top bfcache
+ * evictors Chrome/Firefox/Safari honour on back/forward navigation.
+ *
+ * bfcache restores a page from memory instead of replaying the network, so a
+ * page that is eligible pops to life instantly — this is one of the three
+ * Core Web Vitals load scenarios (navigation / back-forward / reload).
+ *
+ * Detection is entirely static + heuristic over the markup: it looks for the
+ * `unload` fallback-anti-pattern, `beforeunload`, broadcast-channel use,
+ * dedicated/shared worker registrations, cross-origin iframes without an
+ * explicit `allow="..."` sandbox (blocked by default-browser partition), open
+ * IndexedDB/WebSocket handles, and accidental duplicate `rel=prefetch`
+ * resource hints that can pre-load the wrong variant into the cache.
+ *
+ * Returns a 0–100 score, a verdict on eligibility, a list of evictors with
+ * severity + remediation, and a ready-to-paste instrumented `pageshow`/snippet
+ * script the page can use to log why it was not restored.
+ */
+export function auditBfcache(html, baseUrl = 'https://example.com') {
+  const raw = String(html || '');
+  const evictors = [];
+
+  const push = (id, severity, title, fix, evidence = '') => {
+    evictors.push({ id, severity, title, fix, evidence: String(evidence || '').slice(0, 160) });
+  };
+
+  // 1) unload listener anti-pattern (the single most common bfcache killer)
+  const unload = /[^A-Za-z_]onunload\s*=|addEventListener\s*\(\s*['"]unload['"]|attachEvent\s*\(\s*['"]onunload['"]/gi;
+  const unloadMatches = [...raw.matchAll(unload)];
+  if (unloadMatches.length > 0) {
+    push(
+      'unload-listener',
+      'CRITICAL',
+      `${unloadMatches.length} pagehide-phase \`unload\` listener(s) registered`,
+      "Replace `unload`/`window.onunload` with `pagehide` + `pageshow` (event.persisted) for cross-browser bfcache-safe teardown.",
+      unloadMatches[0][0].trim(),
+    );
+  }
+
+  // 2) beforeunload interception (a soft evictor)
+  const beforeunload = /[^A-Za-z_]onbeforeunload\s*=|addEventListener\s*\(\s*['"]beforeunload['"]/gi;
+  const beforeMatches = [...raw.matchAll(beforeunload)];
+  if (beforeMatches.length > 0) {
+    push(
+      'beforeunload-listener',
+      'CRITICAL',
+      `${beforeMatches.length} \`beforeunload\` listener(s) registered`,
+      'Tighten to the exact form-fill/upload path that needs it; Chrome treats persistent beforeunload as a bfcache disqualifier.',
+      beforeMatches[0][0].trim(),
+    );
+  }
+
+  // 3) open handles & low-level APIs the browser cannot snapshot back to the main thread
+  const openHandle = /open\s*(?:\(\s*)?['"]?(indexeddb|cache|websocket|webgl)/gi;
+  const handleMatches = [...raw.matchAll(openHandle)];
+  if (handleMatches.length > 0) {
+    push(
+      'unrestored-handle',
+      'DEFERRABLE',
+      `${handleMatches.length} Browser-handle API(s) open (IndexedDB / Cache / WebSocket / WebGL)`,
+      'Close handles in `pageshow` when event.persisted===false, or lazily open them only on first visible interaction.',
+      handleMatches[0][1],
+    );
+  }
+
+  // 4) Cross-origin iframes — each must itself be bfcache-eligible for the page to restore
+  let crossCount = 0;
+  for (const m of raw.matchAll(/<iframe\b([^>]*)>/gi)) {
+    const attrs = m[1];
+    const src = /\bsrc\s*=\s*["']([^"']+)["']/i.exec(attrs);
+    if (!src) continue;
+    let origin = '';
+    try {
+      origin = new URL(src[1], baseUrl).origin;
+    } catch {
+      continue;
+    }
+    if (origin !== new URL(baseUrl).origin && !/allow\s*=/i.test(attrs)) {
+      crossCount += 1;
+    }
+  }
+  if (crossCount > 0) {
+    push(
+      'cross-origin-iframe',
+      'WARNING',
+      `${crossCount} Sandboxed cross-origin <iframe>(s) without allow attributes`,
+      'Every embedded origin must be bfcache-eligible; add `loading="lazy"` + `allow` and keep third-party frames out of the critical path.',
+      `${crossCount} frame(s)`,
+    );
+  }
+
+  // 5) BroadcastChannel / shared worker (snapshot block)
+  const broadcast = /new\s+BroadcastChannel\s*\(/gi;
+  const broadcastMatches = [...raw.matchAll(broadcast)];
+  const worker = /new\s+(?:Shared)?Worker\s*\(/gi;
+  const workerMatches = [...raw.matchAll(worker)];
+  if (broadcastMatches.length > 0) {
+    push(
+      'broadcast-channel',
+      'DEFERRABLE',
+      `${broadcastMatches.length} BroadcastChannel obstruction(s)`,
+      'BroadcastChannel cannot be snapshotted into bfcache on all engines; close in `pageshow` when event.persisted===false.',
+      'new BroadcastChannel(',
+    );
+  }
+  if (workerMatches.length > 0) {
+    push(
+      'worker-lifetime',
+      'DEFERRABLE',
+      `${workerMatches.length} Worker registration(s) tied to page lifetime`,
+      'Terminate page-lifetime workers in `pagehide`; bfcache cannot snapshot a running executor thread.',
+      'new Worker(',
+    );
+  }
+
+  // 6) Accidental duplicate prefetch hints (pre-loads wrong/duplicate resources)
+  const prefetchHrefs = {};
+  for (const m of raw.matchAll(/<link\b[^>]*rel\s*=\s*["'][^"']*prefetch[^"']*["'][^>]*>/gi)) {
+    const href = /\bhref\s*=\s*["']([^"']+)["']/i.exec(m[0]);
+    if (!href) continue;
+    prefetchHrefs[href[1]] = (prefetchHrefs[href[1]] || 0) + 1;
+  }
+  const dupPrefetch = Object.entries(prefetchHrefs).filter(([, n]) => n > 1);
+  if (dupPrefetch.length > 0) {
+    push(
+      'duplicate-prefetch',
+      'WARNING',
+      `${dupPrefetch.length} duplicate \`rel=prefetch\` hint(s)`,
+      'Deduplicate resource hints; duplicate prefetches can evict the exact variant bfcache wanted to restore.',
+      dupPrefetch.map(([h]) => h).join(', '),
+    );
+  }
+
+  const totalPenalty = evictors.reduce((s, e) => s + (BF_WEIGHT[e.id] || 5), 0);
+  const score = Math.max(0, Math.min(100, 100 - totalPenalty));
+  const rating = score >= 90 ? 'GOOD' : score >= 65 ? 'NEEDS_IMPROVEMENT' : 'POOR';
+  const eligible = evictors.length === 0;
+
+  const snippet = `<!-- bfcache preflight instrumentation (paste into <head> or before </body>) -->
+<script>
+(function () {
+  var reasons = [];
+  if (window.performance && performance.getEntriesByType) {
+    try {
+      var pn = performance.getEntriesByType('navigation')[0];
+      if (pn && pn.type === 'back_forward') reasons.push('restored-from-bfcache');
+    } catch (e) {}
+  }
+  window.addEventListener('pagehide', function (event) {
+    if (event.persisted === false) {
+      reasons.push('evicted');
+      console.warn('[bfcache] page NOT restored:', reasons.join(', '));
+    }
+  });
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) console.info('[bfcache] restored from cache');
+  });
+})();
+</script>`;
+
+  return {
+    bfcacheVersion: '2.9.0',
+    baseUrl,
+    eligible,
+    score,
+    rating,
+    evictorCount: evictors.length,
+    criticalCount: evictors.filter((e) => e.severity === 'CRITICAL').length,
+    warningCount: evictors.filter((e) => e.severity === 'WARNING').length,
+    deferredCount: evictors.filter((e) => e.severity === 'DEFERRABLE').length,
+    evictors,
+    snippet,
+  };
+}
+

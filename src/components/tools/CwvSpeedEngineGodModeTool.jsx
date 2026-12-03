@@ -31,6 +31,7 @@ import {
   generateSpeculationRules,
   auditPerformanceBudget,
   auditThirdParties,
+  auditBfcache,
 } from '../../utils/cwvSpeedEngine.js';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
@@ -103,7 +104,8 @@ export default function CwvSpeedEngineGodModeTool() {
     const speculation = generateSpeculationRules(htmlInput, 'https://example.com', specAggressiveness);
     const budget = auditPerformanceBudget(htmlInput);
     const thirdParty = auditThirdParties(htmlInput, 'https://example.com');
-    return { before, after, transformed, changes, diff, speculation, budget, thirdParty };
+    const backForward = auditBfcache(htmlInput, 'https://example.com');
+    return { before, after, transformed, changes, diff, speculation, budget, thirdParty, backForward };
   }, [
     htmlInput,
     device,
@@ -398,6 +400,7 @@ export default function CwvSpeedEngineGodModeTool() {
               <Tab label="Speculation" sx={{ fontSize: '0.76rem', fontWeight: 800, minHeight: 44 }} />
               <Tab label={`Budget / LoAF`} sx={{ fontSize: '0.76rem', fontWeight: 800, minHeight: 44 }} />
               <Tab label={`3P Audit (${analysis.thirdParty.distinctOrigins})`} sx={{ fontSize: '0.76rem', fontWeight: 800, minHeight: 44 }} />
+              <Tab label={`bfcache (${analysis.backForward.evictorCount})`} sx={{ fontSize: '0.76rem', fontWeight: 800, minHeight: 44 }} />
             </Tabs>
 
             {/* Tab 0: Diagnostics */}
@@ -734,6 +737,118 @@ export default function CwvSpeedEngineGodModeTool() {
                     ))}
                   </Stack>
                 )}
+              </Stack>
+            )}
+
+            {/* Tab 6: Back/Forward Cache (bfcache) Preflight */}
+            {activeTab === 6 && (
+              <Stack spacing={1.5} sx={{ flexGrow: 1 }}>
+                <Box sx={{ p: 1.8, borderRadius: 2, bgcolor: tk.subtle, border: `1px solid ${theme.palette.divider}` }}>
+                  <Typography variant="h6" sx={{ fontFamily: mono, fontWeight: 900, mb: 0.5 }}>
+                    bfcache Eligibility: {analysis.backForward.score}/100
+                    <Chip
+                      label={analysis.backForward.eligible ? 'ELIGIBLE' : analysis.backForward.rating.replace('_', ' ')}
+                      size="small"
+                      sx={{
+                        ml: 1,
+                        fontFamily: mono,
+                        fontWeight: 800,
+                        bgcolor: analysis.backForward.eligible ? tk.goodBg : tk.warnBg,
+                        color: analysis.backForward.eligible ? tk.good : tk.warn,
+                        border: `1px solid ${analysis.backForward.eligible ? tk.good : tk.warn}`,
+                      }}
+                    />
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+                    Back/forward navigation is one of the three Core Web Vitals load scenarios. Pages eligible for bfcache restore
+                    from memory without re-rendering — instantly. This audit statically flags the top bfcache evictors.
+                  </Typography>
+                  <Grid container spacing={1}>
+                    {[
+                      { dt: 'Evictors', v: analysis.backForward.evictorCount },
+                      { dt: 'Critical', v: analysis.backForward.criticalCount },
+                      { dt: 'Warnings', v: analysis.backForward.warningCount },
+                      { dt: 'Deferrable', v: analysis.backForward.deferredCount },
+                    ].map((s) => (
+                      <Grid xs={6} sm={3} key={s.dt}>
+                        <Box sx={{ p: 1, borderRadius: 1.5, bgcolor: tk.surface, border: `1px solid ${theme.palette.divider}` }}>
+                          <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                            {s.dt}
+                          </Typography>
+                          <Typography variant="h6" sx={{ fontWeight: 900, fontFamily: mono }}>
+                            {s.v}
+                          </Typography>
+                        </Box>
+                      </Grid>
+                    ))}
+                  </Grid>
+                </Box>
+
+                {analysis.backForward.evictorCount === 0 ? (
+                  <Box sx={{ p: 2, borderRadius: 2, bgcolor: tk.goodBg, border: `1px solid ${tk.good}` }}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 800, color: tk.good }}>
+                      No static bfcache evictors detected — this page is a strong back/forward cache candidate.
+                    </Typography>
+                  </Box>
+                ) : (
+                  <Stack spacing={1}>
+                    {analysis.backForward.evictors.map((ev) => (
+                      <Box key={ev.id} sx={{ p: 1.5, borderRadius: 2, bgcolor: tk.surface, border: `1px solid ${theme.palette.divider}` }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, justifyContent: 'space-between', flexWrap: 'wrap', mb: 0.5 }}>
+                          <Typography variant="subtitle2" sx={{ fontWeight: 800, fontSize: '0.82rem', color: ev.severity === 'CRITICAL' ? tk.poor : ev.severity === 'WARNING' ? tk.warn : 'text.primary' }}>
+                            {ev.title}
+                          </Typography>
+                          <Chip
+                            label={ev.severity}
+                            size="small"
+                            sx={{ height: 18, fontSize: '0.62rem', fontFamily: mono, fontWeight: 800, bgcolor: ev.severity === 'CRITICAL' ? tk.poorBg : ev.severity === 'WARNING' ? tk.warnBg : tk.subtle, color: ev.severity === 'CRITICAL' ? tk.poor : ev.severity === 'WARNING' ? tk.warn : 'text.secondary' }}
+                          />
+                        </Box>
+                        <Typography variant="caption" sx={{ fontFamily: mono, color: 'text.secondary', display: 'block' }}>
+                          {ev.evidence}
+                        </Typography>
+                        <Typography variant="caption" sx={{ display: 'block', mt: 0.5 }}>
+                          <AutoFixHighIcon sx={{ fontSize: 14, mr: 0.5, verticalAlign: 'text-bottom', color: tk.good }} />
+                          {ev.fix}
+                        </Typography>
+                      </Box>
+                    ))}
+                  </Stack>
+                )}
+
+                <Box sx={{ p: 1.8, borderRadius: 2, bgcolor: tk.subtle, border: `1px solid ${theme.palette.divider}` }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 800, fontFamily: mono }}>
+                      Pasting instrumentation (pagehide / pageshow / persisted)
+                    </Typography>
+                    <Button
+                      size="small"
+                      onClick={() => copyText('bfcache', analysis.backForward.snippet)}
+                      startIcon={copiedKey === 'bfcache' ? <CheckIcon fontSize="small" /> : <ContentCopyIcon fontSize="small" />}
+                      sx={{ fontFamily: mono, fontWeight: 700, textTransform: 'none' }}
+                    >
+                      {copiedKey === 'bfcache' ? 'Copied' : 'Copy snippet'}
+                    </Button>
+                  </Box>
+                  <Box
+                    component="pre"
+                    sx={{
+                      p: 1.5,
+                      borderRadius: 1.5,
+                      m: 0,
+                      bgcolor: tk.codeBg,
+                      color: tk.codeText,
+                      fontFamily: mono,
+                      fontSize: '0.7rem',
+                      whiteSpace: 'pre-wrap',
+                      wordBreak: 'break-word',
+                      maxHeight: 220,
+                      overflow: 'auto',
+                    }}
+                  >
+                    {analysis.backForward.snippet}
+                  </Box>
+                </Box>
               </Stack>
             )}
           </Paper>
