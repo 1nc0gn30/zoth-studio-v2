@@ -8,6 +8,11 @@ import {
   diffLines,
   buildActionIntel,
   dueLabel,
+  applyTriage,
+  filterTriage,
+  triageStats,
+  buildHandoff,
+  TRIAGE_STATUS,
   DUE_STATUS,
 } from '../../utils/notesEngine';
 import {
@@ -21,6 +26,12 @@ import {
   TextField,
   Tabs,
   Tab,
+  Select,
+  MenuItem,
+  FormControl,
+  InputLabel,
+  FormControlLabel,
+  Checkbox,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import DescriptionIcon from '@mui/icons-material/Description';
@@ -30,6 +41,8 @@ import DifferenceIcon from '@mui/icons-material/Difference';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import CheckIcon from '@mui/icons-material/Check';
 import DownloadIcon from '@mui/icons-material/Download';
+import HandshakeIcon from '@mui/icons-material/Handshake';
+import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import SovereignBand from '../sovereign/SovereignBand.jsx';
 import { SovereignEyebrow } from '../sovereign/typography.jsx';
 
@@ -122,6 +135,45 @@ export default function NotesReviewerGodModeTool() {
   const intelFlag = intel.stats.overdue > 0
     ? `⛨ ${intel.stats.overdue}`
     : intel.stats.dueToday > 0 ? `◈ ${intel.stats.dueToday}` : `${intel.stats.open}`;
+
+  // Interactive triage state (v1.2.0): per-task decision + filter axes.
+  const [triage, setTriage] = useState({});            // text -> TRIAGE_STATUS
+  const [triageOwner, setTriageOwner] = useState('');  // '' = all
+  const [triagePrio, setTriagePrio] = useState('');    // '' = all
+  const [hideDropped, setHideDropped] = useState(true);
+  const triaged = useMemo(() => applyTriage(intel.items, triage), [intel.items, triage]);
+  const shown = useMemo(
+    () => filterTriage(triaged, {
+      owner: triageOwner || null,
+      priority: triagePrio || null,
+      exclude: hideDropped ? [TRIAGE_STATUS.DROP] : null,
+    }),
+    [triaged, triageOwner, triagePrio, hideDropped],
+  );
+  const tStats = useMemo(() => triageStats(triaged), [triaged]);
+  const handoff = useMemo(() => buildHandoff(triaged, new Date()), [triaged]);
+  const [triageCopied, setTriageCopied] = useState(false);
+  const [triageResetSpun, setTriageResetSpun] = useState(false);
+
+  const markTriage = (text, status) =>
+    setTriage((prev) => ({ ...prev, [text]: prev[text] === status ? null : status }));
+  const ownerOpts = useMemo(
+    () => [...new Set(triaged.map((it) => it.owner).filter(Boolean))].sort(),
+    [triaged],
+  );
+  const clearTriage = () => {
+    setTriage({});
+    setTriageOwner('');
+    setTriagePrio('');
+    setHideDropped(true);
+    setTriageResetSpun(true);
+    setTimeout(() => setTriageResetSpun(false), 600);
+  };
+  const copyHandoff = () => {
+    navigator.clipboard?.writeText(handoff.markdown);
+    setTriageCopied(true);
+    setTimeout(() => setTriageCopied(false), 2000);
+  };
 
   const exportBundle = useMemo(() => JSON.stringify(
     {
@@ -248,6 +300,7 @@ export default function NotesReviewerGodModeTool() {
               <Tab label={`Review (${review.score})`} sx={{ fontSize: '0.76rem', fontWeight: 800, minHeight: 36 }} />
               <Tab label={`Diff (+${added}/-${removed})`} sx={{ fontSize: '0.76rem', fontWeight: 800, minHeight: 36 }} />
               <Tab label={`Intel ${intelFlag}`} sx={{ fontSize: '0.76rem', fontWeight: 800, minHeight: 36 }} />
+              <Tab label={`Triage · ${tStats.open} open`} sx={{ fontSize: '0.76rem', fontWeight: 800, minHeight: 36 }} />
               <Tab label="JSON" sx={{ fontSize: '0.76rem', fontWeight: 800, minHeight: 36 }} />
             </Tabs>
 
@@ -320,6 +373,148 @@ export default function NotesReviewerGodModeTool() {
             )}
 
             {rightTab === 4 && (
+              <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+                {/* Triage controls */}
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1.5, alignItems: 'center' }}>
+                  <FormControl size="small" sx={{ minWidth: 130 }}>
+                    <InputLabel sx={{ fontFamily: mono }}>Owner</InputLabel>
+                    <Select
+                      value={triageOwner}
+                      onChange={(e) => setTriageOwner(e.target.value)}
+                      size="small"
+                      label="Owner"
+                      sx={{ fontFamily: mono, fontWeight: 700, fontSize: '0.74rem' }}
+                      inputProps={{ 'aria-label': 'Filter triaged items by owner' }}
+                    >
+                      <MenuItem value="">All owners</MenuItem>
+                      {ownerOpts.map((o) => <MenuItem key={o} value={o} sx={{ fontFamily: mono }}>@{o}</MenuItem>)}
+                    </Select>
+                  </FormControl>
+                  <FormControl size="small" sx={{ minWidth: 110 }}>
+                    <InputLabel sx={{ fontFamily: mono }}>Priority</InputLabel>
+                    <Select
+                      value={triagePrio}
+                      onChange={(e) => setTriagePrio(e.target.value)}
+                      size="small"
+                      label="Priority"
+                      sx={{ fontFamily: mono, fontWeight: 700, fontSize: '0.74rem' }}
+                      inputProps={{ 'aria-label': 'Filter triaged items by priority' }}
+                    >
+                      <MenuItem value="">All priority</MenuItem>
+                      {['P0', 'P1', 'P2'].map((p) => <MenuItem key={p} value={p} sx={{ fontFamily: mono }}>{p}</MenuItem>)}
+                    </Select>
+                  </FormControl>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={hideDropped}
+                        size="small"
+                        onChange={(e) => setHideDropped(e.target.checked)}
+                        sx={{ color: '#D4AF37' }}
+                      />
+                    }
+                    label="Hide dropped"
+                    sx={{ fontFamily: mono, fontSize: '0.72rem' }}
+                  />
+                  <Button
+                    size="small"
+                    variant="text"
+                    onClick={clearTriage}
+                    startIcon={<RestartAltIcon sx={{ animation: triageResetSpun ? 'spin 0.5s linear' : 'none' }} />}
+                    sx={{ color: '#D4AF37', fontFamily: mono, fontSize: '0.72rem', fontWeight: 800, ml: 'auto', textTransform: 'none' }}
+                  >
+                    Reset
+                  </Button>
+                  <style>{`@keyframes spin { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }`}</style>
+                </Box>
+
+                <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 1, mb: 1.5 }}>
+                  {[
+                    { k: 'Open', v: tStats.open, c: '#34D399' },
+                    { k: 'Deferred', v: tStats.defer, c: '#38BDF8' },
+                    { k: 'Dropped', v: tStats.drop, c: '#6B7280' },
+                    { k: 'Done', v: tStats.done, c: '#E5E7EB' },
+                  ].map((s) => (
+                    <Box key={s.k} sx={{ border: '1px solid rgba(255,255,255,0.12)', borderRadius: 2, p: 1, textAlign: 'center' }}>
+                      <Typography variant="h6" sx={{ fontFamily: mono, fontWeight: 900, color: s.c, lineHeight: 1.2 }}>{s.v}</Typography>
+                      <Typography variant="caption" sx={{ fontFamily: mono, color: 'text.secondary' }}>{s.k}</Typography>
+                    </Box>
+                  ))}
+                </Box>
+
+                {/* Triaged action items with per-item state buttons */}
+                <Box sx={{ flexGrow: 1, overflowY: 'auto', pr: 0.5, maxHeight: 260 }}>
+                  {shown.length === 0 && (
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                      No items match the current filters.
+                    </Typography>
+                  )}
+                  {shown.map((it, idx) => {
+                    const cur = triage[it.text] || (it.done ? TRIAGE_STATUS.DONE : TRIAGE_STATUS.OPEN);
+                    return (
+                      <Box
+                        key={idx}
+                        sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 0.6, borderBottom: '1px solid rgba(255,255,255,0.06)' }}
+                      >
+                        <Typography variant="body2" sx={{ fontSize: '0.76rem', fontWeight: 700, flex: '1 1 auto', fontFamily: mono }}>
+                          {it.priority ? `${it.priority} · ` : ''}{it.text}
+                        </Typography>
+                        <Stack direction="row" spacing={0.5}>
+                          {[
+                            { s: TRIAGE_STATUS.OPEN, label: 'Keep', c: '#34D399' },
+                            { s: TRIAGE_STATUS.DEFER, label: 'Defer', c: '#38BDF8' },
+                            { s: TRIAGE_STATUS.DROP, label: 'Drop', c: '#6B7280' },
+                            { s: TRIAGE_STATUS.DONE, label: 'Done', c: '#D4AF37' },
+                          ].map((opt) => (
+                            <Button
+                              key={opt.s}
+                              size="small"
+                              variant={cur === opt.s ? 'contained' : 'outlined'}
+                              onClick={() => markTriage(it.text, opt.s)}
+                              sx={{
+                                minWidth: 0, px: 1, py: 0.2, fontSize: '0.62rem', fontWeight: 800, fontFamily: mono, textTransform: 'none', lineHeight: 1.4,
+                                backgroundColor: cur === opt.s ? (opt.c === '#D4AF37' ? '#D4AF37' : opt.c) : 'transparent',
+                                color: cur === opt.s ? '#08080B' : opt.c,
+                                borderColor: opt.c,
+                              }}
+                            >
+                              {opt.label}
+                            </Button>
+                          ))}
+                        </Stack>
+                      </Box>
+                    );
+                  })}
+                </Box>
+
+                {/* Copyable handoff brief */}
+                <Box sx={{ mt: 1.5, borderTop: '1px solid rgba(255,255,255,0.1)', pt: 1.25 }}>
+                  <Stack direction="row" spacing={1.5} sx={{ mb: 1 }}>
+                    <Button
+                      fullWidth
+                      variant="contained"
+                      startIcon={triageCopied ? <CheckIcon /> : <HandshakeIcon />}
+                      onClick={copyHandoff}
+                      sx={{ bgcolor: '#D4AF37', color: '#08080B', fontWeight: 800, fontFamily: mono, fontSize: '0.72rem' }}
+                    >
+                      {triageCopied ? 'Handoff Copied!' : 'Copy Triage Handoff'}
+                    </Button>
+                  </Stack>
+                  <Box
+                    component="pre"
+                    sx={{
+                      m: 0, p: 1.5, borderRadius: 2, maxHeight: 200, overflowY: 'auto',
+                      bgcolor: isDark ? '#050508' : '#F8FAFC', fontFamily: mono, fontSize: '0.7rem',
+                      whiteSpace: 'pre-wrap', wordBreak: 'break-word', color: isDark ? '#E5E7EB' : '#1F2937',
+                    }}
+                  >
+                    {handoff.markdown}
+                  </Box>
+                </Box>
+              </Box>
+            )}
+
+            {rightTab === 5 && (
               <Box
                 component="pre"
                 sx={{

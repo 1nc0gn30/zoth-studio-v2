@@ -18,6 +18,11 @@ import {
   deadlineStatus,
   dueLabel,
   buildActionIntel,
+  applyTriage,
+  filterTriage,
+  triageStats,
+  buildHandoff,
+  TRIAGE_STATUS,
   PRIORITY_ORDER,
   DUE_STATUS,
 } from '../src/utils/notesEngine.js';
@@ -33,7 +38,7 @@ test('notesEngine is pure and versioned', () => {
   assert.doesNotMatch(src, /\bnew\s+Function\b/);
   assert.doesNotMatch(src, /\bMath\.random\s*\(/);
   assert.doesNotMatch(src, /\bdocument\./);
-  assert.equal(NOTES_ENGINE_VERSION, '1.1.0');
+  assert.equal(NOTES_ENGINE_VERSION, '1.2.0');
 });
 
 test('extractHeadings captures level and text', () => {
@@ -160,4 +165,83 @@ test('buildActionIntel ranks open>priority>deadline and rolls stats', () => {
 
 test('PRIORITY_ORDER is stable P0<P1<P2', () => {
   assert.deepEqual([...PRIORITY_ORDER], ['P0', 'P1', 'P2']);
+});
+
+test('applyTriage merges decisions, defaults to open/done, and is non-mutating', () => {
+  const md = '- [ ] P0: shard sync @neal\n- [x] done thing\n- [ ] deferred one';
+  const { items } = buildActionIntel(md, FIXED_NOW);
+  const find = (text) => items.find((i) => i.text === text);
+  const decisions = { 'deferred one': TRIAGE_STATUS.DEFER };
+  const out = applyTriage(items, decisions);
+  const ofind = (text) => out.find((i) => i.text === text);
+  // Defaults.
+  assert.equal(ofind('P0: shard sync @neal').triage, TRIAGE_STATUS.OPEN); // unchecked, not in decisions
+  assert.equal(ofind('done thing').triage, TRIAGE_STATUS.DONE);           // checked
+  assert.equal(ofind('deferred one').triage, TRIAGE_STATUS.DEFER);        // decision override
+  // Override an open item to DROP.
+  const dropped = applyTriage(items, { 'P0: shard sync @neal': TRIAGE_STATUS.DROP });
+  assert.equal(dropped.find((i) => i.text === 'P0: shard sync @neal').triage, TRIAGE_STATUS.DROP);
+  // Source untouched + original text preserved.
+  assert.ok(!('triage' in find('P0: shard sync @neal')));
+  assert.equal(find('P0: shard sync @neal').text, 'P0: shard sync @neal');
+  // Original task text is untouched by triage (only a spread clone is annotated).
+  assert.equal(items.length, out.length);
+});
+
+test('filterTriage constrains each axis independently and pures', () => {
+  const md = [
+    '- [ ] P0: a @neal due: 2026-12-04',
+    '- [ ] P1: b @muse due: 2026-12-06',
+    '- [ ] P2: c @neal',
+    '- [x] done @muse',
+  ].join('\n');
+  const { items } = buildActionIntel(md, FIXED_NOW);
+  assert.equal(filterTriage(items, {}).length, 4);
+  assert.deepEqual(filterTriage(items, { owner: 'neal' }).map((i) => i.priority), ['P0', 'P2']);
+  assert.deepEqual(filterTriage(items, { priority: 'P1' }).map((i) => i.owner), ['muse']);
+  const triaged = applyTriage(items, { 'P1: b @muse due: 2026-12-06': TRIAGE_STATUS.DONE });
+  assert.equal(filterTriage(triaged, { triage: TRIAGE_STATUS.DONE }).length, 2);
+  // Exclude axis removes whole buckets (e.g. hide dropped).
+  const withDrop = applyTriage(items, { 'P0: a @neal due: 2026-12-04': TRIAGE_STATUS.DROP });
+  assert.equal(filterTriage(withDrop, { exclude: [TRIAGE_STATUS.DROP] }).length, 3);
+  assert.equal(filterTriage(withDrop, { exclude: [TRIAGE_STATUS.DROP] }).find((i) => i.text === 'P0: a @neal due: 2026-12-04'), undefined);
+});
+
+test('triageStats rolls all four buckets + total', () => {
+  const items = [
+    { triage: TRIAGE_STATUS.OPEN },
+    { triage: TRIAGE_STATUS.OPEN },
+    { triage: TRIAGE_STATUS.DEFER },
+    { triage: TRIAGE_STATUS.DROP },
+    { triage: TRIAGE_STATUS.DONE },
+  ];
+  assert.deepEqual(triageStats(items), { open: 2, defer: 1, drop: 1, done: 1, total: 5 });
+});
+
+test('buildHandoff groups by @owner, orders open-first, drops dropped items, emits copyable markdown', () => {
+  const items = [
+    { triage: TRIAGE_STATUS.OPEN, owner: 'neal', priority: 'P0', deadline: { iso: '2026-12-04' }, text: 'shard sync' },
+    { triage: TRIAGE_STATUS.DONE, owner: 'muse', priority: 'P1', deadline: { iso: '2026-12-02' }, text: 'sealed' },
+    { triage: TRIAGE_STATUS.DEFER, owner: 'muse', priority: 'P1', deadline: { iso: null }, text: 'polish docs' },
+    { triage: TRIAGE_STATUS.DROP, owner: 'antigravity', priority: 'P2', deadline: { iso: null }, text: 'drop me' },
+    { triage: TRIAGE_STATUS.OPEN, owner: null, priority: null, deadline: { iso: null }, text: 'unassigned task' },
+  ];
+  const ref = new Date('2026-12-05T00:00:00Z');
+  const { markdown, stats, groups } = buildHandoff(items, ref);
+  // Stats reflect every item.
+  assert.deepEqual(stats, { open: 2, defer: 1, drop: 1, done: 1, total: 5 });
+  // Groups: 3 buckets (antigravity has only a dropped item but still its own header).
+  assert.equal(groups.length, 4); // @neal, @muse, @antigravity, unassigned
+  assert.ok(markdown.includes('# Notes Triage Handoff — 2026-12-05'));
+  assert.ok(markdown.includes('Open 2 · Deferred 1 · Dropped 1 · Done 1'));
+  // Dropped item is suppressed from the actionable lines.
+  assert.ok(!markdown.includes('drop me'));
+  // Owner headers present.
+  assert.ok(markdown.includes('## @neal'));
+  assert.ok(markdown.includes('## @muse'));
+  assert.ok(markdown.includes('## unassigned'));
+  // Open P0 line carries icon + priority + due.
+  assert.ok(markdown.includes('- [ ] P0 · shard sync · due 2026-12-04'));
+  assert.ok(markdown.includes('- [x] P1 · sealed · due 2026-12-02'));
+  assert.ok(markdown.includes('- [~] P1 · polish docs'));
 });

@@ -12,7 +12,7 @@
  * Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Platform.
  */
 
-export const NOTES_ENGINE_VERSION = '1.1.0';
+export const NOTES_ENGINE_VERSION = '1.2.0';
 
 /** Priority rank ordering (lower = more urgent). */
 export const PRIORITY_ORDER = Object.freeze(['P0', 'P1', 'P2']);
@@ -269,4 +269,121 @@ export function buildActionIntel(md, now = new Date()) {
     byPriority,
   };
   return { items, stats };
+}
+
+/* ------------------------------------------------------------------ *
+ *  Interactive Triage & Handoff layer (new in v1.2.0)                 *
+ * ------------------------------------------------------------------ */
+
+/** Triage states an operator can assign to a parsed action item. */
+export const TRIAGE_STATUS = Object.freeze({
+  OPEN: 'open',
+  DONE: 'done',
+  DEFER: 'defer',
+  DROP: 'drop',
+});
+
+/** Rank order used to sort a triaged list (urgency first). */
+const TRIAGE_RANK = Object.freeze({
+  open: 0,
+  defer: 1,
+  drop: 2,
+  done: 3,
+});
+
+/**
+ * Merge an operator's triage decisions onto action-intel items.
+ * `decisions` is a map keyed by the raw task text → TRIAGE_STATUS value.
+ * Items without a decision fall back to open (if unchecked) or done (if
+ * already checked in the source). Pure + deterministic: returns new items,
+ * never mutates the input.
+ */
+export function applyTriage(items, decisions = {}) {
+  return items.map((it) => {
+    const chosen = decisions && Object.prototype.hasOwnProperty.call(decisions, it.text)
+      ? decisions[it.text]
+      : null;
+    const status = chosen === null
+      ? (it.done ? TRIAGE_STATUS.DONE : TRIAGE_STATUS.OPEN)
+      : chosen;
+    return { ...it, triage: status };
+  });
+}
+
+/**
+ * Deterministic filter over triaged items by owner / priority / triage state.
+ * A null/undefined filter means "don't constrain this axis." Pure.
+ */
+export function filterTriage(items, filters = {}) {
+  const { owner = null, priority = null, triage = null, exclude = null } = filters;
+  const excludeSet = exclude ? new Set(exclude) : null;
+  return items.filter((it) => {
+    if (owner && it.owner !== owner) return false;
+    if (priority && it.priority !== priority) return false;
+    if (triage && it.triage !== triage) return false;
+    if (excludeSet && excludeSet.has(it.triage)) return false;
+    return true;
+  });
+}
+
+/** Small rollup of triaged items by state bucket. Pure. */
+export function triageStats(items) {
+  const out = { open: 0, defer: 0, drop: 0, done: 0, total: items.length };
+  for (const it of items) {
+    if (out[it.triage] !== undefined) out[it.triage] += 1;
+  }
+  return out;
+}
+
+/** Copyable, owner-grouped handoff brief rendered from triaged items. */
+export function buildHandoff(items, now = new Date()) {
+  const stats = triageStats(items);
+  const sorted = [...items].sort((a, b) => {
+    if (TRIAGE_RANK[a.triage] !== TRIAGE_RANK[b.triage]) {
+      return TRIAGE_RANK[a.triage] - TRIAGE_RANK[b.triage];
+    }
+    const pa = a.priority ? PRIORITY_ORDER.indexOf(a.priority) : PRIORITY_ORDER.length;
+    const pb = b.priority ? PRIORITY_ORDER.indexOf(b.priority) : PRIORITY_ORDER.length;
+    if (pa !== pb) return pa - pb;
+    if (a.deadline.iso && b.deadline.iso) return a.deadline.iso < b.deadline.iso ? -1 : a.deadline.iso > b.deadline.iso ? 1 : 0;
+    if (a.deadline.iso) return -1;
+    if (b.deadline.iso) return 1;
+    return a.text.localeCompare(b.text);
+  });
+
+  const byOwner = new Map();
+  for (const it of sorted) {
+    const key = it.owner ? `@${it.owner}` : 'unassigned';
+    if (!byOwner.has(key)) byOwner.set(key, []);
+    byOwner.get(key).push(it);
+  }
+
+  const date = now.toISOString ? now.toISOString().slice(0, 10) : '';
+  const lines = [`# Notes Triage Handoff — ${date}`, ''];
+  lines.push(`Open ${stats.open} · Deferred ${stats.defer} · Dropped ${stats.drop} · Done ${stats.done}`);
+  lines.push('');
+  if (sorted.length === 0) {
+    lines.push('Nothing to hand off.');
+    return { markdown: lines.join('\n'), stats, groups: [] };
+  }
+  let groupOrder = 0;
+  const groups = [];
+  for (const [owner, list] of byOwner) {
+    lines.push(`## ${owner}`);
+    groups.push({ owner, items: list });
+    let shown = 0;
+    for (const it of list) {
+      if (it.triage === TRIAGE_STATUS.DROP) continue;
+      const icon = it.triage === TRIAGE_STATUS.DONE ? '[x]'
+        : it.triage === TRIAGE_STATUS.DEFER ? '[~]' : '[ ]';
+      const prio = it.priority ? `${it.priority} · ` : '';
+      const due = it.deadline.iso ? ` · due ${it.deadline.iso}` : '';
+      lines.push(`- ${icon} ${prio}${it.text}${due}`);
+      shown += 1;
+    }
+    if (shown === 0) lines.push('- (none actionable)');
+    if (groupOrder < byOwner.size - 1) lines.push('');
+    groupOrder += 1;
+  }
+  return { markdown: lines.join('\n'), stats, groups };
 }
