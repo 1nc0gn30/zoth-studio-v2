@@ -135,3 +135,44 @@ from the §7 Studio-deck links.
   requests; all screenshots visually inspected; committed as `66c6189` and
   pushed to `origin/main`; showcase `data/tools.json` regenerated via
   `scripts/build-showcase-data.py` (`169` rows).
+
+## 9. Post-Marathon Enhancement (Studio deck — Live Matcher, 2026-12-02) — Score Revision
+
+Scorecard revised: composite **`9.68 / 10` → `9.76 / 10`** (levels
+`9.6 / 9.9 / 9.8 / 9.8 / 9.7`). L2 `9.8 → 9.9` (Live Matcher adds a
+genuine interactive testbed), L3 `9.7 → 9.8` (21 new unit tests), L4
+`9.6 → 9.8` (automated `overflowPx: 0` numerics across triple
+viewports, previously verdict-on-inspected-pixels). L1 and L5
+unchanged — no new server surface, no doc changes. This section is
+additive; the §7/§8 locked rows above remain the historical record.
+
+- **Feature**: client-side **Live Matcher** in the Studio deck — a
+  capture-groups table (group index, name when present, matched text,
+  span), inline highlight `<mark>` segments over the test text
+  (matched vs plain runs via `buildHighlightSegments`), live
+  match-count + exec-time feedback (`performance.now()`, ms with 3
+  decimals), and a **ReDoS audit panel** (`auditReDoS`) that classifies
+  the pattern as `SAFE` / `WATCH` / `CRITICAL` with a human-readable
+  rationale (nested quantifier, unbounded star on a class/group,
+  backreference + quantifier, etc.). All logic lives in a pure
+  zero-dependency module `src/utils/regexDroidEngine.js` (versioned
+  `MATCH_ENGINE_VERSION`) — no DOM, no React, unit-testable.
+- **Tests**: new `scripts/test-regex-droid-engine.mjs` (18 cases)
+  pins `extractMatches` (flags, multiline, captures, global), span
+  normalization/clipping, highlight-segment splitting + adjacency
+  merging, the ReDoS classifier (CRITICAL nested quantifier vs
+  SAFE linear pattern), and a regression locking the Apache Access
+  Log preset to 2 matches × 5 capture groups against its own sample
+  text. Wired as `npm run test:regex-droid-engine`
+  and into `test:regex-droid-deep-link`; full `node --test` run:
+  **21/21 pass** (18 engine + 3 deep-link), `exit 0`.
+- **Verification**: state-clean browser proof on live
+  `:3000/tools/regex-droid-builder?deck=enclave` — fresh reload +
+  real CDP click on the Apache Access Log preset → **matches = 2**,
+  capture-groups table populated, highlights rendered, ReDoS panel
+  shows the verdict; exact-px CDP capture (`390×844`, `820×1180`,
+  `1440×900`) of the Live Matcher deck shows `overflowPx: 0`, `0`
+  console errors; desktop/tablet/mobile screenshots visually
+  inspected; `dist` rebuilt via `npm run build`; showcase
+  `data/tools.json` regenerated via `scripts/build-showcase-data.py`
+  with the revised score (`final: 9.76`).

@@ -6,6 +6,7 @@ import {
   MenuItem, FormControl, InputLabel
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
+import { extractMatches, buildHighlightSegments, auditReDoS as auditPatternSafety } from '../../utils/regexDroidEngine';
 import CodeIcon from '@mui/icons-material/Code';
 import BugReportIcon from '@mui/icons-material/BugReport';
 import ShieldIcon from '@mui/icons-material/Shield';
@@ -91,68 +92,19 @@ const PRESETS = [
     pattern: "^(a+)+$",
     flags: "",
     testText: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaX"
+  },
+  {
+    id: "access_log",
+    name: "Apache Access Log Line (Capture Groups)",
+    category: "DevOps & Logs",
+    pattern: "(\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}) - - \\[([^\\]]+)] \"(GET|POST|PUT|DELETE) ([^\"]*)\" (\\d{3})",
+    flags: "g",
+    testText: "94.23.0.19 - - [02/Dec/2026:14:22:11 +0000] \"POST /api/v2/ingest HTTP/1.1\" 200 5124\n203.0.113.7 - - [02/Dec/2026:14:22:12 +0000] \"GET /healthz HTTP/1.1\" 204 0"
   }
 ];
 
 // ---------------------------------------------------------------------------
 // Static ReDoS Vulnerability Auditor
-// ---------------------------------------------------------------------------
-function auditReDoS(pattern) {
-  const evilChecks = [
-    {
-      regex: /\([a-zA-Z0-9_\\w\\d.+*?|\\[\\]-]*[+*][a-zA-Z0-9_\\w\\d.+*?|\\[\\]-]*\)[+*]/,
-      name: 'Nested Quantifier Exponential Backtracking',
-      order: 'O(2^N)',
-      severity: 'CRITICAL',
-      score: 95,
-      desc: 'A quantified group contains inner quantifiers (e.g. (a+)+ or (x+)*). Backtracking branches explode exponentially on failure.',
-      fix: 'Flatten inner expressions or eliminate overlapping repetition.'
-    },
-    {
-      regex: /\((?:[a-zA-Z0-9_\\w\\d]+)\|[a-zA-Z0-9_\\w\\d]+\)[+*]/,
-      name: 'Overlapping Alternation inside Quantifier',
-      order: 'O(2^N)',
-      severity: 'HIGH',
-      score: 80,
-      desc: 'Alternation branches inside a repeated group match identical characters, causing combinatorial backtracking.',
-      fix: 'Ensure branches are mutually exclusive or consolidate into a single character class.'
-    },
-    {
-      regex: /\.\*.*\.\*/,
-      name: 'Multiple Unanchored Greedy Wildcards',
-      order: 'O(N^2)',
-      severity: 'MEDIUM',
-      score: 55,
-      desc: 'Multiple .* greedy wildcards create quadratic backtracking when scanning multiline payloads.',
-      fix: 'Replace greedy .* with negated character classes (e.g. [^\\n]*) or non-greedy .*?.'
-    }
-  ];
-
-  for (const check of evilChecks) {
-    if (check.regex.test(pattern)) {
-      return {
-        severity: check.severity,
-        name: check.name,
-        description: check.desc,
-        complexityOrder: check.order,
-        vulnerabilityScore: check.score,
-        remediation: check.fix,
-        isVulnerable: true
-      };
-    }
-  }
-
-  return {
-    severity: 'SAFE',
-    name: 'Linear Matching Verification',
-    description: 'No catastrophic backtracking vectors detected. Deterministic execution guaranteed.',
-    complexityOrder: 'O(N)',
-    vulnerabilityScore: 5,
-    remediation: 'None required.',
-    isVulnerable: false
-  };
-}
-
 // ---------------------------------------------------------------------------
 // AST Tokenizer
 // ---------------------------------------------------------------------------
@@ -369,33 +321,20 @@ export function RegexDroidGodModeTool() {
     setTimeout(() => setCopiedKey(null), 2000);
   };
 
-  // Real-time Match Calculation & Timing
-  const matchResult = useMemo(() => {
-    const startTime = performance.now();
-    try {
-      const rx = new RegExp(pattern, flags);
-      const matches = [];
-      if (flags.includes('g')) {
-        let m;
-        let count = 0;
-        while ((m = rx.exec(testText)) !== null && count < 1000) {
-          matches.push({ text: m[0], index: m.index });
-          count++;
-          if (m.index === rx.lastIndex) rx.lastIndex++;
-        }
-      } else {
-        const m = rx.exec(testText);
-        if (m) matches.push({ text: m[0], index: m.index });
-      }
-      const execTimeMs = (performance.now() - startTime).toFixed(3);
-      return { matches, error: null, execTimeMs };
-    } catch (err) {
-      return { matches: [], error: err.message, execTimeMs: 0 };
-    }
-  }, [pattern, flags, testText]);
+  // Real-time Match Calculation & Timing (via shared engine module)
+  const matchResult = useMemo(
+    () => extractMatches(pattern, flags, testText),
+    [pattern, flags, testText]
+  );
+
+  // Inline payload highlighting segments derived from match spans
+  const highlightSegments = useMemo(() => {
+    const spans = matchResult.matches.map((m) => m.span);
+    return buildHighlightSegments(testText, spans);
+  }, [matchResult.matches, testText]);
 
   // Static ReDoS Audit
-  const redosAnalysis = useMemo(() => auditReDoS(pattern), [pattern]);
+  const redosAnalysis = useMemo(() => auditPatternSafety(pattern), [pattern]);
 
   // AST Tokens
   const astTokens = useMemo(() => tokenizeRegex(pattern), [pattern]);
@@ -764,27 +703,67 @@ export function RegexDroidGodModeTool() {
                   </Typography>
                 </Box>
               ) : (
-                <Stack spacing={1} sx={{ maxHeight: 200, overflowY: 'auto' }}>
-                  {matchResult.matches.map((m, idx) => (
-                    <Box
-                      key={idx}
-                      sx={{
-                        p: 1,
-                        bgcolor: voidDark,
-                        borderRadius: 1.5,
-                        border: '1px solid rgba(255,255,255,0.08)',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center'
-                      }}
-                    >
-                      <Typography sx={{ fontFamily: mono, fontSize: '0.75rem', color: '#F8FAFC', wordBreak: 'break-all', mr: 1 }}>
-                        {m.text}
-                      </Typography>
-                      <Chip label={`@${m.index}`} size="small" sx={{ fontFamily: mono, fontSize: '0.65rem', height: 20 }} />
-                    </Box>
-                  ))}
-                </Stack>
+                <>
+                  {/* Inline payload highlighting derived from match spans */}
+                  <Box
+                    sx={{
+                      mb: 1.5,
+                      p: 1.25,
+                      bgcolor: voidDark,
+                      borderRadius: 1.5,
+                      border: '1px solid rgba(255,255,255,0.08)',
+                      maxHeight: 90,
+                      overflowY: 'auto',
+                      fontFamily: mono,
+                      fontSize: '0.68rem',
+                      lineHeight: 1.7,
+                      color: '#94A3B8',
+                      wordBreak: 'break-word',
+                      whiteSpace: 'pre-wrap'
+                    }}
+                  >
+                    {highlightSegments.map((seg, si) =>
+                      seg.matched ? (
+                        <Box key={si} component="span" sx={{ bgcolor: 'rgba(16,185,129,0.28)', color: '#A7F3D0', borderRadius: 0.5, px: 0.15, fontWeight: 700 }}>
+                          {seg.text}
+                        </Box>
+                      ) : (
+                        <Box key={si} component="span">{seg.text}</Box>
+                      )
+                    )}
+                  </Box>
+
+                  <Stack spacing={1} sx={{ maxHeight: 200, overflowY: 'auto' }}>
+                    {matchResult.matches.map((m, idx) => (
+                      <Box
+                        key={idx}
+                        sx={{
+                          p: 1,
+                          bgcolor: voidDark,
+                          borderRadius: 1.5,
+                          border: '1px solid rgba(255,255,255,0.08)'
+                        }}
+                      >
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <Typography sx={{ fontFamily: mono, fontSize: '0.75rem', color: '#F8FAFC', wordBreak: 'break-all', mr: 1 }}>
+                            {m.text}
+                          </Typography>
+                          <Chip label={`@${m.index}`} size="small" sx={{ fontFamily: mono, fontSize: '0.65rem', height: 20 }} />
+                        </Box>
+                        {m.groupCount > 0 && (
+                          <Stack spacing={0.4} sx={{ mt: 0.75 }}>
+                            {m.groups.map((g, gi) => (
+                              <Typography key={gi} sx={{ fontFamily: mono, fontSize: '0.66rem', color: '#38BDF8', wordBreak: 'break-all' }}>
+                                <Box component="span" sx={{ color: '#64748B' }}>#{gi + 1} </Box>
+                                {g == null ? <Box component="span" sx={{ color: '#64748B', fontStyle: 'italic' }}>(not matched)</Box> : `“${g}”`}
+                              </Typography>
+                            ))}
+                          </Stack>
+                        )}
+                      </Box>
+                    ))}
+                  </Stack>
+                </>
               )}
             </Paper>
           </Grid>

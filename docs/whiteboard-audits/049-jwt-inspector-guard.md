@@ -251,3 +251,14 @@ Locked scorecard unchanged; strictly additive deck increment.
   `:3000/tools/jwt-inspector-guard?deck=enclave&tab=tamper&preset=kid-traversal`
   renders Tamper tab + kid sample + Copy button across 1440/834/390 viewports
   (inspected), zero console errors, zero new external loads.
+
+---
+
+## 9. Enhancement Note (2026-12-02) — Client-Side RSA-2048 Minting Added
+
+Feature added post-baseline to close the standalone workbench's last minting gap (previously only HMAC HS256/384/512 and ES256 could be minted; RSA was verify-only):
+
+- **`public/rsa_minter.js`** — pure double-environment (UMD) Web Crypto module: `generateRsaKeypair()`, `sign()`, `mintRsaToken()`, `verifyToken()`. RSA-2048 extractable keygen + RS256/RS384/RS512 JWS signing + public JWK export, zero network egress, no new dependencies. Mirrors the existing `tamper_diff.js` pattern.
+- **Panel 2 UI**: new "Mint Signed RSA-2048 Token (RS256/RS384/RS512)" card — algorithm select, payload JSON textarea (prefilled with sample claims), `kid` input, and a "Generate RSA Keypair & Mint" button that loads the token into the inspector and the public JWK into the verifier, then auto-runs inspection + mathematical verification.
+- **`tests/test_rsa_minter.mjs`** — 7 Node unit tests (real Web Crypto): generate→mint→verify round-trips across RS256/RS384/RS512, tampered-payload and mismatched-key negatives, key-hash binding (per-alg digest, no false RS256-on-RS384 signature), sign() key reuse, input guards, and clean JWK export (no key_ops/ext/alg).
+- **Verification**: full pytest suite **48/48 green** (no regression); browser-driven mint+verify **"ASYMMETRIC SIGNATURE VALID (RS256/RS384/RS512 verified mathematically via Web Crypto JWK)"** confirmed for all three algorithms; triple-viewport (`390x844`/`820x1180`/`1440x900`) capture **overflowPx 0, errors 0, buttons 34**.
