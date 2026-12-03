@@ -28,9 +28,11 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import { SovereignEyebrow, titleBaseSx } from '../sovereign/typography.jsx';
 import SovereignTutorialModal from '../SovereignTutorialModal.jsx';
 import {
+  computeCapacityCeiling,
   computeForecast30d,
   computeOffloadOptimal,
   computeProjection,
+  forecastToCsv,
   formatRunway,
   MODEL_TIERS,
 } from '../../utils/agentBudgetEngine.js';
@@ -176,6 +178,32 @@ export default function AgentBudgetSentinelGodModeTool() {
     () => computeForecast30d({ dailyCalls, avgInputTokens, avgOutputTokens, localOffloadPct, hardCapUsd }),
     [dailyCalls, avgInputTokens, avgOutputTokens, localOffloadPct, hardCapUsd],
   );
+
+  // NEW: inverse capacity solver — "how many calls/day can I actually run
+  // before the breaker trips, and what is the fleet-wide safe ceiling?"
+  const capacity = useMemo(
+    () => computeCapacityCeiling({ dailyCalls, avgInputTokens, avgOutputTokens, localOffloadPct, hardCapUsd }),
+    [dailyCalls, avgInputTokens, avgOutputTokens, localOffloadPct, hardCapUsd],
+  );
+
+  // NEW: one-click download of the 30-day projection as a budget CSV.
+  const downloadBudgetCsv = () => {
+    try {
+      const csv = forecastToCsv(forecast);
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `agent-budget-30d-forecast-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setStatusNotice(`Downloaded 30-day budget CSV (${forecast.rows.length} tiers × ${forecast.days} days).`);
+    } catch (_e) {
+      setStatusNotice('Could not export CSV.');
+    }
+  };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -653,6 +681,67 @@ export default function AgentBudgetSentinelGodModeTool() {
               </Box>
             );
           })}
+        </Box>
+      </Box>
+
+      {/* NEW: SAFE CAPACITY CEILING + 30-DAY BUDGET CSV EXPORT (client-side inverse solver) */}
+      <Box sx={{ mt: 3, p: 2, border: `1px solid ${borderCol}`, borderRadius: 2, bgcolor: subSurface }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, mb: 1.25 }}>
+          <Typography sx={{ fontFamily: mono, fontSize: '0.76rem', fontWeight: 800, color: muted }}>
+            SAFE CAPACITY CEILING · MAX CALLS/DAY UNDER ${hardCapUsd} CAP @ {localOffloadPct}% LOCAL OFFLOAD
+          </Typography>
+          <Button
+            variant="outlined"
+            size="small"
+            startIcon={<ContentCopyIcon />}
+            onClick={downloadBudgetCsv}
+            sx={{ fontFamily: mono, fontSize: '0.72rem', color: cyan, borderColor: cyan }}
+          >
+            ⬇ 30-Day Budget CSV
+          </Button>
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, mb: 1.5 }}>
+          <Chip
+            size="small"
+            label={`FLEET-SAFE ≈ ${capacity.fleetSafeCallsDaily === null ? '…' : capacity.fleetSafeCallsDaily.toLocaleString()} CALLS/DAY`}
+            sx={{
+              fontFamily: mono,
+              fontSize: '0.78rem',
+              fontWeight: 900,
+              color: capacity.feasible ? emerald : ruby,
+              bgcolor: capacity.feasible ? emeraldBg : rubyBg,
+            }}
+          />
+          <Typography sx={{ fontFamily: mono, fontSize: '0.74rem', color: capacity.feasible ? emerald : ruby }}>
+            {capacity.bindingTier && `Binding tier: ${capacity.bindingTier}`} —{' '}
+            {capacity.feasible
+              ? `current ${dailyCalls.toLocaleString()} calls/day is safe (+${capacity.headroomCalls?.toLocaleString()} headroom)`
+              : `current ${dailyCalls.toLocaleString()} calls/day EXCEEDS safe ceiling — raise offload or lower call volume`}
+          </Typography>
+        </Box>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+          {capacity.tiers.map((t) => (
+            <Box key={t.name} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+              <Typography sx={{ fontFamily: mono, fontSize: '0.72rem', color: muted, width: 260, flexShrink: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {t.name}
+              </Typography>
+              <Box sx={{ flex: 1, minWidth: 80 }}>
+                <LinearProgress
+                  variant="determinate"
+                  value={t.capped && t.maxCallsDaily !== null ? Math.min(100, (dailyCalls / Math.max(1, t.maxCallsDaily)) * 100) : 0}
+                  sx={{
+                    height: 6,
+                    borderRadius: 2,
+                    bgcolor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(16,24,40,0.08)',
+                    '& .MuiLinearProgress-bar': { bgcolor: (t.capped && t.maxCallsDaily !== null && dailyCalls > t.maxCallsDaily) ? ruby : t.color },
+                  }}
+                />
+              </Box>
+              <Typography sx={{ fontFamily: mono, fontSize: '0.72rem', color: t.capped ? (t.maxCallsDaily !== null && dailyCalls > t.maxCallsDaily ? ruby : emerald) : muted, width: 170, textAlign: 'right', flexShrink: 0 }}>
+                {t.maxCallsDaily === null ? 'UNBOUNDED (local)' : `${t.maxCallsDaily.toLocaleString()} CALLS/DAY`}
+              </Typography>
+            </Box>
+          ))}
         </Box>
       </Box>
 

@@ -8,9 +8,11 @@ import {
   OFFLOAD_PCT_MAX,
   OFFLOAD_PCT_MIN,
   clamp,
+  computeCapacityCeiling,
   computeForecast30d,
   computeOffloadOptimal,
   computeProjection,
+  forecastToCsv,
   formatRunway,
 } from '../src/utils/agentBudgetEngine.js';
 
@@ -146,4 +148,62 @@ test('computeOffloadOptimal: the recommendation genuinely pins the priciest tier
   // also assert the recommendation is at least as aggressive as maxing out would need to be:
   // it must never exceed the max offload bound.
   assert.ok(advice.recommendedOffloadPct <= OFFLOAD_PCT_MAX);
+});
+
+test('computeCapacityCeiling: free local tier has no hard ceiling (maxCallsDaily=null)', () => {
+  const cap = computeCapacityCeiling(BASE);
+  const local = cap.tiers.find((t) => t.perCallUsd === 0);
+  assert.equal(local.maxCallsDaily, null);
+  assert.equal(local.capped, false);
+});
+
+test('computeCapacityCeiling: Opus tier is the binding constraint under the cap', () => {
+  // 4,000 calls/day, 2,000-in/600-out, 40% offload, $20 cap.
+  // Opus per-call = (2000*15 + 600*60)/1e6 = (30000+36000)/1e6 = 0.066 ; routed 0.0396
+  // ceiling = floor(20 / 0.0396) = floor(505.05) = 505.
+  const cap = computeCapacityCeiling(BASE);
+  assert.ok(cap.fleetSafeCallsDaily > 0);
+  assert.equal(cap.bindingTier.includes('Opus'), true);
+  // Opus per-call ceiling must be the min of the paid tiers
+  const opus = cap.tiers.find((t) => t.name.includes('Opus'));
+  assert.ok(opus.maxCallsDaily === cap.fleetSafeCallsDaily, 'Opus is the fleet-wide binding tier');
+  // Current workload (4000) is infeasible against a ~505 ceiling
+  assert.equal(cap.feasible, false);
+  assert.ok(cap.headroomCalls < 0);
+});
+
+test('computeCapacityCeiling: raising offload raises the fleet-safe ceiling', () => {
+  const low = computeCapacityCeiling({ ...BASE, localOffloadPct: 40 });
+  const high = computeCapacityCeiling({ ...BASE, localOffloadPct: 80 });
+  assert.ok(high.fleetSafeCallsDaily > low.fleetSafeCallsDaily, 'more local offload => more safe cloud calls');
+});
+
+test('computeCapacityCeiling: configured workload that fits reports feasible + positive headroom', () => {
+  const cap = computeCapacityCeiling({ ...BASE, dailyCalls: 100 });
+  assert.equal(cap.feasible, true);
+  assert.ok(cap.headroomCalls > 0);
+});
+
+test('computeCapacityCeiling: zero cap yields zero safe ceiling (infeasible)', () => {
+  const cap = computeCapacityCeiling({ ...BASE, hardCapUsd: 0 });
+  assert.equal(cap.fleetSafeCallsDaily, 0);
+  assert.equal(cap.feasible, false);
+});
+
+test('forecastToCsv: emits header + per-tier day rows + fleet-total row', () => {
+  const fc = computeForecast30d(BASE);
+  const csv = forecastToCsv(fc);
+  const lines = csv.trim().split('\n');
+  // 1 header + (4 tiers * 30 days) + 30 fleet rows = 151
+  assert.equal(lines[0], '"Day","Tier","Daily USD","Running USD","Crosses Cap"');
+  assert.equal(lines.length, 1 + MODEL_TIERS.length * FORECAST_DAYS + FORECAST_DAYS);
+  // Spot-check a local-tier row (daily USD 0.00) and a fleet-total row.
+  assert.ok(lines.some((l) => l.includes('"Local Sovereign') && l.includes('"0.00"')));
+  assert.ok(lines.some((l) => l.includes('"ALL TIERS COMBINED"')));
+});
+
+test('forecastToCsv: rejects garbage input gracefully', () => {
+  assert.equal(forecastToCsv(null), '');
+  assert.equal(forecastToCsv({ rows: 'nope' }), '');
+  assert.equal(forecastToCsv({}), '');
 });

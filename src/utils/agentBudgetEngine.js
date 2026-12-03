@@ -15,7 +15,7 @@
  * Pipeline-free (Plain JS) so node:test can import it directly.
  */
 
-export const AGENT_BUDGET_ENGINE_VERSION = '2.6.1';
+export const AGENT_BUDGET_ENGINE_VERSION = '2.7.0';
 
 // Overhead of routed requests left in the cloud after local offload, applied to the
 // most expensive tier to prevent pathological routing of heavyweight models.
@@ -197,6 +197,99 @@ export function computeForecast30d({
     });
   }
   return { days: FORECAST_DAYS, hardCapUsd: cap, rows };
+}
+
+/**
+ * NEW — Inverse capacity solver. Given the workload shape (calls per day, token
+ * sizes), the local-offload split, and the hard daily cap, answer the exact
+ * question an operator asks instead of is-projecting-still-on-fire: "how many
+ * calls/day can I actually run on each tier before the breaker trips, and what
+ * is the fleet-wide safe ceiling?"
+ *
+ * For a tier with per-call cost C (USD), routedDaily = C * calls * cloudFraction.
+ * Solving routedDaily <= cap for calls gives the per-tier integer ceiling.
+ */
+export function computeCapacityCeiling({
+  dailyCalls,
+  avgInputTokens,
+  avgOutputTokens,
+  localOffloadPct = 0,
+  hardCapUsd,
+}) {
+  const cap = Math.max(0, Number(hardCapUsd) || 0);
+  const offload = clamp(Number(localOffloadPct) || 0, OFFLOAD_PCT_MIN, OFFLOAD_PCT_MAX);
+  const cloudFraction = (100 - offload) / 100;
+  const inTok = Math.max(0, Number(avgInputTokens) || 0);
+  const outTok = Math.max(0, Number(avgOutputTokens) || 0);
+
+  const tiers = MODEL_TIERS.map((m) => {
+    const perCallUsd = (inTok * m.inCostPer1M + outTok * m.outCostPer1M) / 1_000_000;
+    const effectivePerCall = perCallUsd * cloudFraction;
+    // $0.00 local tier: technically unbounded; report Infinity handled below.
+    const maxCallsDaily = effectivePerCall <= 0 ? null : Math.floor(cap / effectivePerCall);
+    return {
+      name: m.name,
+      color: m.darkColor,
+      perCallUsd: Number(perCallUsd.toFixed(6)),
+      effectivePerCall: Number(effectivePerCall.toFixed(6)),
+      maxCallsDaily,
+      capped: effectivePerCall > 0, // false => free tier, no hard ceiling
+    };
+  });
+
+  // Fleet-wide safe ceiling = min ceiling across ALL paid tiers, so any single
+  // shared workload routed entirely to one tier cannot trip the breaker.
+  const paid = tiers.filter((t) => t.capped && t.maxCallsDaily !== null);
+  let fleetSafeCallsDaily = null;
+  let bindingTier = null;
+  if (paid.length) {
+    const mostConstrained = paid.reduce((a, b) =>
+      (b.maxCallsDaily === null ? a : (a.maxCallsDaily === null || b.maxCallsDaily < a.maxCallsDaily) ? b : a));
+    fleetSafeCallsDaily = mostConstrained.maxCallsDaily;
+    bindingTier = mostConstrained.name;
+  }
+
+  // Feasibility for the current workload: the configured dailyCalls must not
+  // exceed the fleet-safe ceiling (a loud guardrail, not a silent trip).
+  const configured = Math.max(0, Number(dailyCalls) || 0);
+  const feasible = !(fleetSafeCallsDaily === null) && configured <= fleetSafeCallsDaily;
+  const headroomCalls = fleetSafeCallsDaily === null ? null : fleetSafeCallsDaily - configured;
+
+  return {
+    hardCapUsd: cap,
+    localOffloadPct: offload,
+    cloudFraction: Number(cloudFraction.toFixed(4)),
+    tiers,
+    fleetSafeCallsDaily,
+    bindingTier,
+    feasible,
+    headroomCalls,
+  };
+}
+
+/**
+ * NEW — Serialize a computeForecast30d() result to a download-ready CSV budget
+ * table (per-tier daily + running USD per day), with a closing fleet-total row.
+ */
+export function forecastToCsv(fc) {
+  if (!fc || !Array.isArray(fc.rows)) return '';
+  const esc = (s) => String(s ?? '').replace(/"/g, '""');
+  const lines = [
+    ['"Day"', '"Tier"', '"Daily USD"', '"Running USD"', '"Crosses Cap"'].join(','),
+  ];
+  const fleetRunning = Array(fc.days || 0).fill(0);
+  for (const r of fc.rows) {
+    for (const s of r.series) {
+      const running = Number(s.cumulativeUsd || 0);
+      if (s.day >= 1 && s.day <= fleetRunning.length) fleetRunning[s.day - 1] += running;
+      lines.push(['"' + s.day + '"', '"' + esc(r.name) + '"', '"' + Number(r.dailyRoutedUsd || 0).toFixed(2) + '"', '"' + running.toFixed(2) + '"', s.crossesCap ? '"YES"' : '"NO"'].join(','));
+    }
+  }
+  // Fleet totals row.
+  fleetRunning.forEach((v, i) => {
+    lines.push(['"' + String(i + 1) + '"', '"ALL TIERS COMBINED"', '"—"', '"' + Number(v).toFixed(2) + '"', '""' ].join(','));
+  });
+  return lines.join('\n');
 }
 
 /** Short human runway label for the live telemetry readout (extracted from component). */
