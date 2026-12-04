@@ -10,7 +10,7 @@
  * Pipeline-free (Plain JS) so node:test can import it directly.
  */
 
-export const AEO_INTEGRITY_VERSION = '2.2.0';
+export const AEO_INTEGRITY_VERSION = '2.3.0';
 
 /**
  * Type predicate: does a value else a resolve-able fragment within a JSON-LD doc?
@@ -222,4 +222,156 @@ export function lintJsonLd(source) {
   const code = worst === 2 ? error : worst === 1 ? warn : ok;
 
   return { ok: code === ok, code, issues, stats };
+}
+
+/**
+ * Deterministic graph-model extractor. Turns any JSON-LD document (linked @graph
+ * or a bare graph) into a plain render-ready model: a canonical node list and an
+ * edge list of *resolved* internal fragment references, plus a stable embedding
+ * (integer node/edge indices). Pure and deterministic with respect to the input
+ * string — identical input always yields identical models, so it is directly
+ * unit-testable and safe to feed an SVG renderer. Zero egress, no DOM dependency.
+ *
+ * Nodes are all declaring objects that carry an @id (an object whose sole key is
+ * `@id` is a pure reference shorthand, i.e. a pointer — surfaced as an edge, never
+ * a node). Edges run only between ids declared in the same document, so a model
+ * built from a document that lints clean is always fully connected-to-declared.
+ *
+ * @param {string} source raw JSON-LD text
+ * @returns {{
+ *   ok:boolean,
+ *   message:string,
+ *   nodes:{index:number,id:string,label:string,types:string[]}[],
+ *   edges:{index:number,from:number,to:number,prop:string}[],
+ *   dangling:{index:number,ref:string,owner:number}[],
+ *   meta:{nodeCount:number,edgeCount:number,typeCount:number,version:string}
+ * }}
+ */
+export function buildGraphModel(source) {
+  const EMPTY = {
+    ok: false,
+    message: 'Input is empty or not valid JSON.',
+    nodes: [],
+    edges: [],
+    dangling: [],
+    meta: { nodeCount: 0, edgeCount: 0, typeCount: 0, version: AEO_INTEGRITY_VERSION },
+  };
+  let root;
+  if (typeof source !== 'string' || source.trim().length === 0) return EMPTY;
+  try {
+    root = JSON.parse(source);
+  } catch (e) {
+    return { ...EMPTY, message: `Invalid JSON: ${e.message}` };
+  }
+  if (!root || (typeof root !== 'object') || Array.isArray(root)) {
+    return { ...EMPTY, message: 'Root must be a JSON-LD object.' };
+  }
+
+  // First pass: index declaring @id nodes in document order (dedupe collisions,
+  // first wins) and assemble the node table with a human label + @type list.
+  const idToIndex = new Map();
+  const nodes = [];
+  (function collect(n) {
+    if (!n || typeof n !== 'object') return;
+    if (Array.isArray(n)) return n.forEach(collect);
+    const keys = Object.keys(n);
+    const isPureRef = keys.length === 1 && keys[0] === '@id';
+    if (typeof n['@id'] === 'string' && n['@id'] && keys.length > 0 && !isPureRef) {
+      const id = n['@id'];
+      if (!idToIndex.has(id)) {
+        idToIndex.set(id, nodes.length);
+        const types = Array.isArray(n['@type']) ? n['@type'] : typeof n['@type'] === 'string' ? [n['@type']] : [];
+        const label =
+          (typeof n['name'] === 'string' && n['name']) ||
+          (typeof n['headline'] === 'string' && n['headline']) ||
+          (typeof n['title'] === 'string' && n['title']) ||
+          (typeof n['url'] === 'string' && n['url']) ||
+          id;
+        nodes.push({ index: nodes.length, id, label: label.slice(0, 80), types: types.filter((t) => typeof t === 'string') });
+      }
+    }
+    Object.values(n).forEach(collect);
+  })(root);
+
+  // Second pass: walk for fragment references, resolve against the index, and
+  // record both resolved edges and dangling refs with their owning node index.
+  const edges = [];
+  const dangling = [];
+  let edgeIndex = 0;
+  let danglingIndex = 0;
+  const seenRefCombos = new Set();
+  (function walk(n, owner) {
+    if (!n || typeof n !== 'object') return;
+    if (Array.isArray(n)) return n.forEach((v) => walk(v, owner));
+    const keys = Object.keys(n);
+    const isPureRef = keys.length === 1 && keys[0] === '@id' && typeof n['@id'] === 'string';
+    // A pure-reference shorthand { "@id": "#x" } is a pointer value: emit it as a
+    // ref targeting `owner` instead of recursing into the (keyless) object.
+    if (isPureRef) {
+      const ref = n['@id'];
+      if (ref.startsWith('#')) {
+        if (idToIndex.has(ref)) {
+          const from = owner;
+          const to = idToIndex.get(ref);
+          const key = `${from}->${to}->ref`;
+          if (!seenRefCombos.has(key)) {
+            seenRefCombos.add(key);
+            edges.push({ index: edgeIndex++, from, to, prop: key });
+          }
+        } else if (typeof owner === 'number' && owner >= 0) {
+          dangling.push({ index: danglingIndex++, ref, owner });
+        }
+      }
+      return;
+    }
+    // Determine the owner node for references found in this object's *values*.
+    const selfIndex = typeof n['@id'] === 'string' && n['@id'] && idToIndex.has(n['@id']) ? idToIndex.get(n['@id']) : owner;
+    for (const key of keys) {
+      if (key === '@id') continue;
+      const v = n[key];
+      const refs = [];
+      if (typeof v === 'string' && v.startsWith('#')) refs.push(v);
+      else if (Array.isArray(v)) {
+        for (const item of v) {
+          if (typeof item === 'string' && item.startsWith('#')) refs.push(item);
+          else if (item && typeof item === 'object') walk(item, selfIndex);
+        }
+      } else if (v && typeof v === 'object') {
+        walk(v, selfIndex);
+      }
+      for (const ref of refs) {
+        if (ref.length <= 1) continue;
+        if (idToIndex.has(ref)) {
+          const from = selfIndex;
+          const to = idToIndex.get(ref);
+          const dedupeKey = `${from}->${to}->${key}`;
+          if (!seenRefCombos.has(dedupeKey)) {
+            seenRefCombos.add(dedupeKey);
+            edges.push({ index: edgeIndex++, from, to, prop: dedupeKey });
+          }
+        } else {
+          dangling.push({ index: danglingIndex++, ref, owner: selfIndex });
+        }
+      }
+    }
+  })(root, -1);
+
+  const typeSet = new Set();
+  nodes.forEach((n) => n.types.forEach((t) => typeSet.add(t)));
+
+  return {
+    ok: dangling.length === 0,
+    message: dangling.length === 0
+      ? `Extracted ${nodes.length} node${nodes.length === 1 ? '' : 's'} and ${edges.length} resolved edge${edges.length === 1 ? '' : 's'}.`
+      : `${dangling.length} dangling fragment reference${dangling.length === 1 ? '' : 's'} — graph has unresolved links.`,
+    nodes,
+    edges,
+    dangling,
+    meta: {
+      nodeCount: nodes.length,
+      edgeCount: edges.length,
+      typeCount: typeSet.size,
+      version: AEO_INTEGRITY_VERSION,
+    },
+  };
 }
