@@ -20,6 +20,7 @@ import {
   SOV, rgba, hashSeed, rng, VARIANTS, pickVariant, VARIANT_META, luma,
 } from '../src/components/sovereign/palette.js';
 import { BAYER8, bayer8, ditherFieldToRGBA } from '../src/components/sovereign/bayer.js';
+import { microTools } from '../src/data/toolsData.js';
 import {
   DOT_BITS, cellChar, bitsFromDots, dotsFromBits, probeBrailleSupport, drawBrailleField,
 } from '../src/components/sovereign/braille.js';
@@ -124,10 +125,12 @@ check('palette: rng is seeded, deterministic and in [0,1)', () => {
   assert.notDeepEqual(va, [rng('other')(), rng('other')(), rng('other')()]);
 });
 
-check('palette: pickVariant is deterministic and spreads all 4 primitives', () => {
+check('palette: pickVariant is deterministic and spreads all 6 primitives across every tool', () => {
   assert.equal(pickVariant('x'), pickVariant('x'));
-  const ids = ['jwt-inspector', 'cert-path-roadmap', 'regex-droid', 'hexstrike-console', 'envguard-vault',
-    'agent-flight-recorder', 'agent-budget-sentinel', 'payload-entropy', 'pod-smart-router', 'vision-gesture'];
+  // Drive the allocation from the real tool catalog so a future tool whose id
+  // collides onto an already-saturated variant would fail loudly (< 6 hit).
+  assert.ok(microTools.length > 0, 'expected a populated tool catalog');
+  const ids = microTools.map((t) => t.id);
   const seen = new Set(ids.map(pickVariant));
   assert.equal(seen.size, VARIANTS.length, `variants hit: ${[...seen].join(',')}`);
   ids.forEach((id) => assert.ok(VARIANT_META[pickVariant(id)], id));
