@@ -294,3 +294,11 @@ post-marathon feature; no locked score, verdict, or evidence row was modified.
   captures (`390×844`, `834×1112`, `1440×900`) inspected — `0` console errors,
   `0` external requests, `overflowPx: 0` on all three; showcase `data/tools.json`
   regenerated via `scripts/build-showcase-data.py` (`169` rows).
+
+---
+
+## Cross-Suite Studio Enhancement — Mint Cost & Intrinsic Value Engine + Design Persistence
+
+- **Feature** (`zoth-studio-v2/src/utils/badge3dCoinEngine.js`, `v1.0.0`, pure zero-dep ES module): the Studio God-Mode integration (`Badge3dCoinGodModeTool.jsx`) now computes bullion mint economics client-side — **Intrinsic Metal Value** (`troyOz × spotPerOzt`), **Batch Mint Surcharge** (`surcharge × quantity`), **Batch Total**, and **List Price / Unit** (markup applied) — plus full **design persistence** (`Save Design` / `Load` / `Reset` / `Copy Full Spec` → `localStorage` + spec-sheet clipboard export). Live recompute via `useMemo` keyed on exact mesh mass (`troyOz`), `formatUSD` exact `$X,XXX.XX`; zero egress, zero `Date`/`Math.random` nondeterminism.
+- **Tests**: `scripts/test-badge3d-coin-engine.mjs` (`12/12` pass via `npm run test:badge3d-coin`) — exact gold economics (`1.5965 oz t × $2600 = $4,150.90`), surcharge fold-in, NaN/negative/quantity-floor clamping, spec-sheet shape, serialize/hydrate round-trip.
+- **Verification**: live Studio `:3000` — panel renders clean on Studio God-Mode Deck tab (`$5,590.00` intrinsic, `$15.00` surcharge, `$5,605.00` list, all 4 inputs + 4 buttons legible, zero clipping/overflow); `Save Design` persists both `localStorage` keys; triple-viewport `capture.mjs` (`1.6 / 12.9 / 12.03+`‑scale emulations) → `overflowPx: 0`, zero console errors across all three widths; `dist/` rebuilt (`Badge3dCoinGodModeTool-CIbZxYmf.js` 36.61 kB, 177 prerendered routes).

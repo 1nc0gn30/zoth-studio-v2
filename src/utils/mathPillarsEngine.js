@@ -1092,6 +1092,50 @@ export function exportEvaluationLatex(evalResult) {
   return lines.join('\n');
 }
 
+/**
+ * Interactive receipt-verifier: recomputes the canonical SHA-256 over the evaluation's
+ * {version, pillarId, data} payload (the exact shape evaluatePillar hashes) and compares
+ * it against the presented receiptSha256. Returns match:true when the hash is genuine and
+ * unmodified — turning the static displayed receipt into a verifiable claim.
+ */
+export function verifyEvaluationReceipt(evalResult) {
+  if (!evalResult || typeof evalResult !== 'object' || !evalResult.ok) {
+    return { ok: false, match: false, error: 'Missing or invalid evaluation result.', presented: '', computed: '' };
+  }
+  const presented = String(evalResult.receiptSha256 || '');
+  const canonical = JSON.stringify({
+    version: evalResult.schemaVersion || MATH_PILLARS_ENGINE_VERSION,
+    pillarId: evalResult.pillarId,
+    data: evalResult.data,
+  });
+  const computed = sha256Hex(canonical);
+  const match = presented.length === 64 && computed === presented.toLowerCase();
+  return { ok: match, match, presented, computed, canonical };
+}
+
+/**
+ * Tamper-detection probe: deep-clones the evaluation, flips one interior finite numeric
+ * data value, then re-verifies — the recomputed hash must NOT match, proving a mutated
+ * result is rejected by verifyEvaluationReceipt. Fully deterministic.
+ */
+export function proveReceiptTamperDetected(evalResult) {
+  const invalid = verifyEvaluationReceipt(evalResult);
+  if (!invalid.ok && invalid.error) return { ok: false, error: invalid.error };
+  const tampered = JSON.parse(JSON.stringify(evalResult));
+  const data = tampered && tampered.data ? tampered.data : {};
+  const firstKey = Object.keys(data).find((k) => typeof data[k] === 'number' && Number.isFinite(data[k]));
+  if (firstKey) data[firstKey] = (data[firstKey] || 0) + 1;
+  const r = verifyEvaluationReceipt(tampered);
+  return {
+    ok: false,
+    match: r.match,
+    detected: !r.match,
+    presented: r.presented,
+    computed: r.computed,
+    flippedKey: firstKey || null,
+  };
+}
+
 export function getMathPillarsSummary() {
   return {
     ok: true,

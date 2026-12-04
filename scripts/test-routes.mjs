@@ -864,9 +864,38 @@ async function main() {
           };
         });
         if (!mpCheck.hasTitle || !mpCheck.hasH1 || !mpCheck.hasWorkstation || !mpCheck.hasSoftwareApp || !mpCheck.hasFaq || mpCheck.hasPillHijack || mpCheck.hasPhantomDocs) {
-          failureReason = `math-pillars invariants failed: ${JSON.stringify(mpCheck)}`;
-        }
-      } else if (route === '/docs/math' || route.startsWith('/docs/math/')) {
+                  failureReason = `math-pillars invariants failed: ${JSON.stringify(mpCheck)}`;
+                } else {
+                  // Receipt-verifier UI wiring: the engine-level verifyEvaluationReceipt /
+                  // proveReceiptTamperDetected functions are unit-tested, but the God-Mode
+                  // view wiring (buttons -> alert) must also be exercised end-to-end.
+                  const verifyBtn = page.getByRole('button', { name: 'Verify receipt' });
+                  const tamperBtn = page.getByRole('button', { name: 'Prove tamper-detection' });
+                  const hasVerifyBtn = (await verifyBtn.count()) > 0;
+                  const hasTamperBtn = (await tamperBtn.count()) > 0;
+                  if (!hasVerifyBtn || !hasTamperBtn) {
+                    failureReason = `math-pillars receipt-verifier buttons missing (verify:${hasVerifyBtn}, tamper:${hasTamperBtn})`;
+                  } else {
+                    await verifyBtn.click();
+                    await page.waitForTimeout(250);
+                    const verifiedAlert = await page.evaluate(() =>
+                      (document.body.innerText || '').includes('RECEIPT VERIFIED — SHA-256 matches the canonical pillars+data payload'),
+                    );
+                    if (!verifiedAlert) {
+                      failureReason = 'math-pillars Verify receipt did not surface the success alert';
+                    } else {
+                      await tamperBtn.click();
+                      await page.waitForTimeout(250);
+                      const tamperAlert = await page.evaluate(() =>
+                        (document.body.innerText || '').includes('TAMPER DETECTED — recomputed hash'),
+                      );
+                      if (!tamperAlert) {
+                        failureReason = 'math-pillars Prove tamper-detection did not surface the tamper alert';
+                      }
+                    }
+                  }
+                }
+              } else if (route === '/docs/math' || route.startsWith('/docs/math/')) {
         await page.waitForSelector('h1', { timeout: 4000 }).catch(() => {});
         const mathDocCheck = await page.evaluate(() => {
           const ld = Array.from(document.querySelectorAll('script[type="application/ld+json"]'))

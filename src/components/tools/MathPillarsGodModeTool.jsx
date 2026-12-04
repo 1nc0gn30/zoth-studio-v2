@@ -41,6 +41,8 @@ import {
   exportEvaluationLatex,
   parseMathDeepLink,
   buildMathDeepLink,
+  verifyEvaluationReceipt,
+  proveReceiptTamperDetected,
 } from '../../utils/mathPillarsEngine';
 
 const MONO = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
@@ -414,6 +416,14 @@ export default function MathPillarsGodModeTool() {
     () => evaluatePillar(activePillar, currentParams),
     [activePillar, currentParams],
   );
+
+  const [receiptVerify, setReceiptVerify] = useState(null);
+  const handleVerifyReceipt = useCallback(() => {
+    setReceiptVerify(verifyEvaluationReceipt(evaluation));
+  }, [evaluation]);
+  const handleProveTamper = useCallback(() => {
+    setReceiptVerify(proveReceiptTamperDetected(evaluation));
+  }, [evaluation]);
 
   const updateParam = useCallback((pillarId, key, value) => {
     setParamsByPillar((prev) => ({
@@ -1254,6 +1264,55 @@ export default function MathPillarsGodModeTool() {
                   }}
                 />
               </Stack>
+              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ mb: 1.5, alignItems: { xs: 'stretch', sm: 'center' } }}>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  startIcon={<VerifiedUserIcon />}
+                  onClick={handleVerifyReceipt}
+                  sx={{
+                    borderColor: tk.border,
+                    color: tk.gold,
+                    fontWeight: 700,
+                    textTransform: 'none',
+                    textAlign: 'left',
+                  }}
+                >
+                  Verify receipt
+                </Button>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  startIcon={<RestartAltIcon />}
+                  onClick={handleProveTamper}
+                  sx={{
+                    borderColor: tk.border,
+                    color: tk.muted,
+                    fontWeight: 700,
+                    textTransform: 'none',
+                    textAlign: 'left',
+                  }}
+                >
+                  Prove tamper-detection
+                </Button>
+              </Stack>
+              {receiptVerify && (
+                <Alert
+                  severity={receiptVerify.match ? 'success' : 'warning'}
+                  sx={{
+                    mb: 1.5,
+                    fontFamily: MONO,
+                    fontSize: '0.74rem',
+                    '& .MuiAlert-message': { textAlign: 'left' },
+                  }}
+                >
+                  {receiptVerify.match
+                    ? 'RECEIPT VERIFIED — SHA-256 matches the canonical pillars+data payload. The proof report is genuine and unmodified.'
+                    : receiptVerify.detected === true
+                    ? `TAMPER DETECTED — recomputed hash (${(receiptVerify.computed || '').slice(0, 12)}…) does not match presented receipt after flipping data.${receiptVerify.flippedKey ? ` Probe flipped "${receiptVerify.flippedKey}".` : ''}`
+                    : 'RECEIPT MISMATCH — recomputed SHA-256 does not match the presented receipt.'}
+                </Alert>
+              )}
               <Stack spacing={1}>
                 {(evaluation.steps || []).map((step, i) => (
                   <Box

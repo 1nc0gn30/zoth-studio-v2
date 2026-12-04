@@ -30,7 +30,7 @@ import DownloadIcon from '@mui/icons-material/Download';
 import SyncIcon from '@mui/icons-material/Sync';
 import SovereignBand from '../sovereign/SovereignBand.jsx';
 import { SovereignEyebrow } from '../sovereign/typography.jsx';
-import { lintJsonLd, AEO_INTEGRITY_VERSION } from '../../utils/aeoGraphIntegrity.js';
+import { lintJsonLd, AEO_INTEGRITY_VERSION, buildGraphModel } from '../../utils/aeoGraphIntegrity.js';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
 const headingSans = '"Space Grotesk", "Inter", system-ui, -apple-system, sans-serif';
@@ -395,6 +395,20 @@ export default function AeoGraphEngineGodModeTool() {
         : '');
     return lintJsonLd(target);
   }, [compiledGraph, lintSource, lintPaste]);
+
+  // Deterministic graph model for the SVG visualization, derived from the same
+  // source string the linter inspects. Zero egress — pure client-side reduction.
+  const graphModel = useMemo(() => {
+    const target = lintPaste && lintSource.trim()
+      ? lintSource
+      : (typeof compiledGraph === 'object' && compiledGraph
+        ? JSON.stringify(compiledGraph)
+        : '');
+    return buildGraphModel(target);
+  }, [compiledGraph, lintSource, lintPaste]);
+
+  // Interactive selection state for the graph inspector (click-to-inspect).
+  const [graphFocus, setGraphFocus] = useState(null);
 
   const validateOnLocalDaemon = async () => {
     try {
@@ -1107,6 +1121,127 @@ export default function AeoGraphEngineGodModeTool() {
                       ))}
                   </Stack>
                 </Stack>
+
+                {/* Interactive Graph Visualization — deterministic pure-SVG, zero egress */}
+                <Box sx={{ mt: 1.25, pt: 1, borderTop: `1px dashed ${palette.border}` }}>
+                  <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.75 }}>
+                    <HubIcon sx={{ fontSize: 15, color: palette.accentSky }} />
+                    <Typography sx={{ fontFamily: mono, fontSize: '0.68rem', color: palette.accentSky, fontWeight: 700, flex: 1 }}>
+                      GRAPH VISUALIZATION {graphModel.meta && graphModel.meta.nodeCount > 0 ? `· ${graphModel.meta.nodeCount} NODES / ${graphModel.meta.edgeCount} EDGES / ${graphModel.meta.typeCount} TYPES` : ''}
+                    </Typography>
+                    {graphModel.ok && graphModel.meta && graphModel.meta.nodeCount > 0 ? (
+                      <Chip size="small" label="CLICK A NODE TO INSPECT" sx={{ height: 16, fontFamily: mono, fontSize: '0.56rem', color: palette.accentEmerald, bgcolor: 'rgba(4,120,87,0.12)' }} />
+                    ) : null}
+                  </Stack>
+
+                  {!graphModel.ok || graphModel.meta.nodeCount === 0 ? (
+                    <Typography sx={{ fontFamily: mono, fontSize: '0.7rem', color: theme.palette.text.disabled }}>
+                      {!graphModel.ok
+                        ? `↳ ${graphModel.message || 'No graph model could be built.'}`
+                        : '↳ Nothing to draw yet — paste JSON-LD or compile a graph.'}
+                    </Typography>
+                  ) : (
+                    <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.25} alignItems="flex-start">
+                      <Box sx={{ width: { xs: '100%', md: '62%' }, minWidth: 0 }}>
+                        <svg
+                          viewBox="0 0 320 320"
+                          role="img"
+                          aria-label="AEO JSON-LD graph visualization"
+                          style={{ width: '100%', height: 'auto', display: 'block', background: palette.codeBg, borderRadius: 8, border: `1px solid ${palette.border}`, overflow: 'hidden' }}
+                        >
+                          <defs>
+                            <marker id="aeoArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                              <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+                            </marker>
+                          </defs>
+                          {(() => {
+                            const nodes = graphModel.nodes;
+                            const cx = 160;
+                            const cy = 160;
+                            const radius = Math.max(72, Math.min(118, (nodes.length > 1 ? nodes.length * 26 : 60)));
+                            const positions = nodes.map((n, i) => {
+                              const angle = nodes.length === 1 ? -Math.PI / 2 : (i / nodes.length) * Math.PI * 2 - Math.PI / 2;
+                              return { x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle) };
+                            });
+                            const nodeToPos = new Map(nodes.map((n, i) => [n.index, positions[i]]));
+                            const typeColor = (types) => {
+                              const t = (Array.isArray(types) ? types[0] : types || 'node').toString();
+                              let h = 0;
+                              for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0;
+                              const hues = ['#38bdf8', '#34d399', '#a78bfa', '#fb923c', '#f472b6', '#facc15', '#4ade80', '#e879f9'];
+                              return hues[h % hues.length];
+                            };
+                            return [
+                              ...graphModel.edges.map((e) => {
+                                const p1 = nodeToPos.get(e.from) || { x: cx, y: cy };
+                                const p2 = nodeToPos.get(e.to) || { x: cx, y: cy };
+                                return (
+                                  <line
+                                    key={e.index}
+                                    x1={p1.x}
+                                    y1={p1.y}
+                                    x2={p2.x}
+                                    y2={p2.y}
+                                    stroke="#64748b"
+                                    strokeWidth={1}
+                                    markerEnd="url(#aeoArrow)"
+                                    style={{ cursor: 'pointer' }}
+                                    onClick={() => setGraphFocus(e.prop)}
+                                  />
+                                );
+                              }),
+                              ...nodes.map((n, i) => {
+                                const p = positions[i];
+                                const col = typeColor(n.types);
+                                const focused = graphFocus === n.index || graphFocus === n.id;
+                                return (
+                                  <g
+                                    key={n.index}
+                                    transform={`translate(${p.x} ${p.y})`}
+                                    onClick={() => setGraphFocus(graphFocus === n.index ? null : n.index)}
+                                    style={{ cursor: 'pointer' }}
+                                  >
+                                    <circle r={focused ? 13 : 10} fill={col} fillOpacity={focused ? 0.95 : 0.55} stroke={col} strokeWidth={focused ? 2.5 : 1} />
+                                    <text
+                                      y={-16}
+                                      textAnchor="middle"
+                                      fill={theme.palette.text.secondary}
+                                      fontSize={8}
+                                      fontFamily={mono}
+                                    >
+                                      {n.label.length > 16 ? `${n.label.slice(0, 15)}…` : n.label}
+                                    </text>
+                                  </g>
+                                );
+                              }),
+                            ];
+                          })()}
+                        </svg>
+                      </Box>
+                      <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0, width: { xs: '100%', md: '38%' } }}>
+                        <Typography sx={{ fontFamily: mono, fontSize: '0.62rem', color: theme.palette.text.secondary }}>
+                          INSPECTING {graphFocus === null || graphFocus === undefined ? '—' : (typeof graphFocus === 'string' ? `EDGE ${graphFocus}` : `NODE #${graphFocus}`)}
+                        </Typography>
+                        {typeof graphFocus === 'number' && graphModel.nodes[graphFocus] ? (
+                          <Stack spacing={0.4} sx={{ bgcolor: theme.palette.background.paper, border: `1px solid ${palette.border}`, borderRadius: 1.5, p: 1 }}>
+                            <Typography sx={{ fontFamily: mono, fontSize: '0.66rem', color: palette.accentSky, fontWeight: 800, wordBreak: 'break-all' }}>
+                              {graphModel.nodes[graphFocus].label}
+                            </Typography>
+                            <Typography sx={{ fontFamily: mono, fontSize: '0.6rem', color: palette.accentEmerald, wordBreak: 'break-all' }}>
+                              {graphModel.nodes[graphFocus].id}
+                            </Typography>
+                            <Typography sx={{ fontFamily: mono, fontSize: '0.6rem', color: theme.palette.text.secondary, wordBreak: 'break-all' }}>
+                              {(graphModel.nodes[graphFocus].types || []).join(' / ') || 'no @type'}
+                            </Typography>
+                          </Stack>
+                        ) : null}
+                        <Typography sx={{ fontFamily: mono, fontSize: '0.62rem', color: theme.palette.text.disabled, pt: 0.5 }}>
+                          {'Edge labels use source->target->property shorthand. Dangling refs: '}{graphModel.dangling ? graphModel.dangling.length : 0}.
+                        </Typography>
+                      </Stack>
+                    </Stack>
+                  )}
+                </Box>
               </Box>
             </Box>
 

@@ -21,6 +21,8 @@ import {
   exportEvaluationLatex,
   sanitizeCsvCell,
   getMathPillarsSummary,
+  verifyEvaluationReceipt,
+  proveReceiptTamperDetected,
   MATH_EXPORT_TABS,
   parseMathDeepLink,
   buildMathDeepLink,
@@ -227,4 +229,51 @@ test('buildMathDeepLink emits only validated pillar and non-default tab', () => 
   assert.equal(buildMathDeepLink('http://127.0.0.1:3000', '/workstations/math-pillars', { pillar: 'stdp', tab: 'csv' }), 'http://127.0.0.1:3000/workstations/math-pillars?pillar=stdp&tab=csv');
   assert.equal(buildMathDeepLink('http://x', '/w', { pillar: 'linear', tab: 'markdown' }), 'http://x/w');
   assert.equal(buildMathDeepLink('http://x', '/w', { pillar: 'nope', tab: 'xml' }), 'http://x/w');
+});
+
+test('verifyEvaluationReceipt accepts a genuine unmodified evaluation receipt across all pillars', () => {
+  for (const pid of PILLAR_IDS) {
+    const res = evaluatePillar(pid, {});
+    assert.equal(res.ok, true, `${pid} must evaluate`);
+    const v = verifyEvaluationReceipt(res);
+    assert.equal(v.ok, true, `${pid} receipt must verify`);
+    assert.equal(v.match, true);
+    assert.equal(v.presented.length, 64);
+    assert.equal(v.computed, v.presented);
+  }
+});
+
+test('verifyEvaluationReceipt rejects a tampered interior data value deterministically', () => {
+  const res = evaluatePillar('linear', { vectorA: '1,2,3', vectorB: '4,5,6' });
+  const original = verifyEvaluationReceipt(res);
+  assert.equal(original.match, true);
+  // Flip an interior numeric field (dim) to force a different canonical payload
+  const tampered = JSON.parse(JSON.stringify(res));
+  assert.ok(Number.isFinite(tampered.data.dim));
+  tampered.data.dim += 1;
+  const v = verifyEvaluationReceipt(tampered);
+  assert.equal(v.match, false);
+  assert.equal(v.ok, false);
+  assert.notEqual(v.computed, v.presented);
+});
+
+test('proveReceiptTamperDetected flips an interior value and must report detected=true', () => {
+  const res = evaluatePillar('calculus', {});
+  const p = proveReceiptTamperDetected(res);
+  assert.equal(p.detected, true);
+  assert.equal(p.match, false);
+  assert.ok(p.flippedKey, 'probe must flip a real data key');
+  assert.equal(p.ok, false);
+  // Presented receipt is unchanged; only the recomputed hash diverges
+  assert.equal(p.presented, res.receiptSha256);
+});
+
+test('verifyEvaluationReceipt fails closed on null / non-ok evaluations', () => {
+  assert.equal(verifyEvaluationReceipt(null).match, false);
+  const bad = verifyEvaluationReceipt({ ok: false, error: 'broken' });
+  assert.equal(bad.match, false);
+  assert.ok(bad.error);
+  const noReceipt = evaluatePillar('bft', { nodes: 7, faulty: 2 });
+  delete noReceipt.receiptSha256;
+  assert.equal(verifyEvaluationReceipt(noReceipt).match, false);
 });

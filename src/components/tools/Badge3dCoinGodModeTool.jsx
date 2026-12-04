@@ -23,6 +23,7 @@ import PrecisionManufacturingIcon from '@mui/icons-material/PrecisionManufacturi
 import ScaleIcon from '@mui/icons-material/Scale';
 import SmartToyIcon from '@mui/icons-material/SmartToy';
 import { useReality } from '../../context/RealityContext';
+import { computeMintCost, formatUSD, buildSpecSheet, serializeDesign, hydrateDesign } from '../../utils/badge3dCoinEngine';
 import SovereignBand from '../sovereign/SovereignBand.jsx';
 import { SovereignEyebrow } from '../sovereign/typography.jsx';
 
@@ -558,6 +559,45 @@ export default function Badge3dCoinGodModeTool({ tool }) {
     troyOz: 1.59
   });
 
+  // Mint Cost & Design Persistence State (badge3dCoinEngine)
+  const DESIGN_KEY = 'zoth.badge3d.design';
+  const ECO_KEY = 'zoth.badge3d.eco';
+  const [spotPerOzt, setSpotPerOzt] = useState(2600);
+  const [surchargePerUnit, setSurchargePerUnit] = useState(15);
+  const [quantity, setQuantity] = useState(1);
+  const [markupPct, setMarkupPct] = useState(0);
+  const [ecoToast, setEcoToast] = useState('');
+  const [specCopied, setSpecCopied] = useState(false);
+
+  // Hydrate persisted design (if any) without clobbering live control edits.
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(DESIGN_KEY);
+      if (stored) {
+        const d = hydrateDesign(JSON.parse(stored));
+        if (d.materialKey) setMaterialKey(d.materialKey);
+        if (d.crestKey) setCrestKey(d.crestKey);
+        if (d.shape) setShape(d.shape);
+        setRadius(d.radius);
+        setThickness(d.thickness);
+        setSerrations(d.serrations);
+        setObverseText(d.obverseText);
+        setReverseText(d.reverseText);
+        setBumpScale(d.bumpScale);
+      }
+    } catch (e) {}
+    try {
+      const eco = window.localStorage.getItem(ECO_KEY);
+      if (eco) {
+        const e = JSON.parse(eco);
+        if (Number.isFinite(e.spot)) setSpotPerOzt(e.spot);
+        if (Number.isFinite(e.surcharge)) setSurchargePerUnit(e.surcharge);
+        if (Number.isFinite(e.qty)) setQuantity(e.qty);
+        if (Number.isFinite(e.markup)) setMarkupPct(e.markup);
+      }
+    } catch (e) {}
+  }, []);
+
   // Canvas Refs
   const mountRef = useRef(null);
   const sceneRef = useRef(null);
@@ -1064,6 +1104,110 @@ export default function Badge3dCoinGodModeTool({ tool }) {
 
   const matConfig = MATERIALS[materialKey] || MATERIALS.gold;
 
+  // Live mint economics derived from the exact mesh mass (badge3dCoinEngine).
+  const eco = useMemo(
+    () =>
+      computeMintCost({
+        troyOz: meshStats.troyOz,
+        spotPerOzt,
+        surchargePerUnit,
+        quantity,
+        markupPct,
+      }),
+    [meshStats.troyOz, spotPerOzt, surchargePerUnit, quantity, markupPct]
+  );
+
+  const handleSaveDesign = () => {
+    playClink(audioEnabled, 1400);
+    try {
+      const d = serializeDesign({
+        materialKey, crestKey, shape, radius, thickness, serrations,
+        obverseText, reverseText, bumpScale,
+      });
+      window.localStorage.setItem(DESIGN_KEY, JSON.stringify(d));
+      window.localStorage.setItem(
+        ECO_KEY,
+        JSON.stringify({ spot: spotPerOzt, surcharge: surchargePerUnit, qty: quantity, markup: markupPct })
+      );
+      setEcoToast('Design saved to this browser → shipped next build visitors');
+    } catch (err) {
+      setEcoToast('Could not persist design locally');
+    }
+  };
+
+  const handleLoadDesign = () => {
+    playClink(audioEnabled, 1200);
+    try {
+      const raw = window.localStorage.getItem(DESIGN_KEY);
+      if (!raw) {
+        setEcoToast('No saved design found in this browser');
+        return;
+      }
+      const d = hydrateDesign(JSON.parse(raw));
+      if (d.materialKey) setMaterialKey(d.materialKey);
+      if (d.crestKey) setCrestKey(d.crestKey);
+      if (d.shape) setShape(d.shape);
+      setRadius(d.radius);
+      setThickness(d.thickness);
+      setSerrations(d.serrations);
+      setObverseText(d.obverseText);
+      setReverseText(d.reverseText);
+      setBumpScale(d.bumpScale);
+      setEcoToast('Saved design restored');
+    } catch (err) {
+      setEcoToast('Saved design was unreadable');
+    }
+  };
+
+  const handleResetDesign = () => {
+    playClink(audioEnabled, 1100);
+    try {
+      window.localStorage.removeItem(DESIGN_KEY);
+      window.localStorage.removeItem(ECO_KEY);
+    } catch (err) {}
+    setMaterialKey('gold');
+    setCrestKey('realityBot');
+    setShape('circle');
+    setRadius(16);
+    setThickness(3.2);
+    setSerrations(84);
+    setObverseText('NULLAI SOVEREIGN ARCHON');
+    setReverseText('• 2026 • LIBERTAS IN PERPETUUM');
+    setBumpScale(0.12);
+    setSpotPerOzt(2600);
+    setSurchargePerUnit(15);
+    setQuantity(1);
+    setMarkupPct(0);
+    setEcoToast('Design reset to defaults');
+  };
+
+  const handleCopySpec = async () => {
+    playClink(audioEnabled, 1300);
+    const spec = buildSpecSheet({
+      shape, radius, thickness, serrations,
+      materialName: matConfig.name, density: matConfig.density,
+      volumeCm3: meshStats.volumeCm3, massGrams: meshStats.massGrams, troyOz: meshStats.troyOz,
+      spotPerOzt, surchargePerUnit, quantity, markupPct,
+    });
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(spec);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = spec;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      setSpecCopied(true);
+      setEcoToast('Full design + economics spec copied to clipboard');
+      setTimeout(() => setSpecCopied(false), 2200);
+    } catch (err) {
+      setEcoToast('Clipboard unavailable — spec shown below the estimate');
+    }
+  };
+
   return (
     <Box sx={{ width: '100%' }}>
       <SovereignEyebrow accent={accentText} right="Media & 3D · v2.6.0">
@@ -1567,6 +1711,115 @@ export default function Badge3dCoinGodModeTool({ tool }) {
                   label={<Typography variant="caption" sx={{ fontFamily: mono }}>Wireframe Mesh</Typography>}
                 />
               </Box>
+
+              {/* --- Mint Cost & Intrinsic Value Estimator (badge3dCoinEngine) --- */}
+              <Paper
+                elevation={0}
+                sx={{
+                  mt: 0.5, p: 2, borderRadius: 2,
+                  bgcolor: isDark ? 'rgba(212,175,55,0.06)' : '#FDF9EC',
+                  border: `1px solid ${isDark ? 'rgba(212,175,55,0.35)' : 'rgba(122,88,8,0.25)'}`,
+                }}
+              >
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 800, fontFamily: mono }}>
+                    ⚖ Mint Cost &amp; Intrinsic Value
+                  </Typography>
+                  <Chip
+                    label="LIVE"
+                    size="small"
+                    sx={{ bgcolor: isDark ? 'rgba(52,211,153,0.15)' : '#ECFDF5', color: emeraldText, fontWeight: 800, fontSize: '0.6rem', fontFamily: mono }}
+                  />
+                </Box>
+
+                <Grid container spacing={1.5}>
+                  <Grid xs={6}>
+                    <TextField
+                      size="small" type="number" fullWidth
+                      label="Bullion Spot (USD/oz t)"
+                      value={spotPerOzt}
+                      onChange={(e) => setSpotPerOzt(Number(e.target.value) || 0)}
+                      InputProps={{ sx: { fontFamily: mono, fontSize: '0.8rem' } }}
+                      InputLabelProps={{ sx: { fontFamily: mono, fontSize: '0.72rem' } }}
+                    />
+                  </Grid>
+                  <Grid xs={6}>
+                    <TextField
+                      size="small" type="number" fullWidth
+                      label="Mint Surcharge (USD/coin)"
+                      value={surchargePerUnit}
+                      onChange={(e) => setSurchargePerUnit(Number(e.target.value) || 0)}
+                      InputProps={{ sx: { fontFamily: mono, fontSize: '0.8rem' } }}
+                      InputLabelProps={{ sx: { fontFamily: mono, fontSize: '0.72rem' } }}
+                    />
+                  </Grid>
+                  <Grid xs={6}>
+                    <TextField
+                      size="small" type="number" fullWidth
+                      label="Batch Quantity"
+                      value={quantity}
+                      onChange={(e) => setQuantity(Math.max(1, Math.round(Number(e.target.value) || 1)))}
+                      InputProps={{ sx: { fontFamily: mono, fontSize: '0.8rem' } }}
+                      InputLabelProps={{ sx: { fontFamily: mono, fontSize: '0.72rem' } }}
+                    />
+                  </Grid>
+                  <Grid xs={6}>
+                    <TextField
+                      size="small" type="number" fullWidth
+                      label="Markup on List (%)"
+                      value={markupPct}
+                      onChange={(e) => setMarkupPct(Number(e.target.value) || 0)}
+                      InputProps={{ sx: { fontFamily: mono, fontSize: '0.8rem' } }}
+                      InputLabelProps={{ sx: { fontFamily: mono, fontSize: '0.72rem' } }}
+                    />
+                  </Grid>
+                </Grid>
+
+                <Stack spacing={0.75} sx={{ mt: 1.5 }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <Typography variant="caption" sx={{ fontFamily: mono, color: 'text.secondary' }}>Intrinsic metal (unit)</Typography>
+                    <Typography variant="caption" sx={{ fontFamily: mono, fontWeight: 700, color: accentText }}>{formatUSD(eco.intrinsicPerUnit)}</Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <Typography variant="caption" sx={{ fontFamily: mono, color: 'text.secondary' }}>Batch mint surcharge</Typography>
+                    <Typography variant="caption" sx={{ fontFamily: mono, fontWeight: 700, color: accentText }}>{formatUSD(eco.batchMintCost)}</Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <Typography variant="caption" sx={{ fontFamily: mono, color: 'text.secondary' }}>Batch total (ex-markup)</Typography>
+                    <Typography variant="caption" sx={{ fontFamily: mono, fontWeight: 700, color: accentText }}>{formatUSD(eco.batchTotalExMarkup)}</Typography>
+                  </Box>
+                  <Box
+                    sx={{
+                      display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                      mt: 0.5, pt: 1, borderTop: `1px dashed ${isDark ? 'rgba(212,175,55,0.3)' : 'rgba(122,88,8,0.25)'}`,
+                    }}
+                  >
+                    <Typography variant="caption" sx={{ fontFamily: mono, fontWeight: 700 }}>LIST PRICE / UNIT</Typography>
+                    <Typography variant="body1" sx={{ fontFamily: mono, fontWeight: 800, color: accentText }}>{formatUSD(eco.perUnitFinal)}</Typography>
+                  </Box>
+                </Stack>
+
+                <Stack direction="row" spacing={1} sx={{ mt: 1.5 }} flexWrap="wrap" useFlexGap>
+                  <Button size="small" variant="outlined" onClick={handleSaveDesign} sx={{ minHeight: { xs: 44, sm: 30 }, fontFamily: mono, fontSize: '0.68rem', fontWeight: 700, textTransform: 'none', borderColor: accentText, color: accentText }}>
+                    ✓ Save Design
+                  </Button>
+                  <Button size="small" variant="outlined" onClick={handleLoadDesign} sx={{ minHeight: { xs: 44, sm: 30 }, fontFamily: mono, fontSize: '0.68rem', fontWeight: 700, textTransform: 'none', borderColor: accentText, color: accentText }}>
+                    ↺ Load
+                  </Button>
+                  <Button size="small" variant="text" onClick={handleResetDesign} sx={{ minHeight: { xs: 44, sm: 30 }, fontFamily: mono, fontSize: '0.68rem', fontWeight: 700, textTransform: 'none', color: 'text.secondary' }}>
+                    Reset
+                  </Button>
+                  <Button size="small" variant="contained" onClick={handleCopySpec} sx={{ minHeight: { xs: 44, sm: 30 }, fontFamily: mono, fontSize: '0.68rem', fontWeight: 800, textTransform: 'none', bgcolor: isDark ? realityAccent : '#7A5808', color: isDark ? '#08080B' : '#FFFFFF' }}>
+                    {specCopied ? '✓ Copied Spec' : 'Copy Full Spec'}
+                  </Button>
+                </Stack>
+
+                {ecoToast && (
+                  <Typography variant="caption" sx={{ display: 'block', mt: 1, fontFamily: mono, color: emeraldText, fontSize: '0.66rem' }} role="status">
+                    {ecoToast}
+                  </Typography>
+                )}
+              </Paper>
             </Stack>
           </Paper>
         </Grid>
