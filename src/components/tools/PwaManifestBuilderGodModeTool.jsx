@@ -23,6 +23,7 @@ import PaletteIcon from '@mui/icons-material/Palette';
 import SovereignBand from '../sovereign/SovereignBand.jsx';
 import { SovereignEyebrow } from '../sovereign/typography.jsx';
 import { parsePwaManifestDeepLink, buildPwaManifestDeepLink } from '../../utils/pwaManifestDeepLink';
+import { auditPwaManifest } from '../../utils/pwaManifestAudit';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
 
@@ -484,23 +485,18 @@ self.addEventListener('fetch', (event) => {
 </html>`;
   }, [manifestData, bgColor, themeColor, glyph]);
 
-  // PWA Installability Audit Score
-  const auditChecks = useMemo(() => {
-    return [
-      { title: 'Web App Manifest provided & named', pass: Boolean(appName.trim()) },
-      { title: 'Valid start_url and scope defined', pass: Boolean(startUrl && scopeUrl) },
-      { title: 'Display mode standalone or fullscreen', pass: ['standalone', 'fullscreen', 'minimal-ui'].includes(displayMode) },
-      { title: '192x192 & 512x512 icon declarations', pass: true },
-      { title: 'Adaptive maskable icon purpose declared', pass: true },
-      { title: 'Theme color & background color set', pass: Boolean(themeColor && bgColor) },
-      { title: 'ServiceWorker caching & fetch listener', pass: Boolean(swStrategy) },
-      { title: 'Offline HTML fallback configured', pass: true },
-      { title: 'Short name ≤ 12 characters (mobile icon label)', pass: (appShortName || '').length <= 12 }
-    ];
-  }, [appName, startUrl, scopeUrl, displayMode, themeColor, bgColor, swStrategy, appShortName]);
-
-  const auditPassedCount = useMemo(() => auditChecks.filter(c => c.pass).length, [auditChecks]);
-  const auditScore = useMemo(() => Math.round((auditPassedCount / auditChecks.length) * 100), [auditPassedCount, auditChecks]);
+  // PWA Installability Audit Score — LIVE, driven by the actual generated manifest
+  // and ServiceWorker source (auditPwaManifest replaces the old cosmetic checks;
+  // the former 192/512-icon, maskable-purpose and offline-fallback entries were
+  // hardcoded `pass:true` and never read the real output).
+  const audit = useMemo(
+    () => auditPwaManifest(manifestData, swCode),
+    [manifestData, swCode]
+  );
+  const auditChecks = audit.checks;
+  const auditPassedCount = audit.passed;
+  const auditScore = audit.score;
+  const auditInstallable = audit.installable;
 
   // Copy active code
   const getActiveCode = () => {
@@ -657,8 +653,8 @@ self.addEventListener('fetch', (event) => {
           </FormControl>
 
           <Chip
-            icon={<CheckCircleIcon sx={{ fontSize: '0.85rem !important', color: '#10B981' }} />}
-            label={`W3C AUDIT: ${auditScore}% PASSED (${auditPassedCount}/9)`}
+            icon={<CheckCircleIcon sx={{ fontSize: '0.85rem !important', color: auditInstallable ? '#10B981' : '#D4AF37' }} />}
+            label={`W3C AUDIT: ${auditScore}% PASSED (${auditPassedCount}/${audit.total}) · ${auditInstallable ? 'INSTALLABLE ✓' : 'INSTALLABLE ✕'}`}
             size="small"
             sx={{
               fontFamily: mono,
@@ -669,6 +665,24 @@ self.addEventListener('fetch', (event) => {
               border: `1px solid ${auditScore >= 90 ? '#10B981' : '#D4AF37'}`,
             }}
           />
+        </Box>
+
+        <Box sx={{ width: '100%', mb: 1.5, display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+          {auditChecks.map((c, i) => (
+            <Chip
+              key={i}
+              size="small"
+              label={`${c.pass ? '✓' : '✕'} ${c.title}`}
+              sx={{
+                fontFamily: mono,
+                fontSize: '0.64rem',
+                fontWeight: 700,
+                bgcolor: c.pass ? 'rgba(16,185,129,0.08)' : 'rgba(212,175,55,0.10)',
+                color: c.pass ? '#10B981' : '#D4AF37',
+                border: `1px solid ${c.pass ? 'rgba(16,185,129,0.4)' : 'rgba(212,175,55,0.4)'}`,
+              }}
+            />
+          ))}
         </Box>
 
         <Stack direction="row" spacing={1.5} alignItems="center">
