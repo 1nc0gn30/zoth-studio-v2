@@ -18,9 +18,22 @@ import CloseIcon from '@mui/icons-material/Close';
 import SearchIcon from '@mui/icons-material/Search';
 import SpeedIcon from '@mui/icons-material/Speed';
 import SmartToyIcon from '@mui/icons-material/SmartToy';
+import GppGoodIcon from '@mui/icons-material/GppGood';
+import ReportProblemIcon from '@mui/icons-material/ReportProblem';
+import WarningAmberIcon from '@mui/icons-material/WarningAmber';
+import InfoIcon from '@mui/icons-material/Info';
+import FactCheckIcon from '@mui/icons-material/FactCheck';
 import SovereignBand from '../sovereign/SovereignBand.jsx';
 import { SovereignEyebrow } from '../sovereign/typography.jsx';
 import { parseRobotsTxtDeepLink, buildRobotsTxtDeepLink } from '../../utils/robotsTxtDeepLink';
+import {
+  parseRobotsTxt,
+  matchRule,
+  evaluateBot,
+  computeCrawlabilityScore,
+  auditRobotsTxt,
+  summarizeAudit,
+} from '../../utils/robotsTxtEngine';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
 
@@ -145,133 +158,9 @@ const BOTS = [
 ];
 
 // ---------------------------------------------------------------------------
-// RFC 9309 Real-Time Parser & Evaluator
+// RFC 9309 Real-Time Parser & Evaluator — now shared from utils/robotsTxtEngine
+// (see test-robots-txt-engine.mjs for coverage of parser/matcher/evaluator/audit)
 // ---------------------------------------------------------------------------
-function parseRobotsTxt(content) {
-  const lines = content.split('\n');
-  const groups = [];
-  let currentAgents = [];
-  let currentRules = [];
-  let sitemaps = [];
-
-  for (let i = 0; i < lines.length; i++) {
-    const rawLine = lines[i];
-    const line = rawLine.split('#')[0].trim();
-    if (!line) continue;
-
-    const colonIdx = line.indexOf(':');
-    if (colonIdx === -1) continue;
-
-    const directive = line.substring(0, colonIdx).trim().toLowerCase();
-    const value = line.substring(colonIdx + 1).trim();
-
-    if (directive === 'user-agent') {
-      if (currentRules.length > 0) {
-        groups.push({ agents: currentAgents, rules: currentRules });
-        currentAgents = [];
-        currentRules = [];
-      }
-      currentAgents.push(value.toLowerCase());
-    } else if (directive === 'allow' || directive === 'disallow') {
-      currentRules.push({
-        type: directive,
-        pattern: value,
-        lineNum: i + 1
-      });
-    } else if (directive === 'sitemap') {
-      sitemaps.push(value);
-    }
-  }
-
-  if (currentAgents.length > 0 || currentRules.length > 0) {
-    groups.push({ agents: currentAgents, rules: currentRules });
-  }
-
-  return { groups, sitemaps };
-}
-
-function matchRule(path, pattern) {
-  if (!pattern) return false;
-  let target = path;
-  if (!target.startsWith('/')) {
-    try {
-      const u = new URL(target);
-      target = u.pathname + (u.search || '');
-    } catch {
-      target = '/' + target;
-    }
-  }
-
-  const hasEndAnchor = pattern.endsWith('$');
-  const cleanPattern = hasEndAnchor ? pattern.slice(0, -1) : pattern;
-
-  const regexStr = '^' + cleanPattern
-    .replace(/[.+?^${}()|[\]\\\/]/g, '\\$&')
-    .replace(/\*/g, '.*') + (hasEndAnchor ? '$' : '');
-
-  try {
-    const regex = new RegExp(regexStr);
-    return regex.test(target);
-  } catch {
-    return target.startsWith(cleanPattern);
-  }
-}
-
-function evaluateBot(botId, testPath, parsed) {
-  const botLower = botId.toLowerCase();
-  let matchingGroups = parsed.groups.filter(g => g.agents.includes(botLower));
-  if (matchingGroups.length === 0) {
-    matchingGroups = parsed.groups.filter(g => g.agents.includes('*'));
-  }
-
-  const allRules = matchingGroups.flatMap(g => g.rules);
-  if (allRules.length === 0) {
-    return { allowed: true, reason: 'Allowed (No explicit restriction)', lineNum: null };
-  }
-
-  const matchingCandidates = [];
-  for (const rule of allRules) {
-    if (rule.pattern === '') {
-      if (rule.type === 'disallow') {
-        matchingCandidates.push({
-          allowed: true,
-          rule,
-          patternLen: 0,
-          typePriority: 1
-        });
-      }
-      continue;
-    }
-    if (matchRule(testPath, rule.pattern)) {
-      matchingCandidates.push({
-        allowed: rule.type === 'allow',
-        rule,
-        patternLen: rule.pattern.length,
-        typePriority: rule.type === 'allow' ? 1 : 0
-      });
-    }
-  }
-
-  if (matchingCandidates.length > 0) {
-    matchingCandidates.sort((a, b) => {
-      if (b.patternLen !== a.patternLen) return b.patternLen - a.patternLen;
-      return b.typePriority - a.typePriority;
-    });
-
-    const bestMatch = matchingCandidates[0];
-    const reasonText = (bestMatch.rule.pattern === '' && bestMatch.rule.type === 'disallow')
-      ? `Allowed by empty 'Disallow:' (line ${bestMatch.rule.lineNum})`
-      : `${bestMatch.allowed ? 'Allowed' : 'Disallowed'} by '${bestMatch.rule.type}: ${bestMatch.rule.pattern}' (line ${bestMatch.rule.lineNum})`;
-    return {
-      allowed: bestMatch.allowed,
-      reason: reasonText,
-      lineNum: bestMatch.rule.lineNum
-    };
-  }
-
-  return { allowed: true, reason: 'Allowed (Default permissive match)', lineNum: null };
-}
-
 export default function RobotsTxtAuditorGodModeTool() {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
@@ -346,14 +235,15 @@ export default function RobotsTxtAuditorGodModeTool() {
   const allowedCount = useMemo(() => botResults.filter(r => r.allowed).length, [botResults]);
 
   // Crawlability & AEO Score calculation
-  const crawlabilityScore = useMemo(() => {
-    let score = 50;
-    if (parsed.sitemaps.length > 0) score += 20;
-    if (parsed.groups.some(g => g.agents.includes('gptbot') || g.agents.includes('claudebot'))) score += 15;
-    if (parsed.groups.some(g => g.agents.includes('googlebot'))) score += 10;
-    if (allowedCount >= 5) score += 5;
-    return Math.min(100, Math.max(20, score));
-  }, [parsed, allowedCount]);
+  const crawlabilityScore = useMemo(
+    () => computeCrawlabilityScore(parsed, allowedCount),
+    [parsed, allowedCount]
+  );
+
+  // RFC 9309 compliance findings (live, recomputed on every edit)
+  const auditFindings = useMemo(() => auditRobotsTxt(parsed), [parsed]);
+  const auditSummary = useMemo(() => summarizeAudit(auditFindings), [auditFindings]);
+  const auditPass = auditSummary.ok;
 
   const handleCopy = () => {
     if (navigator?.clipboard?.writeText) {
@@ -528,16 +418,24 @@ export default function RobotsTxtAuditorGodModeTool() {
           />
 
           <Chip
-            icon={<CheckCircleIcon sx={{ fontSize: '0.85rem !important', color: '#10B981' }} />}
-            label="RFC 9309 COMPLIANT"
+            icon={auditPass
+              ? <CheckCircleIcon sx={{ fontSize: '0.85rem !important', color: '#10B981' }} />
+              : <WarningAmberIcon sx={{ fontSize: '0.85rem !important', color: auditSummary.errors > 0 ? '#EF4444' : '#D97706' }} />}
+            label={auditPass
+              ? `RFC 9309 ✓ ${auditSummary.total} CHECKS CLEAN`
+              : `RFC 9309 ✗ ${auditSummary.errors} ERR (${auditSummary.warnings} WARN)`}
             size="small"
             sx={{
               fontFamily: mono,
               fontWeight: 800,
               fontSize: '0.7rem',
-              bgcolor: 'rgba(16,185,129,0.1)',
-              color: '#10B981',
-              border: '1px solid rgba(16,185,129,0.25)',
+              bgcolor: auditPass
+                ? 'rgba(16,185,129,0.1)'
+                : auditSummary.errors > 0
+                  ? 'rgba(239,68,68,0.12)'
+                  : 'rgba(217,119,6,0.12)',
+              color: auditPass ? '#10B981' : (auditSummary.errors > 0 ? '#EF4444' : '#D97706'),
+              border: `1px solid ${auditPass ? 'rgba(16,185,129,0.25)' : auditSummary.errors > 0 ? 'rgba(239,68,68,0.35)' : 'rgba(217,119,6,0.35)'}`,
             }}
           />
         </Box>
@@ -861,6 +759,152 @@ export default function RobotsTxtAuditorGodModeTool() {
           </Paper>
         </Grid>
       </Grid>
+
+      {/* --------------------------------------------------------------------- */}
+      {/* RFC 9309 COMPLIANCE AUDIT PANEL (live findings on every edit)         */}
+      {/* --------------------------------------------------------------------- */}
+      <Paper
+        elevation={0}
+        sx={{
+          p: 2.5,
+          borderRadius: 2.5,
+          bgcolor: isDark ? '#08080C' : '#FFFFFF',
+          border: `1px solid ${auditPass ? 'rgba(16,185,129,0.35)' : auditSummary.errors > 0 ? 'rgba(239,68,68,0.35)' : 'rgba(217,119,6,0.35)'}`,
+        }}
+      >
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5, mb: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box
+              sx={{
+                width: 40,
+                height: 40,
+                borderRadius: 2,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                bgcolor: auditPass ? 'rgba(16,185,129,0.15)' : auditSummary.errors > 0 ? 'rgba(239,68,68,0.15)' : 'rgba(217,119,6,0.15)',
+                color: auditPass ? '#10B981' : auditSummary.errors > 0 ? '#EF4444' : '#D97706',
+              }}
+            >
+              {auditPass ? <FactCheckIcon sx={{ fontSize: 24 }} /> : (auditSummary.errors > 0 ? <ReportProblemIcon sx={{ fontSize: 24 }} /> : <WarningAmberIcon sx={{ fontSize: 24 }} />)}
+            </Box>
+            <Box>
+              <Typography variant="subtitle1" sx={{ fontWeight: 800, lineHeight: 1.2 }}>
+                RFC 9309 Compliance Audit
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                Directive correctness independent of the path simulator — runs live on every keystroke.
+              </Typography>
+            </Box>
+          </Box>
+
+          <Stack direction="row" spacing={1} flexWrap="wrap">
+            <Chip
+              size="small"
+              label={`${auditSummary.errors} Errors`}
+              sx={{
+                fontFamily: mono, fontWeight: 800, fontSize: '0.72rem',
+                bgcolor: auditSummary.errors > 0 ? 'rgba(239,68,68,0.15)' : 'rgba(148,163,184,0.12)',
+                color: auditSummary.errors > 0 ? '#EF4444' : '#94A3B8',
+                border: '1px solid' + (auditSummary.errors > 0 ? ' #EF4444' : ' rgba(148,163,184,0.3)'),
+              }}
+            />
+            <Chip
+              size="small"
+              label={`${auditSummary.warnings} Warnings`}
+              sx={{
+                fontFamily: mono, fontWeight: 800, fontSize: '0.72rem',
+                bgcolor: auditSummary.warnings > 0 ? 'rgba(217,119,6,0.15)' : 'rgba(148,163,184,0.12)',
+                color: auditSummary.warnings > 0 ? '#D97706' : '#94A3B8',
+                border: '1px solid' + (auditSummary.warnings > 0 ? ' #D97706' : ' rgba(148,163,184,0.3)'),
+              }}
+            />
+            <Chip
+              size="small"
+              label={`${auditSummary.infos} Info`}
+              sx={{
+                fontFamily: mono, fontWeight: 800, fontSize: '0.72rem',
+                bgcolor: 'rgba(6,182,212,0.12)', color: '#06B6D4',
+                border: '1px solid rgba(6,182,212,0.3)',
+              }}
+            />
+            <Chip
+              size="small"
+              icon={auditPass ? <CheckIcon sx={{ fontSize: '0.85rem !important' }} /> : <CloseIcon sx={{ fontSize: '0.85rem !important' }} />}
+              label={auditPass ? 'PASS' : 'ACTION REQUIRED'}
+              sx={{
+                fontFamily: mono, fontWeight: 900, fontSize: '0.72rem',
+                bgcolor: auditPass ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)',
+                color: auditPass ? '#10B981' : '#EF4444',
+                border: `1px solid ${auditPass ? '#10B981' : '#EF4444'}`,
+              }}
+            />
+          </Stack>
+        </Box>
+
+        <Stack spacing={1.5}>
+          {auditFindings.length === 0 ? (
+            <Box
+              sx={{
+                p: 2,
+                borderRadius: 2,
+                bgcolor: 'rgba(16,185,129,0.06)',
+                border: '1px dashed rgba(16,185,129,0.4)',
+                display: 'flex',
+                gap: 1.5,
+                alignItems: 'center',
+              }}
+            >
+              <GppGoodIcon sx={{ color: '#10B981', fontSize: 22 }} />
+              <Typography variant="body2" sx={{ color: '#10B981', fontWeight: 700 }}>
+                No compliance issues detected — directives are RFC 9309-clean.
+              </Typography>
+            </Box>
+          ) : (
+            auditFindings.map((f, idx) => {
+              const meta = f.level === 'error'
+                ? { icon: <ReportProblemIcon sx={{ fontSize: 18 }} />, color: '#EF4444', label: 'ERROR', bg: 'rgba(239,68,68,0.08)' }
+                : f.level === 'warn'
+                  ? { icon: <WarningAmberIcon sx={{ fontSize: 18 }} />, color: '#D97706', label: 'WARN', bg: 'rgba(217,119,6,0.07)' }
+                  : { icon: <InfoIcon sx={{ fontSize: 18 }} />, color: '#06B6D4', label: 'INFO', bg: 'rgba(6,182,212,0.06)' };
+              return (
+                <Box
+                  key={`${f.code}-${idx}`}
+                  sx={{
+                    p: 1.5,
+                    borderRadius: 2,
+                    bgcolor: meta.bg,
+                    border: `1px solid ${meta.color}40`,
+                    display: 'flex',
+                    gap: 1.5,
+                    alignItems: 'flex-start',
+                  }}
+                >
+                  <Box sx={{ color: meta.color, mt: 0.2, flexShrink: 0 }}>{meta.icon}</Box>
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                      <Typography variant="body2" sx={{ fontFamily: mono, fontWeight: 900, fontSize: '0.78rem', color: meta.color }}>
+                        {meta.label}
+                      </Typography>
+                      <Typography variant="caption" sx={{ fontFamily: mono, color: 'text.secondary', fontSize: '0.7rem' }}>
+                        {f.code}
+                      </Typography>
+                      {f.line != null && (
+                        <Typography variant="caption" sx={{ fontFamily: mono, color: 'text.secondary', fontSize: '0.7rem' }}>
+                          · line {f.line}
+                        </Typography>
+                      )}
+                    </Box>
+                    <Typography variant="body2" sx={{ color: 'text.primary', fontSize: '0.82rem', mt: 0.3 }}>
+                      {f.message}
+                    </Typography>
+                  </Box>
+                </Box>
+              );
+            })
+          )}
+        </Stack>
+      </Paper>
     </Box>
   );
 }
