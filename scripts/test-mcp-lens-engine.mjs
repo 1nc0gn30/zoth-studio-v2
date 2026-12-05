@@ -1,5 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import {
   MCP_LENS_VERSION,
   PRESET_SCHEMAS,
@@ -14,6 +18,15 @@ import {
   parseMcpDeepLink,
   buildMcpDeepLink,
 } from '../src/utils/mcpLensEngine.js';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
+
+test('src/utils/mcpLensEngine.js and server/mcp-lens-engine.mjs stay byte-identical', () => {
+  const srcBuf = fs.readFileSync(path.join(root, 'src/utils/mcpLensEngine.js'));
+  const srvBuf = fs.readFileSync(path.join(root, 'server/mcp-lens-engine.mjs'));
+  assert.equal(sha256(srcBuf), sha256(srvBuf));
+});
 
 test('MCP_LENS_VERSION is unified at 2.6.1', () => {
   assert.equal(MCP_LENS_VERSION, '2.6.1');
