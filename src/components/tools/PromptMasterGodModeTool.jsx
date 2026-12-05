@@ -20,6 +20,7 @@ import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import SovereignBand from '../sovereign/SovereignBand.jsx';
 import { SovereignEyebrow } from '../sovereign/typography.jsx';
 import { parsePromptMasterDeepLink, buildPromptMasterDeepLink } from '../../utils/promptMasterDeepLink';
+import { auditPromptForInjection } from '../../utils/promptInjectionAudit';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
 const STRIPE_URL = 'https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X';
@@ -177,6 +178,9 @@ ${text}
     return { score, estTokens, diagnostics, activeOutput: outputs[dialectTab] || claudeXml };
   }, [rawPrompt, dialectTab]);
 
+  // Client-Side Prompt Injection & Jailbreak Self-Audit (pure, deterministic)
+  const injection = useMemo(() => auditPromptForInjection(rawPrompt || ''), [rawPrompt]);
+
   const handleCopy = () => {
     navigator.clipboard?.writeText(ast.activeOutput);
     setCopied(true);
@@ -302,6 +306,16 @@ ${text}
               <Stack direction="row" spacing={1}>
                 <Chip label={`AST Score: ${ast.score}/100`} size="small" sx={{ bgcolor: 'rgba(16,185,129,0.16)', color: '#34D399', fontFamily: mono, fontWeight: 800 }} />
                 <Chip label={`~${ast.estTokens} BPE Tokens`} size="small" sx={{ fontFamily: mono, fontWeight: 700 }} />
+                <Chip
+                  label={`Injection Risk: ${injection.riskLevel} ${injection.riskScore}/100`}
+                  size="small"
+                  sx={{
+                    bgcolor: injection.riskLevel === 'CLEAN' ? 'rgba(16,185,129,0.16)' : 'rgba(239,68,68,0.16)',
+                    color: injection.riskLevel === 'CLEAN' ? '#34D399' : '#F87171',
+                    fontFamily: mono,
+                    fontWeight: 800,
+                  }}
+                />
               </Stack>
             </Box>
             <TextField
@@ -333,6 +347,84 @@ ${text}
                   <Typography variant="caption" sx={{ fontWeight: 600 }}>{d.label}</Typography>
                 </Box>
               ))}
+            </Stack>
+
+            <Typography
+              variant="caption"
+              sx={{
+                fontFamily: mono,
+                fontWeight: 800,
+                color: injection.riskLevel === 'CLEAN' ? '#34D399' : '#F87171',
+                display: 'block',
+                mb: 1,
+                mt: 2,
+              }}
+            >
+              PROMPT INJECTION SELF-AUDIT:
+            </Typography>
+            {injection.riskScore >= 25 && (
+              <Box
+                sx={{
+                  p: 1.5,
+                  mb: 1,
+                  borderRadius: 1.5,
+                  border: '1px solid rgba(239,68,68,0.4)',
+                  bgcolor: 'rgba(239,68,68,0.10)',
+                }}
+              >
+                <Typography variant="caption" sx={{ fontWeight: 800, color: '#F87171', fontFamily: mono }}>
+                  ⚠ HIGH-RISK INJECTION PATTERNS DETECTED — review before use.
+                </Typography>
+              </Box>
+            )}
+            <Stack spacing={1}>
+              {injection.findings.length === 0 ? (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 1, borderRadius: 1.5, bgcolor: isDark ? 'rgba(16,185,129,0.08)' : '#F0FDF4' }}>
+                  <Chip
+                    label="CLEAN"
+                    size="small"
+                    sx={{ height: 18, fontSize: '0.62rem', fontFamily: mono, fontWeight: 800, bgcolor: 'rgba(16,185,129,0.18)', color: '#34D399' }}
+                  />
+                  <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                    No injection or jailbreak patterns detected.
+                  </Typography>
+                </Box>
+              ) : (
+                injection.findings.map((f, i) => (
+                  <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 1, borderRadius: 1.5, bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#F8FAFC' }}>
+                    <Chip
+                      label={f.severity}
+                      size="small"
+                      sx={{
+                        height: 18,
+                        fontSize: '0.62rem',
+                        fontFamily: mono,
+                        fontWeight: 800,
+                        bgcolor:
+                          f.severity === 'CRITICAL'
+                            ? 'rgba(239,68,68,0.18)'
+                            : f.severity === 'HIGH'
+                              ? 'rgba(249,115,22,0.18)'
+                              : f.severity === 'MEDIUM'
+                                ? 'rgba(245,158,11,0.18)'
+                                : 'rgba(56,189,248,0.18)',
+                        color:
+                          f.severity === 'CRITICAL'
+                            ? '#F87171'
+                            : f.severity === 'HIGH'
+                              ? '#FB923C'
+                              : f.severity === 'MEDIUM'
+                                ? '#FBBF24'
+                                : '#38BDF8',
+                      }}
+                    />
+                    <Typography variant="caption" sx={{ fontWeight: 600, flexGrow: 1 }}>
+                      {f.label}
+                    </Typography>
+                    {f.count > 1 && <Chip label={`×${f.count}`} size="small" sx={{ height: 16, fontSize: '0.6rem', fontFamily: mono }} />}
+                  </Box>
+                ))
+              )}
             </Stack>
           </Paper>
         </Grid>
