@@ -291,3 +291,21 @@ post-marathon enhancement; no locked score, verdict, or evidence row was modifie
   renders `0 9 * * 1-5` with `TZ: Local`, weekday heatmap + transpiler);
   desktop + mobile screenshots visually inspected; showcase `data/tools.json`
   regenerated via `scripts/build-showcase-data.py` (`169` rows).
+
+## Addendum — `?tab=&dialect=` deck links (2026-12-05)
+
+Locked scorecard unchanged; strictly additive deck increment.
+
+- **Feature**: `src/utils/cronDeepLink.js` (pure ESM, byte-identical mirror at
+  `server/cron-deep-link.mjs`): `?tab=<schedule|transpile|dst|heatmap>` +
+  `?dialect=<systemd|kubernetes|github|eventbridge|quartz|unix>`. The cron
+  expression NEVER enters URLs; `RealToolWorkspacePage` also honors
+  `?deck=enclave|webapp`.
+- **Deck**: one-shot prefill (tab + dialect, `history.replaceState` consume)
+  + `⧉ Copy View Link` (pins `deck=enclave`).
+- **Tests**: `scripts/test-cron-deep-link.mjs` (4 tests, green), registered as
+  `test:cron-deep-link` in the `npm test` chain.
+- **Verification**: `vite build` + prerender (177 routes) green; live
+  `:3000/tools/cron-rhythm-studio?deck=enclave&tab=transpile&dialect=quartz`
+  renders Transpiler tab + Quartz selected + Copy button across 1440/834/390
+  viewports (inspected), zero console errors, zero new external loads.

@@ -14,6 +14,13 @@ import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import SovereignBand from '../sovereign/SovereignBand.jsx';
 import { SovereignEyebrow } from '../sovereign/typography.jsx';
 import {
+  CRON_TABS,
+  CRON_DIALECTS,
+  parseCronDeepLink,
+  cronTabIndex,
+  buildCronDeepLink,
+} from '../../utils/cronDeepLink.js';
+import {
   CURATED_PRESETS,
   parseCron,
   humanizeCron,
@@ -132,6 +139,22 @@ export function CronRhythmGodModeTool() {
     const interval = setInterval(update, 1000);
     return () => clearInterval(interval);
   }, [nextTriggers, ast]);
+
+  // ?tab=&dialect= deep-link prefill (one-shot; cron expression never in URLs).
+  useEffect(() => {
+    try {
+      const view = parseCronDeepLink(window.location.search);
+      const ti = cronTabIndex(view.tab);
+      if (ti !== 0 || new URLSearchParams(window.location.search).has('tab')) setActiveTab(ti);
+      if (CRON_DIALECTS.indexOf(view.dialect) !== -1) setDialect(view.dialect);
+      if (window.location.search) {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+    } catch {
+      // Prefill must never break the deck.
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // 24-Hour Radial Timing Orbit Canvas
   useEffect(() => {
@@ -385,6 +408,32 @@ export function CronRhythmGodModeTool() {
           <Tab label="DST & Fleet Audit" />
           <Tab label="24x7 Interactive Heatmap" />
         </Tabs>
+        <Button
+          size="small"
+          variant="outlined"
+          startIcon={<ContentCopyIcon />}
+          onClick={() => {
+            const base = buildCronDeepLink(window.location.origin, window.location.pathname, {
+              tab: CRON_TABS[activeTab] || 'schedule',
+              dialect,
+            });
+            // Pin the Studio God-Mode (enclave) view so the link opens this deck.
+            const url = base + (base.includes('?') ? '&' : '?') + 'deck=enclave';
+            handleCopy(url, 'viewlink');
+          }}
+          title="Copy shareable view link (?tab=&dialect= — cron expression never in URLs)"
+          sx={{
+            mt: 1,
+            minHeight: 44,
+            fontFamily: mono,
+            fontSize: '0.74rem',
+            fontWeight: 700,
+            color: gold,
+            borderColor: gold,
+          }}
+        >
+          {copiedKey === 'viewlink' ? 'Link Copied!' : '⧉ Copy View Link'}
+        </Button>
 
         <Box sx={{ p: { xs: 2, md: 2.5 } }}>
           {/* TAB 0: Schedule & Orbit */}
