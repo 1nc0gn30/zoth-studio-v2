@@ -31,6 +31,7 @@ import SyncIcon from '@mui/icons-material/Sync';
 import SovereignBand from '../sovereign/SovereignBand.jsx';
 import { SovereignEyebrow } from '../sovereign/typography.jsx';
 import { lintJsonLd, AEO_INTEGRITY_VERSION, buildGraphModel } from '../../utils/aeoGraphIntegrity.js';
+import { validateVocabulary, AEO_VOCAB_VERSION } from '../../utils/aeoVocabulary.js';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
 const headingSans = '"Space Grotesk", "Inter", system-ui, -apple-system, sans-serif';
@@ -409,6 +410,18 @@ export default function AeoGraphEngineGodModeTool() {
 
   // Interactive selection state for the graph inspector (click-to-inspect).
   const [graphFocus, setGraphFocus] = useState(null);
+
+  // Schema.org Vocabulary Conformance Checker — validates every @type and
+  // property key against a curated Schema.org dictionary with typo suggestions.
+  // Same source string the linter inspects; pure client-side, zero egress.
+  const vocabReport = useMemo(() => {
+    const target = lintPaste && lintSource.trim()
+      ? lintSource
+      : (typeof compiledGraph === 'object' && compiledGraph
+        ? JSON.stringify(compiledGraph)
+        : '');
+    return validateVocabulary(target);
+  }, [compiledGraph, lintSource, lintPaste]);
 
   const validateOnLocalDaemon = async () => {
     try {
@@ -1242,6 +1255,91 @@ export default function AeoGraphEngineGodModeTool() {
                     </Stack>
                   )}
                 </Box>
+              </Box>
+            </Box>
+
+            {/* Schema.org Vocabulary Conformance Checker (client-side dictionary audit) */}
+            <Box
+              sx={{
+                borderRadius: 2,
+                bgcolor: palette.cardBg,
+                border: `1px solid ${
+                  vocabReport.code === 'error'
+                    ? (isDark ? 'rgba(251,113,133,0.4)' : 'rgba(185,28,28,0.35)')
+                    : vocabReport.code === 'warn'
+                      ? (isDark ? 'rgba(251,191,36,0.4)' : 'rgba(146,64,14,0.35)')
+                      : (isDark ? 'rgba(52,211,153,0.3)' : 'rgba(4,120,87,0.3)')
+                }`,
+                overflow: 'hidden',
+              }}
+            >
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                justifyContent="space-between"
+                alignItems={{ xs: 'stretch', sm: 'center' }}
+                spacing={1}
+                sx={{ px: 1.25, py: 0.6, bgcolor: palette.codeHeaderBg, borderBottom: `1px solid ${palette.goldBorder}` }}
+              >
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <VerifiedIcon sx={{ fontSize: 16, color: vocabReport.code === 'clean' ? palette.accentEmerald : (vocabReport.code === 'warn' ? '#D97706' : '#DC2626') }} />
+                  <Typography sx={{ fontFamily: mono, fontSize: '0.72rem', color: palette.accentSky, fontWeight: 700 }}>
+                    SCHEMA.ORG VOCABULARY CONFORMANCE
+                  </Typography>
+                  <Chip
+                    size="small"
+                    label={`${vocabReport.code.toUpperCase()} · ${vocabReport.stats.typesUsed} TYPES · ${vocabReport.stats.propsUsed} PROPS`}
+                    sx={{
+                      height: 18,
+                      fontFamily: mono,
+                      fontSize: '0.62rem',
+                      color: vocabReport.code === 'clean' ? palette.accentEmerald : '#fff',
+                      bgcolor: vocabReport.code === 'clean' ? 'rgba(4,120,87,0.15)' : (vocabReport.code === 'warn' ? 'rgba(146,64,14,0.85)' : 'rgba(185,28,28,0.9)'),
+                    }}
+                  />
+                </Stack>
+                <Chip
+                  size="small"
+                  label={`CLIENT-SIDE v${AEO_VOCAB_VERSION} · 0 EGRESS`}
+                  sx={{ height: 18, fontFamily: mono, fontSize: '0.6rem', color: palette.accentSky, bgcolor: 'transparent', border: `1px solid ${palette.border}` }}
+                />
+              </Stack>
+
+              <Box sx={{ px: 1.25, py: 1 }}>
+                <Stack spacing={0.75}>
+                  {vocabReport.issues.length === 0 ? (
+                    <Typography sx={{ fontFamily: mono, fontSize: '0.72rem', color: palette.accentEmerald }}>
+                      ✓ Vocabulary conformant — every @type and property key resolves in the curated schema.org dictionary.
+                    </Typography>
+                  ) : vocabReport.issues.map((issue, idx) => (
+                    <Typography
+                      key={idx}
+                      sx={{
+                        fontFamily: mono,
+                        fontSize: '0.7rem',
+                        color: issue.severity === 'error' ? (isDark ? '#FDA4AF' : '#B91C1C') : (isDark ? '#FCD34D' : '#92400E'),
+                        wordBreak: 'break-word',
+                      }}
+                    >
+                      {issue.severity === 'error' ? '✖' : '▲'} [{issue.severity.toUpperCase()}] {issue.message}
+                    </Typography>
+                  ))}
+                  <Stack direction="row" spacing={2} sx={{ pt: 0.75, borderTop: `1px dashed ${palette.border}`, flexWrap: 'wrap', rowGap: 0.5 }}>
+                    {[
+                      ['TYPES USED', vocabReport.stats.typesUsed],
+                      ['PROPS USED', vocabReport.stats.propsUsed],
+                      ['UNKNOWN TYPES', vocabReport.stats.unknownTypes.length],
+                      ['UNKNOWN PROPS', vocabReport.stats.unknownProps.length],
+                      ['SUGGESTIONS', Object.keys(vocabReport.stats.suggestions).length],
+                      ['STATUS', vocabReport.code === 'clean' ? 'OK' : vocabReport.code.toUpperCase()],
+                    ]
+                      .filter(Boolean)
+                      .map(([k, v]) => (
+                        <Typography key={k} sx={{ fontFamily: mono, fontSize: '0.66rem', color: theme.palette.text.secondary }}>
+                          {k}: <Box component="span" sx={{ color: palette.accentSky, fontWeight: 700 }}>{v}</Box>
+                        </Typography>
+                      ))}
+                  </Stack>
+                </Stack>
               </Box>
             </Box>
 

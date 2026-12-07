@@ -348,12 +348,12 @@
     {
       "id": "aeo-graph-engine",
       "name": "AEO Graph Engine & Studio",
-      "description": "100% in-browser Answer Engine Optimization (AEO/GEO) workbench, Schema.org JSON-LD @graph generator, live semantic crawler, and MCP export with 100% free open-access execution.",
+      "description": "100% in-browser Answer Engine Optimization (AEO/GEO) workbench, Schema.org JSON-LD @graph generator, live semantic crawler, Schema.org vocabulary conformance checker with typo suggestions, and MCP export with 100% free open-access execution.",
       "category": "Autonomous Web",
       "github": "https://github.com/1nc0gn30/aeo-graph-engine",
       "published": true,
       "studio_url": "https://zoth.nullai.tech/tools/aeo-graph-engine/",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "pull": "git clone https://github.com/1nc0gn30/aeo-graph-engine.git && cd aeo-graph-engine && python3 server.py --port 8127",
       "execution_type": "browser",
       "runtimes": [
@@ -1208,7 +1208,7 @@
     {
       "id": "likeness-desk",
       "name": "Likeness Desk (AI Video Double)",
-      "description": "Local GPU AI video double combining Chatterbox Turbo 24kHz CPU voice cloning (:9396), Wav2Lip CUDA lip-sync (:9397), interactive mouth ROI calibration, and a 4-tool stdio MCP server — optional xAI chat only when XAI_API_KEY is set.",
+      "description": "Local GPU AI video double combining Chatterbox Turbo 24kHz CPU voice cloning (:9396), Wav2Lip CUDA lip-sync (:9397), interactive mouth ROI calibration, and a 4-tool stdio MCP server \u2014 optional xAI chat only when XAI_API_KEY is set.",
       "category": "Voice & Real-Time",
       "github": "https://github.com/1nc0gn30/likeness-desk",
       "published": true,
