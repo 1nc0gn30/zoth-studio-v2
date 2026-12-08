@@ -431,8 +431,8 @@ $ npx @nullaitech/zoth pull &lt;repo&gt;   # git clones a public tool into ./too
         </main>
 
         <footer style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid #1E2230; font-size: 0.82rem; color: #6B7280; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
-          <span>© 2026 NullAI Tech. Zero-Egress Air-Gapped Sovereign Agent Studio.</span>
-          <span><a href="/llms.txt" style="color: #9CA3AF;">llms.txt</a> | <a href="/llms-full.txt" style="color: #9CA3AF;">llms-full.txt</a> | <a href="/robots.txt" style="color: #9CA3AF;">robots.txt</a> | <a href="/sitemap.xml" style="color: #9CA3AF;">sitemap.xml</a></span>
+          <span>Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Platform · 100% Free &amp; Open-Access</span>
+          <span><a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" rel="noopener noreferrer" style="color: #D4AF37;">☕ Buy Us a Coffee</a> | <a href="/llms.txt" style="color: #9CA3AF;">llms.txt</a> | <a href="/robots.txt" style="color: #9CA3AF;">robots.txt</a> | <a href="/sitemap.xml" style="color: #9CA3AF;">sitemap.xml</a></span>
         </footer>
 
         <noscript>
