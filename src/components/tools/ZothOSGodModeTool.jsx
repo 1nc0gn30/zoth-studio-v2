@@ -19,9 +19,13 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import PauseIcon from '@mui/icons-material/Pause';
 import ShieldIcon from '@mui/icons-material/Shield';
 import CodeIcon from '@mui/icons-material/Code';
+import StorageIcon from '@mui/icons-material/Storage';
+import AutorenewIcon from '@mui/icons-material/Autorenew';
 import { RealityMatrixShowcaseSection } from '../RealityZothBotHUD';
 import SovereignBand from '../sovereign/SovereignBand.jsx';
 import { SovereignEyebrow } from '../sovereign/typography.jsx';
+import { useCopy, downloadText } from '../sovereign/hooks.js';
+import { generateEphemeralIdentity } from '../../utils/zothnetMixnetEngine';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
 
@@ -70,9 +74,34 @@ const SOVEREIGN_DAEMONS = [
   { id: 'zoth-civilization', name: 'Zoth Civilization v3.0 (23-Agent)', port: 9393, ring: 'ring2', cmd: '/usr/local/bin/zoth-civilization --no-voice', category: 'Society Sim', memMb: 84 },
   { id: 'pod-smart-router', name: 'POD Smart Router', port: 8117, ring: 'ring3', cmd: '/usr/local/bin/pod-smart-router server --port 8117', category: 'Commerce Engine', memMb: 32 },
   { id: 'zothos-lite', name: 'ZothOS-Lite Amnesic (:8145)', port: 8145, ring: 'ring0', cmd: '/usr/local/bin/zothos-lite --status', category: 'Amnesic Monotone', memMb: 26 },
+  { id: 'zothnet', name: 'ZothNet Mixnet (:9900)', port: 9900, ring: 'ring0', cmd: '/usr/local/bin/zothnet run --hops 5 --shield safer', category: 'Sphinx Mixnet', memMb: 34 },
+];
+
+const DUAL_BOOT_SANDBOX_CMDS = [
+  {
+    id: 'status',
+    cmd: 'zoth-sandbox status --json',
+    detail: 'Verifies /mnt/zoth-dev mount (UUID fde03d75-99d4-4c46-a8af-a608b34547cd) and confirms 0 writes to primary /dev/nvme0n1.',
+  },
+  {
+    id: 'env',
+    cmd: 'eval "$(zoth-sandbox env)"',
+    detail: 'Exports TMPDIR, VITE_CACHE_DIR, CARGO_TARGET_DIR, and GOMODCACHE strictly inside /mnt/zoth-dev/.sandbox/.',
+  },
+  {
+    id: 'exec',
+    cmd: 'zoth-sandbox exec -- npm run build && node --test',
+    detail: 'Executes isolated builds & verification inside /mnt/zoth-dev with zero mutation to /home/zoth/NullAITech or /opt/zoth-studio.',
+  },
+  {
+    id: 'audit-chroot',
+    cmd: 'zoth-sandbox audit-chroot /mnt/zoth-dev/zoth-os/config/includes.chroot',
+    detail: 'Audits executable bits, SWCursor visibility, toram noswap hooks, and loopback-only daemon bindings before ISO packaging.',
+  },
 ];
 
 export default function ZothOSGodModeTool() {
+  const { copied, copy } = useCopy();
   const [selectedRing, setSelectedRing] = useState('all');
   const [selectedDaemon, setSelectedDaemon] = useState(SOVEREIGN_DAEMONS[0]);
   const [playing, setPlaying] = useState(true);
@@ -82,8 +111,9 @@ export default function ZothOSGodModeTool() {
   const [qemuRamGb, setQemuRamGb] = useState(8);
   const [qemuCores, setQemuCores] = useState(4);
   const [outputTab, setOutputTab] = useState('systemd');
-  const [copiedKey, setCopiedKey] = useState(null);
   const [customArgs, setCustomArgs] = useState('--zero-egress --bind 127.0.0.1');
+  const [sandboxTab, setSandboxTab] = useState('status');
+  const [ephemeralRamId, setEphemeralRamId] = useState(() => generateEphemeralIdentity(0));
 
   const canvasRef = useRef(null);
   const timeRef = useRef(0);
@@ -327,20 +357,12 @@ nice -n ${niceLevel} qemu-system-x86_64 \\
   }, [selectedDaemon, outputTab, isolationMode, thermalCap, niceLevel, customArgs, qemuRamGb, qemuCores]);
 
   const handleCopy = (key, text) => {
-    navigator.clipboard?.writeText(text);
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 1800);
+    copy(text, key);
   };
 
   const handleDownloadUnit = () => {
     const ext = outputTab === 'systemd' ? 'service' : outputTab === 'desktop' ? 'desktop' : 'sh';
-    const blob = new Blob([generatedPayload], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${selectedDaemon.id}-zothos-v3.4.0.${ext}`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadText(generatedPayload, `${selectedDaemon.id}-zothos-v3.4.0.${ext}`);
   };
 
   return (
@@ -470,7 +492,7 @@ nice -n ${niceLevel} qemu-system-x86_64 \\
             size="small"
             variant="contained"
             onClick={() => handleCopy('payload', generatedPayload)}
-            startIcon={copiedKey === 'payload' ? <CheckIcon sx={{ fontSize: 15 }} /> : <ContentCopyIcon sx={{ fontSize: 15 }} />}
+            startIcon={copied === 'payload' ? <CheckIcon sx={{ fontSize: 15 }} /> : <ContentCopyIcon sx={{ fontSize: 15 }} />}
             sx={{
               fontFamily: mono,
               fontSize: '0.7rem',
@@ -480,7 +502,7 @@ nice -n ${niceLevel} qemu-system-x86_64 \\
               '&:hover': { bgcolor: '#F5E6AB' },
             }}
           >
-            {copiedKey === 'payload' ? 'Copied to Clipboard' : `Copy ${outputTab.toUpperCase()} Config`}
+            {copied === 'payload' ? 'Copied to Clipboard' : `Copy ${outputTab.toUpperCase()} Config`}
           </Button>
         </Stack>
       </Box>
@@ -528,7 +550,7 @@ nice -n ${niceLevel} qemu-system-x86_64 \\
                 borderColor: selectedRing === 'all' ? '#D4AF37' : 'rgba(255,255,255,0.12)',
               }}
             >
-              ALL RINGS (12)
+              ALL RINGS ({SOVEREIGN_DAEMONS.length})
             </Button>
             {KERNEL_RINGS.map((r) => (
               <Button
@@ -730,10 +752,10 @@ nice -n ${niceLevel} qemu-system-x86_64 \\
               <Button
                 size="small"
                 onClick={() => handleCopy('inline', generatedPayload)}
-                startIcon={copiedKey === 'inline' ? <CheckIcon sx={{ fontSize: 13 }} /> : <CodeIcon sx={{ fontSize: 13 }} />}
+                startIcon={copied === 'inline' ? <CheckIcon sx={{ fontSize: 13 }} /> : <CodeIcon sx={{ fontSize: 13 }} />}
                 sx={{ fontFamily: mono, fontSize: '0.62rem', color: '#34D399', py: 0 }}
               >
-                {copiedKey === 'inline' ? 'Copied' : 'Copy'}
+                {copied === 'inline' ? 'Copied' : 'Copy'}
               </Button>
             </Stack>
             <Box
@@ -753,6 +775,120 @@ nice -n ${niceLevel} qemu-system-x86_64 \\
           </Box>
         </Grid>
       </Grid>
+      {/* Dual-Boot Sandbox (/mnt/zoth-dev) & Ephemeral RAM Identity Parity */}
+      <Box
+        sx={{
+          p: { xs: 2, md: 3 },
+          borderTop: '1px solid rgba(212,175,55,0.22)',
+          bgcolor: '#080A10',
+        }}
+      >
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, mb: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <StorageIcon sx={{ color: '#D4AF37', fontSize: 20 }} />
+            <Box>
+              <Typography sx={{ fontFamily: mono, fontSize: '0.76rem', fontWeight: 800, color: '#D4AF37', letterSpacing: '0.08em' }}>
+                DUAL-BOOT SANDBOX (/mnt/zoth-dev) &amp; EPHEMERAL RAM IDENTITY
+              </Typography>
+              <Typography variant="caption" sx={{ color: '#94A3B8', display: 'block' }}>
+                Shared dev SSD isolating ZothOS Lab builds, ZothNet mixnet tests, and ZothOS-Lite RAM privacy away from primary /dev/nvme0n1.
+              </Typography>
+            </Box>
+          </Box>
+          <Button
+            size="small"
+            variant="outlined"
+            startIcon={<AutorenewIcon sx={{ fontSize: 15 }} />}
+            onClick={() => setEphemeralRamId((prev) => generateEphemeralIdentity(prev.epoch))}
+            sx={{
+              fontFamily: mono,
+              fontSize: '0.68rem',
+              fontWeight: 800,
+              color: '#34D399',
+              borderColor: 'rgba(52,211,153,0.45)',
+            }}
+          >
+            Rotate Ephemeral RAM Key (Epoch #{ephemeralRamId.epoch})
+          </Button>
+        </Box>
+
+        <Grid container spacing={2}>
+          <Grid xs={12} md={7}>
+            <Box sx={{ p: 2, borderRadius: 2, bgcolor: '#05060A', border: '1px solid rgba(255,255,255,0.08)', height: '100%' }}>
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.8, mb: 1.5 }}>
+                {DUAL_BOOT_SANDBOX_CMDS.map((item) => (
+                  <Button
+                    key={item.id}
+                    size="small"
+                    variant="outlined"
+                    onClick={() => setSandboxTab(item.id)}
+                    sx={{
+                      fontFamily: mono,
+                      fontSize: '0.65rem',
+                      fontWeight: 800,
+                      textTransform: 'none',
+                      bgcolor: sandboxTab === item.id ? 'rgba(212,175,55,0.18)' : 'transparent',
+                      color: sandboxTab === item.id ? '#F5E6AB' : '#94A3B8',
+                      borderColor: sandboxTab === item.id ? '#D4AF37' : 'rgba(255,255,255,0.12)',
+                    }}
+                  >
+                    zoth-sandbox {item.id}
+                  </Button>
+                ))}
+              </Box>
+              {(() => {
+                const activeCmd = DUAL_BOOT_SANDBOX_CMDS.find((c) => c.id === sandboxTab) || DUAL_BOOT_SANDBOX_CMDS[0];
+                return (
+                  <Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, p: 1.2, borderRadius: 1.5, bgcolor: '#0B0E17', border: '1px solid rgba(212,175,55,0.25)', mb: 1 }}>
+                      <Box component="code" sx={{ fontFamily: mono, fontSize: '0.7rem', color: '#34D399', overflowX: 'auto' }}>
+                        $ {activeCmd.cmd}
+                      </Box>
+                      <Button
+                        size="small"
+                        onClick={() => handleCopy('sandbox', activeCmd.cmd)}
+                        sx={{ fontFamily: mono, fontSize: '0.62rem', color: '#D4AF37', minWidth: 0, flexShrink: 0 }}
+                      >
+                        {copied === 'sandbox' ? 'Copied' : 'Copy'}
+                      </Button>
+                    </Box>
+                    <Typography sx={{ fontFamily: mono, fontSize: '0.68rem', color: '#CBD5E1', lineHeight: 1.5 }}>
+                      {activeCmd.detail}
+                    </Typography>
+                  </Box>
+                );
+              })()}
+            </Box>
+          </Grid>
+
+          <Grid xs={12} md={5}>
+            <Box sx={{ p: 2, borderRadius: 2, bgcolor: '#05060A', border: '1px solid rgba(52,211,153,0.28)', height: '100%' }}>
+              <Typography sx={{ fontFamily: mono, fontSize: '0.66rem', fontWeight: 800, color: '#34D399', mb: 1 }}>
+                ZERO-PRIMARY-DRIVE-IMPACT INVARIANTS
+              </Typography>
+              <Stack spacing={0.75} sx={{ mb: 1.5 }}>
+                <Typography sx={{ fontFamily: mono, fontSize: '0.66rem', color: '#E2E8F0' }}>
+                  • Primary NVMe (/dev/nvme0n1): <strong>UNTOUCHED (0 writes)</strong>
+                </Typography>
+                <Typography sx={{ fontFamily: mono, fontSize: '0.66rem', color: '#E2E8F0' }}>
+                  • Dual-Boot Lab (/dev/sda2 + /mnt/zoth-dev): <strong>ISOLATED</strong>
+                </Typography>
+                <Typography sx={{ fontFamily: mono, fontSize: '0.66rem', color: '#E2E8F0' }}>
+                  • RAM Privacy (zoth-lite-net): <strong>MAC Spoof + ZothNet 5-Hop</strong>
+                </Typography>
+                <Typography sx={{ fontFamily: mono, fontSize: '0.66rem', color: '#38BDF8', wordBreak: 'break-all' }}>
+                  • Ephemeral Key: {ephemeralRamId.sessionKeyFingerprint}
+                </Typography>
+              </Stack>
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
+                <Chip label="TMPDIR=/mnt/zoth-dev/.sandbox/tmp" size="small" sx={{ fontFamily: mono, fontSize: '0.6rem', bgcolor: 'rgba(212,175,55,0.12)', color: '#F5E6AB' }} />
+                <Chip label="GIT PUSH LOCKED" size="small" sx={{ fontFamily: mono, fontSize: '0.6rem', bgcolor: 'rgba(52,211,153,0.12)', color: '#34D399' }} />
+              </Box>
+            </Box>
+          </Grid>
+        </Grid>
+      </Box>
+
       <Box sx={{ px: { xs: 2, md: 3 }, pb: 1 }}>
         <RealityMatrixShowcaseSection />
       </Box>

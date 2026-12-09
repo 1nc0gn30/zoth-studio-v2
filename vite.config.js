@@ -25,7 +25,7 @@ export default defineConfig({
     // console shows its simulation reel without a 404 on every page load.
     __WEBMCP_DEMO_VIDEO__: JSON.stringify(existsSync('public/assets/videos/webmcp-zoth-os.mp4')),
   },
-  cacheDir: './.vite_cache',
+  cacheDir: process.env.VITE_CACHE_DIR || './.vite_cache',
   plugins: [
     react(),
     {

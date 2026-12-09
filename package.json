@@ -32,6 +32,7 @@
     "test:cwv-speed": "node --test scripts/test-cwv-speed-engine.mjs",
     "test:wcag": "node --test scripts/test-wcag-engine.mjs",
     "test:webgpu": "node --test scripts/test-webgpu-engine.mjs",
+    "test:zothnet-mixnet": "node --test scripts/test-zothnet-mixnet-engine.mjs",
     "test:cyber-turtle": "node --test scripts/test-cyber-turtle-engine.mjs",
     "test:cyberpunk-hud": "node --test scripts/test-cyberpunk-hud-engine.mjs",
     "test:datamosh": "node --test scripts/test-datamosh-engine.mjs",

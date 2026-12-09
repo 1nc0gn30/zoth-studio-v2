@@ -16,7 +16,11 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import PauseIcon from '@mui/icons-material/Pause';
 import DownloadIcon from '@mui/icons-material/Download';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import AutorenewIcon from '@mui/icons-material/Autorenew';
+import RefreshIcon from '@mui/icons-material/Refresh';
 import { isLocalRuntime } from '../../utils/sovereignRuntime';
+import { generateEphemeralIdentity } from '../../utils/zothnetMixnetEngine';
+import { useCopy, downloadJson } from '../sovereign/hooks.js';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
 
@@ -164,14 +168,79 @@ const BOOT_MODES = [
   },
 ];
 
+const SANDBOX_CLI_COMMANDS = [
+  {
+    id: 'status',
+    label: 'zoth-sandbox status',
+    cmd: 'zoth-sandbox status --json',
+    output: `{
+  "mount": "/mnt/zoth-dev",
+  "uuid": "fde03d75-99d4-4c46-a8af-a608b34547cd",
+  "primary_nvme": "/dev/nvme0n1 (UNTOUCHED · ZERO WRITES)",
+  "dual_boot_lab": "/dev/sda2 (ZothOS 3.3 Lab SSD)",
+  "sandbox_cache": "/mnt/zoth-dev/.sandbox/cache",
+  "tmp_dir": "/mnt/zoth-dev/.sandbox/tmp",
+  "primary_drive_writes": 0
+}`,
+  },
+  {
+    id: 'env',
+    label: 'zoth-sandbox env',
+    cmd: 'eval "$(zoth-sandbox env)"',
+    output: `export ZOTH_SANDBOX_ROOT="/mnt/zoth-dev"
+export TMPDIR="/mnt/zoth-dev/.sandbox/tmp"
+export VITE_CACHE_DIR="/mnt/zoth-dev/.sandbox/cache/vite"
+export CARGO_TARGET_DIR="/mnt/zoth-dev/.sandbox/cache/cargo"
+export GOMODCACHE="/mnt/zoth-dev/.sandbox/cache/gomod"
+export ZOTH_PRIMARY_GUARD="STRICT_READONLY"`,
+  },
+  {
+    id: 'exec',
+    label: 'zoth-sandbox exec',
+    cmd: 'zoth-sandbox exec -- npm run build && node --test',
+    output: `[zoth-sandbox] Isolating TMPDIR & build caches under /mnt/zoth-dev/.sandbox/
+[zoth-sandbox] Guard verified: /home/zoth/NullAITech & /opt/zoth-studio untouched
+[zoth-sandbox] Binding preview strictly to ephemeral 127.0.0.1:19084
+[zoth-sandbox] Exit 0 · 0 primary NVMe mutations`,
+  },
+  {
+    id: 'audit-chroot',
+    label: 'zoth-sandbox audit-chroot',
+    cmd: 'zoth-sandbox audit-chroot /mnt/zoth-dev/zoth-os/config/includes.chroot',
+    output: `[audit-chroot] Scanning chroot tree for +x bits, cursor hygiene & zero-leak binds...
+[OK] /usr/local/bin/* executable bits verified (0 broken stubs)
+[OK] SWCursor + KWIN_FORCE_SW_CURSOR determinism enforced
+[OK] toram noswap tmpfs RAM wipe hooks armed
+[OK] 0 files modified on primary /dev/nvme0n1`,
+  },
+];
+
+const ZERO_DRIVE_INVARIANTS = [
+  'Primary NVMe (/dev/nvme0n1) strictly untouched — 0 host file mutations',
+  'All caches, Vite build artifacts & TMPDIR jailed under /mnt/zoth-dev/.sandbox/',
+  'Live host daemons (:3000, /opt/zoth-studio, /usr/local/bin) never altered',
+  'Ephemeral RAM-only identity & MAC/DNS hygiene wiped cold on shutdown',
+];
+
 export default function ZothOSLiteGodModeTool() {
+  const { copied, copy } = useCopy();
   const [selectedProviderId, setSelectedProviderId] = useState('deepseek');
   const [selectedModel, setSelectedModel] = useState('deepseek-v4-flash-0731');
   const [modelFilter, setModelFilter] = useState('');
   const [bootMode, setBootMode] = useState(BOOT_MODES[0]);
   const [playing, setPlaying] = useState(true);
-  const [copiedKey, setCopiedKey] = useState(null);
   const [liveStatus, setLiveStatus] = useState(null);
+  const [probing, setProbing] = useState(false);
+
+  // Dual-Boot Sandbox & Ephemeral RAM Privacy (zoth-lite-net) state
+  const [sandboxCmdId, setSandboxCmdId] = useState('status');
+  const [ramIdentity, setRamIdentity] = useState(() => generateEphemeralIdentity(0));
+  const [ramNetFlags, setRamNetFlags] = useState({
+    macSpoof: true,
+    mixnetForce: true,
+    dnsLoopback: true,
+    coldRamWipe: true,
+  });
 
   const canvasRef = useRef(null);
   const timeRef = useRef(0);
@@ -186,6 +255,11 @@ export default function ZothOSLiteGodModeTool() {
     [selectedProviderId]
   );
 
+  const activeSandboxCmd = useMemo(
+    () => SANDBOX_CLI_COMMANDS.find((c) => c.id === sandboxCmdId) || SANDBOX_CLI_COMMANDS[0],
+    [sandboxCmdId]
+  );
+
   const filteredModels = useMemo(() => {
     const q = modelFilter.trim().toLowerCase();
     if (!q) return activeProvider.models;
@@ -196,29 +270,38 @@ export default function ZothOSLiteGodModeTool() {
     );
   }, [activeProvider, modelFilter]);
 
-  useEffect(() => {
-    if (!isLocalRuntime()) return undefined;
-    let mounted = true;
-    const poll = async () => {
-      try {
-        const res = await fetch('http://127.0.0.1:8145/api/system-status');
-        if (res.ok) {
-          const json = await res.json();
-          if (mounted) setLiveStatus(json);
-        }
-      } catch (_e) {}
-    };
-    poll();
-    const id = setInterval(poll, 4000);
-    return () => {
-      mounted = false;
-      clearInterval(id);
-    };
-  }, []);
+  const zothLiteNetCmd = useMemo(() => {
+    const flags = [];
+    if (ramNetFlags.macSpoof) flags.push('--mac-spoof');
+    if (ramNetFlags.mixnetForce) flags.push('--route zothnet-sphinx-5hop');
+    if (ramNetFlags.dnsLoopback) flags.push('--dns-loopback 127.0.0.1:5353');
+    if (ramNetFlags.coldRamWipe) flags.push('--wipe-ram-on-halt');
+    return `zoth-lite-net up --ephemeral-epoch ${ramIdentity.epoch} ${flags.join(' ')}`.trim();
+  }, [ramNetFlags, ramIdentity.epoch]);
+
+  const probeLocalDaemon = async () => {
+    if (!isLocalRuntime()) return;
+    setProbing(true);
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 1500);
+      const res = await fetch('http://127.0.0.1:8145/api/system-status', { signal: controller.signal });
+      clearTimeout(timeout);
+      if (res.ok) {
+        setLiveStatus(await res.json());
+      } else {
+        setLiveStatus(null);
+      }
+    } catch (_e) {
+      setLiveStatus(null);
+    } finally {
+      setProbing(false);
+    }
+  };
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) return undefined;
     const ctx = canvas.getContext('2d');
     let raf;
     let lastTs = performance.now();
@@ -262,7 +345,7 @@ export default function ZothOSLiteGodModeTool() {
       ctx.fillText(`⣿ ZOTHOS-LITE v1.2 // AMNESIC MONOTONE // ${bootMode.id.toUpperCase()}`, 12, 14);
       ctx.textAlign = 'right';
       ctx.fillText(
-        liveStatus ? 'LOCAL :8145 ACTIVE • 56 MODELS' : `${totalModelsCount} MODELS • 8 PROVIDERS`,
+        liveStatus ? 'LOCAL :8145 ACTIVE • 56 MODELS' : `RAM EPOCH #${ramIdentity.epoch} • ${totalModelsCount} MODELS`,
         cw - 12,
         14
       );
@@ -270,7 +353,7 @@ export default function ZothOSLiteGodModeTool() {
       // Left Monotone Terminal Window
       const winX = 18;
       const winY = 42;
-      const winW = Math.min(340, cw * 0.52);
+      const winW = Math.min(350, cw * 0.56);
       const winH = ch - 82;
 
       ctx.fillStyle = '#000000';
@@ -286,17 +369,17 @@ export default function ZothOSLiteGodModeTool() {
       ctx.fillStyle = '#F7F7F4';
       ctx.textAlign = 'left';
       ctx.font = `700 9.5px ${mono}`;
-      ctx.fillText('▣ zoth-lite-models --active', winX + 8, winY + 11);
+      ctx.fillText('▣ zoth-lite-net & zoth-sandbox', winX + 8, winY + 11);
 
       ctx.fillStyle = '#000000';
       ctx.font = `600 9.5px ${mono}`;
       const termLines = [
         `$ zoth-lite-welcome --verify`,
         `[OK] RAM Hygiene : ${bootMode.id === 'toram' ? 'TORAM + NOSWAP' : bootMode.id.toUpperCase()}`,
-        `[OK] Providers   : 8 (${totalModelsCount} curated models)`,
-        `[OK] Active LLM  : ${selectedModel.slice(0, 26)}`,
-        `[OK] Auth Env    : $${activeProvider.envKey}`,
-        `[OK] ZothNet Mesh: WireGuard + Yggdrasil`,
+        `[OK] Active LLM  : ${selectedModel.slice(0, 24)}`,
+        `[OK] RAM Identity: ${ramIdentity.sessionKeyFingerprint.slice(0, 21)}`,
+        `[OK] Dual-Boot   : /mnt/zoth-dev (NVMe0 0 writes)`,
+        `[OK] Privacy Net : ${ramNetFlags.mixnetForce ? 'ZothNet Sphinx 5-Hop' : 'Direct Loopback'}`,
         `[OK] Zero Trace  : Volatile tmpfs armed`,
       ];
       termLines.forEach((ln, idx) => {
@@ -345,22 +428,17 @@ export default function ZothOSLiteGodModeTool() {
 
     raf = requestAnimationFrame(render);
     return () => cancelAnimationFrame(raf);
-  }, [playing, bootMode, selectedModel, activeProvider, liveStatus, totalModelsCount]);
+  }, [playing, bootMode, selectedModel, liveStatus, totalModelsCount, ramIdentity.epoch, ramIdentity.sessionKeyFingerprint, ramNetFlags.mixnetForce]);
 
   const cliSnippet = useMemo(
-    () => `# ZothOS-Lite v1.2 — Universal Amnesic Security OS (${totalModelsCount} Models / 8 Providers)
+    () => `# ZothOS-Lite v1.2 — Amnesic Monotone OS + Dual-Boot Sandbox
 zoth-lite-welcome --check
 zoth-lite-models --provider ${activeProvider.id} --set "${selectedModel}"
 zoth-lite-storage --mode ${bootMode.id} --status
-zoth-lite-pkg --verify-arsenal`,
-    [activeProvider.id, selectedModel, bootMode.id, totalModelsCount]
+${zothLiteNetCmd}
+zoth-sandbox status`,
+    [activeProvider.id, selectedModel, bootMode.id, zothLiteNetCmd]
   );
-
-  const handleCopy = (key, text) => {
-    navigator.clipboard?.writeText(text);
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 1800);
-  };
 
   const handleDownloadProfile = () => {
     const profile = {
@@ -375,18 +453,18 @@ zoth-lite-pkg --verify-arsenal`,
         envKey: activeProvider.envKey,
       },
       selectedModel,
-      recommendedLightweightPath: 'DeepSeek Flash (deepseek-v4-flash-0731) via Hermes Agent by Nous Research',
       bootProfile: bootMode,
+      dualBootSandbox: {
+        mount: '/mnt/zoth-dev',
+        primaryDriveInvariant: '/dev/nvme0n1 strictly untouched (0 writes)',
+        ramIdentityEpoch: ramIdentity.epoch,
+        ramIdentityFingerprint: ramIdentity.sessionKeyFingerprint,
+        zothLiteNetCommand: zothLiteNetCmd,
+      },
       cliCommands: cliSnippet.split('\n').filter((l) => !l.startsWith('#')),
       generatedAt: new Date().toISOString(),
     };
-    const blob = new Blob([JSON.stringify(profile, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `zothos-lite-v1.2-${activeProvider.id}-profile.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadJson(profile, `zothos-lite-v1.2-${activeProvider.id}-profile.json`);
   };
 
   return (
@@ -417,7 +495,7 @@ zoth-lite-pkg --verify-arsenal`,
           gap: 2,
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
           <Box
             sx={{
               p: 0.9,
@@ -425,12 +503,13 @@ zoth-lite-pkg --verify-arsenal`,
               color: '#000000',
               border: '1.5px solid #F7F7F4',
               display: 'flex',
+              flexShrink: 0,
             }}
           >
             <TerminalIcon sx={{ fontSize: 20 }} />
           </Box>
-          <Box>
-            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+          <Box sx={{ minWidth: 0 }}>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
               <Typography sx={{ fontFamily: mono, fontSize: '0.8rem', fontWeight: 900, color: '#F7F7F4', letterSpacing: '0.08em' }}>
                 ZOTHOS-LITE v1.2 // AMNESIC MONOTONE OS
               </Typography>
@@ -447,14 +526,33 @@ zoth-lite-pkg --verify-arsenal`,
                   color: '#000000',
                 }}
               />
-            </Stack>
+            </Box>
             <Typography variant="caption" sx={{ color: '#D6D6D0', fontFamily: mono, display: 'block', mt: 0.3, fontSize: '0.68rem' }}>
-              1:1 OS & Web Parity (#F7F7F4 Paper Ivory / #000000 Ink) • Recommended Fast Cloud: DeepSeek Flash via Hermes Agent
+              1:1 OS &amp; Web Parity (#F7F7F4 Ivory / #000000 Ink) • Dual-Boot Sandbox (/mnt/zoth-dev) &amp; Ephemeral RAM Identity
             </Typography>
           </Box>
         </Box>
 
-        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+          {isLocalRuntime() && (
+            <Button
+              size="small"
+              variant="outlined"
+              disabled={probing}
+              onClick={probeLocalDaemon}
+              startIcon={<RefreshIcon sx={{ fontSize: 14 }} />}
+              sx={{
+                borderRadius: 0,
+                fontFamily: mono,
+                fontSize: '0.68rem',
+                fontWeight: 800,
+                color: '#F7F7F4',
+                borderColor: 'rgba(247,247,244,0.55)',
+              }}
+            >
+              {probing ? 'Probing :8145…' : liveStatus ? ':8145 Live' : 'Probe :8145'}
+            </Button>
+          )}
           <Button
             size="small"
             variant="outlined"
@@ -465,7 +563,7 @@ zoth-lite-pkg --verify-arsenal`,
             sx={{
               borderRadius: 0,
               fontFamily: mono,
-              fontSize: '0.7rem',
+              fontSize: '0.68rem',
               fontWeight: 800,
               color: '#F7F7F4',
               borderColor: '#F7F7F4',
@@ -482,7 +580,7 @@ zoth-lite-pkg --verify-arsenal`,
             sx={{
               borderRadius: 0,
               fontFamily: mono,
-              fontSize: '0.7rem',
+              fontSize: '0.68rem',
               fontWeight: 800,
               color: '#F7F7F4',
               borderColor: 'rgba(247,247,244,0.55)',
@@ -498,7 +596,7 @@ zoth-lite-pkg --verify-arsenal`,
             sx={{
               borderRadius: 0,
               fontFamily: mono,
-              fontSize: '0.7rem',
+              fontSize: '0.68rem',
               fontWeight: 900,
               bgcolor: '#F7F7F4',
               color: '#000000',
@@ -507,19 +605,19 @@ zoth-lite-pkg --verify-arsenal`,
           >
             Export .JSON Profile
           </Button>
-        </Stack>
+        </Box>
       </Box>
 
       <Grid container>
         {/* Left Pane: Monotone Desktop Canvas + Boot Hygiene Profiles */}
         <Grid xs={12} md={7} sx={{ borderRight: { md: '2px solid #000000' }, bgcolor: '#F7F7F4' }}>
-          <Box sx={{ width: '100%', height: { xs: 260, sm: 300 }, borderBottom: '2px solid #000000' }}>
+          <Box sx={{ width: '100%', height: { xs: 250, sm: 295 }, borderBottom: '2px solid #000000' }}>
             <canvas ref={canvasRef} style={{ width: '100%', height: '100%', display: 'block' }} />
           </Box>
 
           <Box sx={{ p: 2, bgcolor: '#F7F7F4' }}>
             <Typography sx={{ fontFamily: mono, fontSize: '0.68rem', fontWeight: 900, color: '#000000', mb: 1, letterSpacing: '0.06em' }}>
-              1. SELECT BOOT & STORAGE HYGIENE PROFILE
+              1. SELECT BOOT &amp; STORAGE HYGIENE PROFILE
             </Typography>
             <Grid container spacing={1.2}>
               {BOOT_MODES.map((m) => {
@@ -556,14 +654,14 @@ zoth-lite-pkg --verify-arsenal`,
         {/* Right Pane: Interactive 56-Model / 8-Provider Selector + CLI */}
         <Grid xs={12} md={5} sx={{ p: 2.2, bgcolor: '#EFEFE9', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 2 }}>
           <Box>
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 0.5, mb: 1 }}>
               <Typography sx={{ fontFamily: mono, fontSize: '0.68rem', fontWeight: 900, color: '#000000', letterSpacing: '0.06em' }}>
                 2. {totalModelsCount} CURATED MODELS ACROSS 8 PROVIDERS
               </Typography>
               <Typography sx={{ fontFamily: mono, fontSize: '0.62rem', fontWeight: 800, color: '#333333' }}>
                 zoth-lite-models
               </Typography>
-            </Stack>
+            </Box>
 
             <TextField
               size="small"
@@ -656,14 +754,14 @@ zoth-lite-pkg --verify-arsenal`,
           </Box>
 
           <Box sx={{ p: 1.4, bgcolor: '#000000', color: '#F7F7F4', border: '1.5px solid #000000' }}>
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.8 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 0.8 }}>
               <Typography sx={{ fontFamily: mono, fontSize: '0.64rem', color: '#F7F7F4', fontWeight: 900 }}>
                 ZOTHOS-LITE v1.2 CLI QUICKSTART
               </Typography>
               <Button
                 size="small"
-                onClick={() => handleCopy('cli', cliSnippet)}
-                startIcon={copiedKey === 'cli' ? <CheckIcon sx={{ fontSize: 13 }} /> : <ContentCopyIcon sx={{ fontSize: 13 }} />}
+                onClick={() => copy(cliSnippet, 'cli')}
+                startIcon={copied === 'cli' ? <CheckIcon sx={{ fontSize: 13 }} /> : <ContentCopyIcon sx={{ fontSize: 13 }} />}
                 sx={{
                   borderRadius: 0,
                   fontFamily: mono,
@@ -676,9 +774,9 @@ zoth-lite-pkg --verify-arsenal`,
                   '&:hover': { bgcolor: '#E2E2DC' },
                 }}
               >
-                {copiedKey === 'cli' ? 'Copied' : 'Copy CLI'}
+                {copied === 'cli' ? 'Copied' : 'Copy CLI'}
               </Button>
-            </Stack>
+            </Box>
             <Box
               component="pre"
               sx={{
@@ -695,6 +793,189 @@ zoth-lite-pkg --verify-arsenal`,
           </Box>
         </Grid>
       </Grid>
+
+      {/* Dual-Boot Sandbox (/mnt/zoth-dev) & Ephemeral RAM Identity Parity Band */}
+      <Box sx={{ p: { xs: 2, md: 2.5 }, borderTop: '2px solid #000000', bgcolor: '#F7F7F4' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, mb: 2 }}>
+          <Box>
+            <Typography sx={{ fontFamily: mono, fontSize: '0.76rem', fontWeight: 900, color: '#000000', letterSpacing: '0.06em' }}>
+              3. DUAL-BOOT SANDBOX (/mnt/zoth-dev) &amp; EPHEMERAL RAM IDENTITY (zoth-lite-net)
+            </Typography>
+            <Typography sx={{ fontFamily: mono, fontSize: '0.66rem', color: '#333333', mt: 0.3 }}>
+              Zero-primary-drive-impact lab workflow isolating builds, caches, and ephemeral RAM networking away from /dev/nvme0n1.
+            </Typography>
+          </Box>
+
+          <Button
+            size="small"
+            variant="contained"
+            startIcon={<AutorenewIcon sx={{ fontSize: 15 }} />}
+            onClick={() => setRamIdentity((prev) => generateEphemeralIdentity(prev.epoch))}
+            sx={{
+              borderRadius: 0,
+              fontFamily: mono,
+              fontSize: '0.66rem',
+              fontWeight: 900,
+              bgcolor: '#000000',
+              color: '#F7F7F4',
+              '&:hover': { bgcolor: '#222222' },
+            }}
+          >
+            Rotate RAM Identity (Epoch #{ramIdentity.epoch})
+          </Button>
+        </Box>
+
+        <Grid container spacing={2}>
+          {/* Left: zoth-sandbox CLI Workflow */}
+          <Grid xs={12} md={6}>
+            <Box sx={{ p: 1.8, bgcolor: '#FFFFFF', border: '1.5px solid #000000', boxShadow: '3px 3px 0px #000000', height: '100%' }}>
+              <Typography sx={{ fontFamily: mono, fontSize: '0.66rem', fontWeight: 900, color: '#000000', mb: 1 }}>
+                ZOTH-SANDBOX CLI WORKFLOW
+              </Typography>
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.7, mb: 1.2 }}>
+                {SANDBOX_CLI_COMMANDS.map((item) => {
+                  const active = item.id === sandboxCmdId;
+                  return (
+                    <Button
+                      key={item.id}
+                      size="small"
+                      onClick={() => setSandboxCmdId(item.id)}
+                      sx={{
+                        borderRadius: 0,
+                        px: 1,
+                        py: 0.3,
+                        minWidth: 0,
+                        fontFamily: mono,
+                        fontSize: '0.62rem',
+                        fontWeight: 800,
+                        textTransform: 'none',
+                        bgcolor: active ? '#000000' : '#F7F7F4',
+                        color: active ? '#F7F7F4' : '#000000',
+                        border: '1.5px solid #000000',
+                      }}
+                    >
+                      {item.id}
+                    </Button>
+                  );
+                })}
+              </Box>
+
+              <Box sx={{ p: 1.2, bgcolor: '#000000', color: '#F7F7F4', mb: 1 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 0.6 }}>
+                  <Typography sx={{ fontFamily: mono, fontSize: '0.66rem', fontWeight: 800, color: '#F7F7F4', overflowX: 'auto' }}>
+                    $ {activeSandboxCmd.cmd}
+                  </Typography>
+                  <Button
+                    size="small"
+                    onClick={() => copy(activeSandboxCmd.cmd, 'sandbox-cmd')}
+                    sx={{
+                      borderRadius: 0,
+                      minWidth: 0,
+                      px: 0.8,
+                      py: 0.1,
+                      fontFamily: mono,
+                      fontSize: '0.6rem',
+                      fontWeight: 800,
+                      bgcolor: '#F7F7F4',
+                      color: '#000000',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {copied === 'sandbox-cmd' ? 'Copied' : 'Copy'}
+                  </Button>
+                </Box>
+                <Box component="pre" sx={{ m: 0, fontFamily: mono, fontSize: '0.63rem', lineHeight: 1.45, color: '#D6D6D0', overflowX: 'auto' }}>
+                  {activeSandboxCmd.output}
+                </Box>
+              </Box>
+            </Box>
+          </Grid>
+
+          {/* Right: zoth-lite-net RAM-Only Privacy Controls + Zero-Primary-Drive Invariants */}
+          <Grid xs={12} md={6}>
+            <Box sx={{ p: 1.8, bgcolor: '#FFFFFF', border: '1.5px solid #000000', boxShadow: '3px 3px 0px #000000', height: '100%' }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 1 }}>
+                <Typography sx={{ fontFamily: mono, fontSize: '0.66rem', fontWeight: 900, color: '#000000' }}>
+                  ZOTH-LITE-NET RAM-ONLY PRIVACY CONTROLS
+                </Typography>
+                <Typography sx={{ fontFamily: mono, fontSize: '0.62rem', fontWeight: 800, color: '#333333' }}>
+                  {ramIdentity.sessionKeyFingerprint}
+                </Typography>
+              </Box>
+
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mb: 1.2 }}>
+                {[
+                  { key: 'macSpoof', label: 'MAC Spoof on Boot' },
+                  { key: 'mixnetForce', label: 'Force ZothNet 5-Hop' },
+                  { key: 'dnsLoopback', label: 'Loopback DNS Only' },
+                  { key: 'coldRamWipe', label: 'Cold-Boot RAM Wipe' },
+                ].map((ctrl) => {
+                  const on = ramNetFlags[ctrl.key];
+                  return (
+                    <Button
+                      key={ctrl.key}
+                      size="small"
+                      onClick={() => setRamNetFlags((prev) => ({ ...prev, [ctrl.key]: !prev[ctrl.key] }))}
+                      sx={{
+                        borderRadius: 0,
+                        px: 1,
+                        py: 0.35,
+                        minWidth: 0,
+                        fontFamily: mono,
+                        fontSize: '0.62rem',
+                        fontWeight: 800,
+                        textTransform: 'none',
+                        bgcolor: on ? '#000000' : '#F7F7F4',
+                        color: on ? '#F7F7F4' : '#000000',
+                        border: '1.5px solid #000000',
+                      }}
+                    >
+                      [{on ? 'ON' : 'OFF'}] {ctrl.label}
+                    </Button>
+                  );
+                })}
+              </Box>
+
+              <Box sx={{ p: 1, bgcolor: '#EFEFE9', border: '1px solid #000000', mb: 1.2 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                  <Box component="code" sx={{ fontFamily: mono, fontSize: '0.64rem', color: '#000000', overflowX: 'auto' }}>
+                    {zothLiteNetCmd}
+                  </Box>
+                  <Button
+                    size="small"
+                    onClick={() => copy(zothLiteNetCmd, 'lite-net')}
+                    sx={{
+                      borderRadius: 0,
+                      minWidth: 0,
+                      px: 0.8,
+                      py: 0.1,
+                      fontFamily: mono,
+                      fontSize: '0.6rem',
+                      fontWeight: 800,
+                      bgcolor: '#000000',
+                      color: '#F7F7F4',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {copied === 'lite-net' ? 'Copied' : 'Copy'}
+                  </Button>
+                </Box>
+              </Box>
+
+              <Typography sx={{ fontFamily: mono, fontSize: '0.63rem', fontWeight: 900, color: '#000000', mb: 0.5 }}>
+                ZERO-PRIMARY-DRIVE-IMPACT INVARIANTS
+              </Typography>
+              <Stack spacing={0.4}>
+                {ZERO_DRIVE_INVARIANTS.map((inv) => (
+                  <Typography key={inv} sx={{ fontFamily: mono, fontSize: '0.62rem', color: '#222222', lineHeight: 1.4 }}>
+                    ■ {inv}
+                  </Typography>
+                ))}
+              </Stack>
+            </Box>
+          </Grid>
+        </Grid>
+      </Box>
     </Paper>
   );
 }
