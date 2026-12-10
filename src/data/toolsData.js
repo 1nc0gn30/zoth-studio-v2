@@ -1606,10 +1606,10 @@ export const microTools = [
     priceCents: 0,
     stripeUrl: 'https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X',
     pricing: '100% Free & Open-Access',
-    description: 'Mobile-first PWA and desktop Command Deck (:8190) unifying Hermes, Antigravity (AGY), Chronicle Vault, Social Teach-by-Recording Playbooks, and Netlify Cove over local loopback and Tailscale HTTPS.',
+    description: 'Mobile-first PWA, Android APK v2.1.0 (code 13), and desktop Command Deck (:8190) unifying Hermes, Antigravity (AGY), Multi-Engine Split Compare, Live SVG Telemetry Sparklines, Project Bots, Zoth Bolt, Chronicle Vault, Social Playbooks, and Netlify Cove over local loopback and Tailscale HTTPS.',
     localPort: 8190,
     localUrl: 'http://127.0.0.1:8190',
-    version: '1.4.0',
+    version: '2.1.0',
     pull: 'zoth-bot-os --help  # or: git clone https://github.com/1nc0gn30/zoth-bot-os.git',
   },
   {

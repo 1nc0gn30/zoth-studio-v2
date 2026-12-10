@@ -137,17 +137,17 @@ export const toolsDocumentation = {
     ]
   },
   'zoth-bot-os': {
-    whyUse: 'Gives you a single mobile-first PWA, Android APK v1.4.0, and desktop Command Deck on :8190 (and Tailscale HTTPS) to run Hermes, Antigravity (AGY), Chronicle Vault continuity, Social Browser Recorder & Scheduler playbooks, Netlify Cove, and live host telemetry from your phone or workstation.',
-    problemSolved: 'Managing autonomous agents, past conversation histories, social posting flows, host thermals, and Netlify site fleets across scattered terminals breaks mobile workflows. Zoth Bot OS consolidates all five surfaces into one live SSE-streamed command deck on local loopback and Tailscale.',
-    architecture: 'Python 3 local HTTP/SSE server (v1.4.0) bound to 127.0.0.1:8190 (zoth-bot-os.service) with Tailscale HTTPS Serve support, dynamic /api/models discovery, /api/chat/run & /api/chat/stream/<job_id> streaming, /api/system/telemetry & /api/macros endpoints, Chronicle Vault (:8161) proxy, persistent Chrome profile Social Engine & Scheduler, Netlify Cove Bridge, Android APK v1.4.0, and native CLI wrapper (zoth-bot-os).',
+    whyUse: 'Gives you a single mobile-first PWA, Android APK v2.1.0 (code 13), and desktop Command Deck on :8190 (and Tailscale HTTPS) to run Hermes, Antigravity (AGY), Multi-Engine Split Compare, Project Bots, Zoth Bolt, Chronicle Vault continuity, Social playbooks, Netlify Cove, and live SVG host telemetry sparklines from your phone or workstation.',
+    problemSolved: 'Managing autonomous agents, past conversation histories, social posting flows, host thermals, and Netlify site fleets across scattered terminals breaks mobile workflows. Zoth Bot OS consolidates all seven surfaces into one live SSE-streamed command deck with native Android voice, foreground keep-alive streaming, Home Screen widget, and Quick Settings tile.',
+    architecture: 'Python 3 local HTTP/SSE server (v2.1.0) bound to 127.0.0.1:8190 (zoth-bot-os.service) with Tailscale HTTPS Serve support, dynamic /api/models discovery, /api/chat/run + /api/chat/jobs/<id> snapshot recovery, Multi-Engine Split Compare, /api/threads search/pin/rename/fork, /api/bots Project Bots, /api/bolt Netlify site factory, /api/system/telemetry + /api/system/telemetry/history sparklines + /api/system/logs, Chronicle Vault (:8161) proxy, Android APK v2.1.0 (versionCode 13), and native CLI wrapper (zoth-bot-os).',
     aiAgentProtocol: {
       mcpTool: 'zoth_bot_os_status',
-      description: 'Inspect Zoth Bot OS daemon health, discovered Hermes/AGY models, host telemetry, built-in macros, and Tailscale pairing URLs.',
-      cliExample: 'zoth-bot-os status && zoth-bot-os models && zoth-bot-os system',
+      description: 'Inspect Zoth Bot OS daemon health, OTA APK version, synced threads, active host runs, discovered Hermes/AGY models, host telemetry, and Tailscale pairing URLs.',
+      cliExample: 'zoth-bot-os status && zoth-bot-os version && zoth-bot-os threads && zoth-bot-os jobs',
       inputSchema: {
         type: 'object',
         properties: {
-          action: { type: 'string', enum: ['serve', 'status', 'models', 'system', 'url'], description: 'Zoth Bot OS CLI subcommand' }
+          action: { type: 'string', enum: ['serve', 'status', 'version', 'models', 'threads', 'jobs', 'system', 'rebuild-apk', 'url'], description: 'Zoth Bot OS CLI subcommand' }
         },
         required: ['action']
       },
@@ -161,17 +161,20 @@ export const toolsDocumentation = {
     quickstart: [
       'zoth-bot-os serve --port 8190',
       'zoth-bot-os status',
+      'zoth-bot-os version',
       'zoth-bot-os models',
+      'zoth-bot-os threads',
+      'zoth-bot-os jobs',
       'zoth-bot-os system',
       'zoth-bot-os url',
       '# Open standalone PWA at http://127.0.0.1:8190 or Studio route /tools/zoth-bot-os'
     ],
     features: [
-      '01 · Chat & Models (Hermes / AGY / Cove): Unified multi-engine command deck with dynamic model discovery, reasoning effort controls, SSE token/tool streaming, session resume, and photo/file uploads',
-      '02 · Chronicle Convos: Live proxy to Chronicle Vault (:8161) to search Hermes + AGY transcripts, resolve continuity items, and resume any thread into Chat',
-      '03 · Social Browser Recorder & Scheduler: Persistent Chrome profiles for Instagram, YouTube, and X with live click/type recording into reusable JSON playbooks and scheduled replay',
-      '04 · Netlify Cove: Live Netlify site inventory, local Cove Knowledge Base full-text search, and one-click Ask Cove context injection',
-      '05 · Host Telemetry & Android APK v1.4.0: Live RAM, disk, CPU thermal, and GPU VRAM telemetry (/api/system/telemetry), built-in macros (/api/macros), Tailscale HTTPS pairing, and Android APK v1.4.0'
+      '01 · Chat, Models & Thread Manager (Hermes / AGY / Cove): Unified command deck with dynamic model discovery, GFM tables/tasks/lightbox, background stream recovery (/api/chat/jobs/<id>), and thread search/pin/rename/fork',
+      '02 · Project Bots & Zoth Bolt: Dedicated bot:<slug> tagged memories, workspace scanner, and One-Shot Local Business Netlify Site Factory',
+      '03 · Chronicle Convos & Social Playbooks: Live Chronicle Vault (:8161) proxy with 1-tap Ask Agent continuity cards + persistent Instagram/YouTube/X recorder & Direct X API',
+      '04 · Netlify Cove: Live Netlify site inventory, local Cove Knowledge Base full-text search, live ping, and one-click Ask Cove context injection',
+      '05 · Android Native App v2.1.0 (code 13) & Host Telemetry: Offline Briefing Reader, Hardware Volume-Up Voice hotkey, Hands-Free Voice Loop + AudioFocus, Ask Zoth Bot PROCESS_TEXT, Media Share Sheet, 1-Tap Camera Snap, Foreground Keep-Alive, Shade Copy/Stop actions, Live SVG Sparklines, Home Widget, Quick Tile & SHA-256 OTA updates'
     ]
   },
   'zoth-comfy-foundry': {

@@ -62,9 +62,9 @@ const BOT_OS_MODULES = [
   },
   {
     index: '05',
-    name: 'Host Telemetry & Android APK v1.4.0',
-    endpoint: '/api/system/telemetry · /api/macros',
-    desc: 'Live host RAM, disk, CPU thermal zones, and GPU VRAM gauges, Tailscale HTTPS Serve pairing, and standalone Android APK v1.4.0 / PWA install.',
+    name: 'Host Telemetry Sparklines & Android APK v2.1.0',
+    endpoint: '/api/system/telemetry · /api/app/version · /api/chat/jobs/<id>',
+    desc: 'Live host RAM, disk, CPU thermal zones, and GPU VRAM SVG sparklines, Tailscale HTTPS pairing, and Android APK v2.1.0 (code 13) with Offline Briefing Reader, Volume-Up Voice hotkey, Hands-Free Voice Loop, Ask Zoth Bot text selection, Foreground Keep-Alive, Home Widget, Quick Tile, and SHA-256 OTA updates.',
   },
 ];
 
@@ -221,14 +221,14 @@ export default function ZothBotOSGodModeTool() {
         return `git clone https://github.com/1nc0gn30/zoth-bot-os.git\ncd zoth-bot-os\npython3 server.py --port ${sanitizedPort}`;
       case 'status':
       default:
-        return `zoth-bot-os status && zoth-bot-os models && zoth-bot-os system`;
+        return `zoth-bot-os status && zoth-bot-os version && zoth-bot-os threads && zoth-bot-os jobs`;
     }
   }, [cliMode, sanitizedPort, includeToken, activeMacroObj.id]);
 
   const handleExportSpec = () => {
     downloadJson('zoth-bot-os-command-spec.json', {
       tool: 'zoth-bot-os',
-      version: health?.version || '1.4.0',
+      version: health?.version || '2.1.0',
       daemon_connected: connStatus === 'online',
       port: sanitizedPort,
       selected_macro: activeMacroObj,
@@ -249,7 +249,7 @@ export default function ZothBotOSGodModeTool() {
     {
       label: 'Daemon :8190',
       value: isOnline ? 'Connected' : 'Offline',
-      status: isOnline ? `v${health?.version || '1.4.0'}` : 'LOCAL ONLY',
+      status: isOnline ? `v${health?.version || '2.1.0'}` : 'LOCAL ONLY',
       accent: isOnline ? '#34D399' : '#F59E0B',
     },
     {
@@ -263,7 +263,7 @@ export default function ZothBotOSGodModeTool() {
     {
       label: 'Disk / Thermal',
       value: diskPct != null ? `${diskPct}%` : '5 Modules',
-      unit: cpuTemp != null ? `${cpuTemp}°C CPU` : 'APK v1.4.0',
+      unit: cpuTemp != null ? `${cpuTemp}°C CPU` : 'APK v2.1.0',
       accent: '#D4AF37',
     },
     {
@@ -451,7 +451,7 @@ export default function ZothBotOSGodModeTool() {
           <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.84rem', lineHeight: 1.65 }}>
             {authRequired
               ? 'Local daemon :8190 responded on /health, and Bearer token auth is enabled for /api/system/telemetry. Pass ZOTH_BOT_TOKEN in the CLI builder on the right.'
-              : 'No local daemon was reached at http://127.0.0.1:8190 from this browser session. Install Zoth Bot OS on Linux or ZothOS to read live RAM, disk, thermal, and GPU telemetry and pair the Android APK v1.4.0.'}
+              : 'No local daemon was reached at http://127.0.0.1:8190 from this browser session. Install Zoth Bot OS on Linux or ZothOS to read live RAM, disk, thermal, and GPU telemetry and pair the Android APK v2.1.0.'}
           </Typography>
         )}
       </SovereignCard>
@@ -614,7 +614,7 @@ export default function ZothBotOSGodModeTool() {
 
       <SovereignCard
         index="04"
-        eyebrow="ANDROID APK v1.4.0 & TAILSCALE PWA"
+        eyebrow="ANDROID APK v2.1.0 & TAILSCALE PWA"
         title="Mobile Pairing & Local Deployment"
         subtitle="No public cloud relay required — your phone connects privately over Tailscale"
         accent={accent}
@@ -627,7 +627,7 @@ export default function ZothBotOSGodModeTool() {
             2. Expose port 8190 strictly inside your private Tailscale tailnet using <code>tailscale serve --bg --https=8190 http://127.0.0.1:8190</code>.
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.84rem', lineHeight: 1.65 }}>
-            3. Open the System tab in the local deck to scan the pairing QR code on Android (APK v1.4.0 or Chrome Install App) or iOS Safari (Add to Home Screen).
+            3. Open the System tab in the local deck to scan the pairing QR code on Android (APK v2.1.0 with 1-tap OTA or Chrome Install App) or iOS Safari (Add to Home Screen).
           </Typography>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 0.5 }}>
             <Button
@@ -664,8 +664,8 @@ export default function ZothBotOSGodModeTool() {
         id="zoth-bot-os"
         category="SWARM & CORE · DAEMON :8190"
         title="Zoth Bot OS Command Deck"
-        subtitle="Mobile-first PWA, Android APK v1.4.0, and desktop Command Deck unifying Hermes, Antigravity (AGY), Chronicle Vault, Social Browser Playbooks, Netlify Cove, and live host telemetry."
-        version={health?.version || '1.4.0'}
+        subtitle="Mobile-first PWA, Android APK v2.1.0 (code 13), and desktop Command Deck unifying Hermes, Antigravity (AGY), Multi-Engine Split Compare, Live SVG Telemetry Sparklines, Project Bots, Zoth Bolt, Chronicle Vault, Social Playbooks, and Netlify Cove."
+        version={health?.version || '2.1.0'}
         variant="hex-lattice"
         accent={ACCENT_DARK}
         metrics={kpis}
