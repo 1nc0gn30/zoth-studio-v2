@@ -62,7 +62,7 @@ const GOVERNOR_AXES = [
   {
     id: 'N',
     name: 'Anti-Bloat Dedupe & Hysteresis',
-    desc: 'Deduplicates live bots in Zoth Bot OS (:8190) into ROUTE_TO_EXISTING or EVOLVE_BOT, enforces dwell ticks, subagent suppression, and hourly budgets.',
+    desc: 'Deduplicates live bots in Zoth Bot OS (:8190) into ROUTE_EXISTING or EVOLVE_BOT, enforces dwell ticks, subagent suppression, and hourly budgets.',
   },
 ];
 
@@ -83,9 +83,9 @@ const TUTORIAL_STEPS = [
       'In Copilot or Autonomous mode, forged bots sync non-destructively to Zoth Bot OS (:8190) and inherit recurring friction guardrails and unfinished loops from Chronicle Vault (:8161).',
   },
   {
-    title: 'Wire 13 Stdio MCP Tools, /metrics & CLI --table/watch',
+    title: 'Wire 14 Stdio MCP Tools, Peer Fleet, /metrics & CLI --table/watch',
     description:
-      'Connect zoth-autobot mcp over JSON-RPC 2.0 stdio for verdicts, transition alerts, trajectory replays, 5%–95% tipping-curve sweeps, and doctor checks; scrape /metrics for Prometheus or run zoth-autobot watch in any terminal.',
+      'Connect zoth-autobot mcp over JSON-RPC 2.0 stdio for verdicts, transition alerts, peer fleet aggregation, trajectory replays, 5%–95% tipping-curve sweeps, and doctor checks; scrape /metrics for Prometheus or run zoth-autobot watch in any terminal.',
   },
 ];
 
@@ -96,7 +96,7 @@ const OFFLINE_PROOFS = [
   { id: 'project_family', name: 'Multi-Repo Product Family Sprint (Must FORGE_BOT)', actual: 'FORGE_BOT', composite_score: 0.92, passed: true },
   { id: 'deep_sprint', name: 'Deep Single-Project Build Sprint (Must FORGE_BOT)', actual: 'FORGE_BOT', composite_score: 0.87, passed: true },
   { id: 'pre_compaction', name: '74% Pre-Compaction Rescue (Must FORGE_BOT)', actual: 'FORGE_BOT', composite_score: 0.91, passed: true },
-  { id: 'existing_bot_dedupe', name: 'Existing Bot Deduplication (ROUTE_TO_EXISTING)', actual: 'ROUTE_TO_EXISTING', composite_score: 0.64, passed: true },
+  { id: 'existing_bot_dedupe', name: 'Existing Bot Deduplication (ROUTE_EXISTING)', actual: 'ROUTE_EXISTING', composite_score: 0.64, passed: true },
   { id: 'muse_sprint', name: 'Meta Muse Code VR Sprint (Must FORGE_BOT)', actual: 'FORGE_BOT', composite_score: 0.88, passed: true },
   { id: 'handoff_sync', name: 'Cross-Agent Handoff AGY ↔ Muse (Must FORGE_BOT)', actual: 'FORGE_BOT', composite_score: 0.86, passed: true },
 ];
@@ -336,6 +336,7 @@ export default function ZothAutoBotGodModeTool() {
   useEffect(() => {
     const fallback = evaluateOfflineSimulation(simCfg);
     if (!online) {
+      setSimBusy(false);
       setSimResult(fallback);
       return;
     }
@@ -437,6 +438,8 @@ export default function ZothAutoBotGodModeTool() {
   const handleDownloadBlueprint = useCallback((sess) => {
     const bp = sess?.blueprint;
     if (!bp) return;
+    const safePrompt = String(bp.system_prompt || '').replace(/```/g, "'''");
+    const safeFileId = String(bp.id || 'autobot-blueprint').replace(/[^a-z0-9._-]+/gi, '-').replace(/^-+|-+$/g, '') || 'autobot-blueprint';
     const md = [
       `# ${bp.name || bp.id}`,
       '',
@@ -447,13 +450,13 @@ export default function ZothAutoBotGodModeTool() {
       '',
       '## System Prompt',
       '```markdown',
-      bp.system_prompt || '',
+      safePrompt,
       '```',
       '',
       '## Pinned Memories',
       ...(bp.pinned_memories || []).map((m) => `- ${m}`),
     ].join('\n');
-    downloadText(`${bp.id || 'autobot-blueprint'}.md`, md, 'text/markdown;charset=utf-8');
+    downloadText(`${safeFileId}.md`, md, 'text/markdown;charset=utf-8');
   }, []);
 
   const cliSnippet = useMemo(() => {
@@ -763,7 +766,7 @@ export default function ZothAutoBotGodModeTool() {
         </Box>
       </SovereignCard>
 
-      <SovereignCard eyebrow="ZOTHOS CLI & 10-TOOL MCP STDIO" title="Governor Commands">
+      <SovereignCard eyebrow="ZOTHOS CLI & 14-TOOL MCP STDIO" title="Governor Commands">
         <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', mb: 1.5 }}>
           {CLI_TABS.map((id) => {
             const active = cliTab === id;
@@ -971,12 +974,12 @@ export default function ZothAutoBotGodModeTool() {
                         <Chip
                           key={`${pt.idx}-${pt.step}`}
                           size="small"
-                          label={`S${pt.step} ${Math.round(pt.fill_pct)}% ${pt.decision === 'FORGE_BOT' ? 'FORGE' : pt.decision === 'INCUBATING' ? 'INC' : 'HOLD'}${pt.compacted ? ' ✂C' : ''}`}
+                          label={`S${pt.step} ${Math.round(pt.fill_pct)}% ${pt.decision === 'FORGE_BOT' ? 'FORGE' : pt.decision === 'EVOLVE_BOT' ? 'EVOLVE' : pt.decision === 'INCUBATING' ? 'INC' : pt.decision === 'ROUTE_EXISTING' ? 'ROUTE' : 'HOLD'}${pt.compacted ? ' ✂C' : ''}`}
                           sx={{
                             fontFamily: MONO,
                             fontSize: '0.66rem',
-                            bgcolor: pt.decision === 'FORGE_BOT' ? rgba(accent, 0.18) : 'transparent',
-                            border: `1px solid ${rgba(accent, pt.decision === 'FORGE_BOT' ? 0.45 : 0.22)}`,
+                            bgcolor: ['FORGE_BOT', 'EVOLVE_BOT'].includes(pt.decision) ? rgba(accent, 0.18) : 'transparent',
+                            border: `1px solid ${rgba(accent, ['FORGE_BOT', 'EVOLVE_BOT'].includes(pt.decision) ? 0.45 : 0.22)}`,
                           }}
                         />
                       ))}
