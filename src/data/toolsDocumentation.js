@@ -136,6 +136,66 @@ export const toolsDocumentation = {
       'Native ZothOS CLI (serve, sync, sync-recent, mcp, stats, patterns, search, recall, live, digest, playbook, models) and systemd user service'
     ]
   },
+  'zoth-autobot': {
+    whyUse: 'Monitors running Antigravity (AGY), Hermes Agent, and Meta Muse Code context windows in real time so dedicated project bots are forged or evolved at the exact equilibrium moment—never over-botting on Q&A noise or multi-repo sweeps, and never under-botting before context compaction.',
+    problemSolved: 'AI sessions either spawn noisy duplicate bots for throwaway questions (over-botting) or hit sudden context compaction mid-sprint and lose hard-won architectural invariants and pitfalls (under-botting). Zoth AutoBot solves both with 5-axis Shannon focus, Schmitt-trigger hysteresis, cross-agent handoff detection, and Chronicle Vault continuity.',
+    architecture: 'Zero-dependency Python 3 local HTTP/SSE governor daemon (v2.4.0, 127.0.0.1:8192, zoth-autobot.service) with O(N) cached AGY/Hermes/Muse transcript parsing (~2ms warm scan), fcntl.flock atomic state & ledger persistence, CSRF/CORS origin guards, 5-axis Schmitt-trigger hysteresis governor, safe Git/manifest enricher, prompt-injection-sanitized 8-archetype synthesizer, Chronicle Vault (:8161) continuity enrichment, Zoth Bot OS (:8190) non-destructive bot sync, global ZothOS CLI (zoth-autobot), and 10-tool JSON-RPC 2.0 stdio MCP server.',
+    aiAgentProtocol: {
+      mcpTool: 'autobot_scan_windows',
+      description: 'Monitor live AGY, Hermes, and Meta Muse Code context windows, inspect compaction burn timelines, detect cross-agent handoffs, run non-destructive What-If simulations, evaluate the 9-scenario Over-Bot/Under-Bot proof suite, audit fleet hygiene, and forge/evolve bots into Zoth Bot OS (:8190).',
+      cliExample: 'zoth-autobot status && zoth-autobot scan --runtime muse && zoth-autobot handoffs && zoth-autobot calibration',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          tool: {
+            type: 'string',
+            enum: [
+              'autobot_scan_windows',
+              'autobot_get_verdict',
+              'autobot_forge_or_evolve',
+              'autobot_run_calibration_proofs',
+              'autobot_audit_fleet',
+              'autobot_configure_policy',
+              'autobot_cross_agent_handoffs',
+              'autobot_simulate_scenario',
+              'autobot_timeline',
+              'autobot_continuity_preview',
+            ],
+            description: 'One of the 10 JSON-RPC 2.0 stdio MCP tools exposed by zoth-autobot mcp',
+          },
+          runtime: { type: 'string', enum: ['all', 'agy', 'hermes', 'muse'], default: 'all', description: 'Optional agent runtime filter' },
+          session_id: { type: 'string', description: 'Target session id for verdict, forge/evolve, or continuity inspection' },
+          limit: { type: 'integer', minimum: 1, maximum: 50, default: 20, description: 'Maximum windows returned' },
+        },
+        required: ['tool'],
+      },
+      outputSchema: {
+        ok: 'boolean',
+        version: 'string',
+        summary: { total_sessions: 'number', forge_ready: 'number', evolve_ready: 'number', hold_observe: 'number', fleet_health_score: 'number' },
+        sessions: 'array',
+        handoffs: 'array',
+        timeline_summary: 'object',
+      },
+    },
+    quickstart: [
+      'zoth-autobot status',
+      'zoth-autobot scan --runtime all',
+      'zoth-autobot timeline',
+      'zoth-autobot handoffs',
+      'zoth-autobot simulate "Build Unity OpenXR VR haptics in ~/NullAITech/emberfall-vr" --runtime muse --fill 0.62 --writes 5',
+      'zoth-autobot calibration && zoth-autobot audit',
+      'zoth-autobot policy copilot',
+      'zoth-autobot mcp',
+      '# Open standalone workstation at http://127.0.0.1:8192 or Studio route /tools/zoth-autobot',
+    ],
+    features: [
+      '01 · Live Agent Radar (:8192): Cached AGY, Hermes & Meta Muse Code context gauges, rolling compaction burn sparklines, 5-axis radar pentagons, cross-agent handoff cards, and 1-tap Forge/Evolve',
+      '02 · Calibration Lab & What-If Simulator: 9-scenario deterministic Over-Bot/Under-Bot proof suite plus interactive trajectory & non-destructive policy override sliders (live + 100% offline browser preview)',
+      '03 · Fleet Hygiene & 8-Archetype Synthesizer: Duplicate detection, remote-memory-preserving bot consolidation, Git/manifest enrichment, secret redaction, and indirect prompt-injection fencing',
+      '04 · Chronicle Vault Continuity & MCP Stdio: Live :8161 guardrail injection on handoffs/forges, fcntl-locked audit ledger, adaptive feedback calibration, global ZothOS CLI, and 10 JSON-RPC 2.0 MCP tools',
+    ],
+  },
   'zoth-bot-os': {
     whyUse: 'Gives you a single mobile-first PWA, Android APK v2.1.0 (code 13), and desktop Command Deck on :8190 (and Tailscale HTTPS) to run Hermes, Antigravity (AGY), Multi-Engine Split Compare, Project Bots, Zoth Bolt, Chronicle Vault continuity, Social playbooks, Netlify Cove, and live SVG host telemetry sparklines from your phone or workstation.',
     problemSolved: 'Managing autonomous agents, past conversation histories, social posting flows, host thermals, and Netlify site fleets across scattered terminals breaks mobile workflows. Zoth Bot OS consolidates all seven surfaces into one live SSE-streamed command deck with native Android voice, foreground keep-alive streaming, Home Screen widget, and Quick Settings tile.',

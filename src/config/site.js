@@ -848,6 +848,38 @@ export function generateSchemaGraph(path = '/') {
           ...(tool.liveUrl ? { 'url': tool.liveUrl } : {}),
         }
       });
+      if (tool.id === 'zoth-autobot') {
+        graph.push({
+          '@type': 'FAQPage',
+          '@id': `${fullUrl}#faq`,
+          'mainEntity': [
+            {
+              '@type': 'Question',
+              'name': 'Which AI agent runtimes does Zoth AutoBot v2.4.0 monitor?',
+              'acceptedAnswer': {
+                '@type': 'Answer',
+                'text': 'Zoth AutoBot monitors Antigravity (AGY) JSONL transcripts, Hermes Agent SQLite state databases, and Meta Muse Code sessions locally on 127.0.0.1:8192 with cached ~2ms warm scans, rolling compaction burn sparklines, and cross-agent handoff detection.'
+              }
+            },
+            {
+              '@type': 'Question',
+              'name': 'How does Zoth AutoBot prevent both Over-Botting and Under-Botting?',
+              'acceptedAnswer': {
+                '@type': 'Answer',
+                'text': 'It evaluates every session on a 5-axis model (Entity Gravity with Shannon focus, Sustained Commitment Depth, Context Compaction Horizon, Friction & Specialization ROI, and Anti-Bloat Dedupe Shield) gated by Schmitt-trigger hysteresis, subagent suppression, hourly spawn budgets, and a 9-scenario deterministic mathematical proof suite.'
+              }
+            },
+            {
+              '@type': 'Question',
+              'name': 'How does Zoth AutoBot integrate with Zoth Bot OS, Chronicle Vault, and MCP clients?',
+              'acceptedAnswer': {
+                '@type': 'Answer',
+                'text': 'Forged and evolved bots sync non-destructively to Zoth Bot OS (:8190/api/bots), inherit past friction guardrails and unfinished loops from Chronicle Vault (:8161), and expose 10 zero-dependency JSON-RPC 2.0 stdio MCP tools via zoth-autobot mcp, 100% free and open access with zero cloud telemetry.'
+              }
+            }
+          ]
+        });
+      }
       if (tool.id === 'digital-asset-forge') {
         graph.push({
           '@type': 'FAQPage',
