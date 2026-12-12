@@ -83,9 +83,9 @@ const TUTORIAL_STEPS = [
       'In Copilot or Autonomous mode, forged bots sync non-destructively to Zoth Bot OS (:8190) and inherit recurring friction guardrails and unfinished loops from Chronicle Vault (:8161).',
   },
   {
-    title: 'Wire 12 Stdio MCP Tools Into Any Agent',
+    title: 'Wire 13 Stdio MCP Tools, /metrics & CLI --table/watch',
     description:
-      'Connect zoth-autobot mcp over JSON-RPC 2.0 stdio to query live verdicts, multi-profile Hermes scans, step-by-step trajectory replays, 5%–95% tipping-curve sweeps, operational doctor diagnostics, and fleet hygiene audits from AGY, Hermes, or Muse.',
+      'Connect zoth-autobot mcp over JSON-RPC 2.0 stdio for verdicts, transition alerts, trajectory replays, 5%–95% tipping-curve sweeps, and doctor checks; scrape /metrics for Prometheus or run zoth-autobot watch in any terminal.',
   },
 ];
 
@@ -164,7 +164,7 @@ const SIM_PRESETS = [
   },
 ];
 
-const CLI_TABS = ['status', 'doctor', 'scan', 'replay', 'sweep', 'timeline', 'handoffs', 'simulate', 'proof', 'policy', 'mcp', 'systemd'];
+const CLI_TABS = ['status', 'doctor', 'scan', 'alerts', 'watch', 'replay', 'sweep', 'backup', 'timeline', 'handoffs', 'simulate', 'proof', 'policy', 'mcp', 'systemd'];
 
 function evaluateOfflineSimulation(cfg) {
   const prompt = String(cfg.prompt || '');
@@ -440,13 +440,19 @@ export default function ZothAutoBotGodModeTool() {
   const cliSnippet = useMemo(() => {
     switch (cliTab) {
       case 'doctor':
-        return 'zoth-autobot doctor\nzoth-autobot benchmark --iterations 3';
+        return 'zoth-autobot doctor --table\nzoth-autobot benchmark --iterations 3';
       case 'scan':
-        return 'zoth-autobot scan --runtime all\nzoth-autobot scan --runtime muse --json';
+        return 'zoth-autobot scan --table\nzoth-autobot scan --runtime muse --json';
+      case 'alerts':
+        return 'zoth-autobot alerts --table\nzoth-autobot alerts --severity critical';
+      case 'watch':
+        return 'zoth-autobot watch --interval 3\n# Live aligned terminal dashboard with context fill bars';
       case 'replay':
         return 'zoth-autobot replay <session_id>\n# Step-by-step Schmitt-Trigger checkpoints & exact tipping point';
       case 'sweep':
         return 'zoth-autobot sweep --prompt "Build Unity OpenXR haptics in ~/NullAITech/emberfall-vr" \\\n  --runtime muse --turns 5 --mutations 5 --errors 2';
+      case 'backup':
+        return 'zoth-autobot backup --out autobot-state.json\nzoth-autobot restore autobot-state.json\nzoth-autobot metrics  # Prometheus 0.0.4 exposition';
       case 'timeline':
         return 'zoth-autobot timeline\nzoth-autobot timeline --json';
       case 'handoffs':
@@ -458,7 +464,7 @@ export default function ZothAutoBotGodModeTool() {
       case 'policy':
         return 'zoth-autobot policy copilot\n# Or hands-free auto-forge:\nzoth-autobot policy autonomous';
       case 'mcp':
-        return 'zoth-autobot mcp  # JSON-RPC 2.0 stdio MCP server (12 tools)';
+        return 'zoth-autobot mcp  # JSON-RPC 2.0 stdio MCP server (13 tools)';
       case 'systemd':
         return 'systemctl --user status zoth-autobot.service\nsystemctl --user restart zoth-autobot.service';
       default:
@@ -524,10 +530,10 @@ export default function ZothAutoBotGodModeTool() {
     },
     {
       label: 'FLEET & SCAN',
-      value: online ? `${s.fleet_health_score ?? 100}/100` : 'v2.6.0',
+      value: online ? `${s.fleet_health_score ?? 100}/100` : 'v2.9.0',
       unit: online && mon.last_scan_ms != null
         ? `${mon.last_scan_ms}ms · ${Math.round((mon.cache_hit_ratio || 0) * 100)}% hit${mon.incremental_hits ? ` · ${mon.incremental_hits} incr` : ''}`
-        : '12 MCP Tools',
+        : '13 MCP Tools',
     },
   ];
 
@@ -1018,8 +1024,8 @@ export default function ZothAutoBotGodModeTool() {
         id="zoth-autobot"
         category="SWARM & CORE · DAEMON :8192"
         title="Zoth AutoBot Governor"
-        subtitle="Context-window autonomous bot governor monitoring Antigravity (AGY), multi-profile Hermes & Meta Muse Code sessions with 134× incremental tail parsing, 5-axis Shannon focus, rolling compaction burn sparklines, trajectory replay, 5%–95% tipping-curve sweep, Chronicle Vault continuity, operational doctor/benchmark, 9-scenario proofs, and 12 stdio MCP tools."
-        version={overview?.version || '2.6.0'}
+        subtitle="Context-window autonomous bot governor monitoring Antigravity (AGY), multi-profile Hermes & Meta Muse Code sessions with 134× incremental tail parsing, <8ms warm scans, 5-axis Shannon focus, rolling burn sparklines, trajectory replay, 5%–95% tipping-curve sweep, transition alerts SSE, Prometheus /metrics, backup/restore, CLI --table/watch, Chronicle Vault continuity, 9-scenario proofs, and 13 stdio MCP tools."
+        version={overview?.version || '2.9.0'}
         variant="hex-lattice"
         accent={ACCENT_GOLD}
         metrics={kpis}

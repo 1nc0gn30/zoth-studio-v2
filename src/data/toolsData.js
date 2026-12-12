@@ -1624,10 +1624,10 @@ export const microTools = [
     priceCents: 0,
     stripeUrl: 'https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X',
     pricing: '100% Free & Open-Access',
-    description: 'Context-window Autonomous Bot Governor (:8192) monitoring Antigravity (AGY), multi-profile Hermes & Meta Muse Code sessions with 134× incremental tail parsing, 5-axis Shannon focus, rolling compaction burn sparklines, trajectory replay, 5%–95% tipping-curve sweep, Chronicle Vault continuity, operational doctor/benchmark, 9-scenario proofs, and 12 stdio MCP tools.',
+    description: 'Context-window Autonomous Bot Governor (:8192) monitoring Antigravity (AGY), multi-profile Hermes & Meta Muse Code sessions with 134× incremental tail parsing, <8ms warm scans, 5-axis Shannon focus, rolling compaction burn sparklines, trajectory replay, 5%–95% tipping-curve sweep, transition alerts SSE, Prometheus /metrics, portable backup/restore, CLI --table/watch, Chronicle Vault continuity, 9-scenario proofs, and 13 stdio MCP tools.',
     localPort: 8192,
     localUrl: 'http://127.0.0.1:8192',
-    version: '2.6.0',
+    version: '2.9.0',
     pull: 'zoth-autobot --help  # or: git clone https://github.com/1nc0gn30/zoth-autobot.git',
   },
   {

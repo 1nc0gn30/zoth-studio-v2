@@ -855,7 +855,7 @@ export function generateSchemaGraph(path = '/') {
           'mainEntity': [
             {
               '@type': 'Question',
-              'name': 'Which AI agent runtimes does Zoth AutoBot v2.6.0 monitor?',
+              'name': 'Which AI agent runtimes does Zoth AutoBot v2.9.0 monitor?',
               'acceptedAnswer': {
                 '@type': 'Answer',
                 'text': 'Zoth AutoBot monitors Antigravity (AGY) JSONL transcripts, Hermes Agent SQLite state databases, and Meta Muse Code sessions locally on 127.0.0.1:8192 with cached ~2ms warm scans, rolling compaction burn sparklines, and cross-agent handoff detection.'
@@ -874,7 +874,7 @@ export function generateSchemaGraph(path = '/') {
               'name': 'How does Zoth AutoBot integrate with Zoth Bot OS, Chronicle Vault, and MCP clients?',
               'acceptedAnswer': {
                 '@type': 'Answer',
-                'text': 'Forged and evolved bots sync non-destructively to Zoth Bot OS (:8190/api/bots), inherit past friction guardrails and unfinished loops from Chronicle Vault (:8161), and expose 12 zero-dependency JSON-RPC 2.0 stdio MCP tools (including operational doctor and trajectory replay/tipping sweep) via zoth-autobot mcp, 100% free and open access with zero cloud telemetry.'
+                'text': 'Forged and evolved bots sync non-destructively to Zoth Bot OS (:8190/api/bots), inherit past friction guardrails and unfinished loops from Chronicle Vault (:8161), expose Prometheus /metrics plus portable JSON state backup/restore, and serve 13 zero-dependency JSON-RPC 2.0 stdio MCP tools via zoth-autobot mcp, 100% free and open access with zero cloud telemetry.'
               }
             }
           ]
