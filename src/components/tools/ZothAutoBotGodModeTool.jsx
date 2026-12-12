@@ -83,9 +83,9 @@ const TUTORIAL_STEPS = [
       'In Copilot or Autonomous mode, forged bots sync non-destructively to Zoth Bot OS (:8190) and inherit recurring friction guardrails and unfinished loops from Chronicle Vault (:8161).',
   },
   {
-    title: 'Wire 14 Stdio MCP Tools, Peer Fleet, /metrics & CLI --table/watch',
+    title: 'Wire 15 Stdio MCP Tools, Handoff Briefs, Peer Fleet & CLI --table/watch',
     description:
-      'Connect zoth-autobot mcp over JSON-RPC 2.0 stdio for verdicts, transition alerts, peer fleet aggregation, trajectory replays, 5%–95% tipping-curve sweeps, and doctor checks; scrape /metrics for Prometheus or run zoth-autobot watch in any terminal.',
+      'Connect zoth-autobot mcp over JSON-RPC 2.0 stdio for verdicts, sanitized Context Handoff Briefs, transition alerts, peer fleet aggregation, trajectory replays, 5%–95% tipping-curve sweeps, and doctor checks; scrape /metrics for Prometheus or run zoth-autobot watch in any terminal.',
   },
 ];
 
@@ -164,7 +164,7 @@ const SIM_PRESETS = [
   },
 ];
 
-const CLI_TABS = ['status', 'doctor', 'scan', 'alerts', 'watch', 'replay', 'sweep', 'backup', 'timeline', 'handoffs', 'simulate', 'proof', 'policy', 'mcp', 'systemd'];
+const CLI_TABS = ['status', 'doctor', 'scan', 'brief', 'alerts', 'watch', 'replay', 'sweep', 'backup', 'timeline', 'handoffs', 'simulate', 'proof', 'policy', 'mcp', 'systemd'];
 
 function evaluateOfflineSimulation(cfg) {
   const prompt = String(cfg.prompt || '');
@@ -196,7 +196,8 @@ function evaluateOfflineSimulation(cfg) {
   const isSub = Boolean(cfg.isSubagent);
   const isHandoff = Boolean(cfg.handoff);
   const isRescue = fill >= 0.68;
-  const highEntropy = keys.length >= 2 && domShare < 0.45;
+  const twoRepoTie = keys.length === 2 && domShare <= 0.5 && writes === 0;
+  const highEntropy = (keys.length >= 3 && domShare < 0.45) || twoRepoTie;
   const isShallow = turns <= 1 && writes === 0;
 
   const axG = hasEnt ? Number(Math.min(1, domShare * 0.6 + (1 - normEntropy) * 0.4).toFixed(3)) : 0;
@@ -213,6 +214,7 @@ function evaluateOfflineSimulation(cfg) {
   const guards = [];
   if (isSub) guards.push('Worker subagent — independent forging suppressed');
   if (!hasEnt) guards.push('No anchored repository detected (ephemeral Q&A)');
+  else if (twoRepoTie) guards.push('Equal 50/50 split across 2 unrelated repositories with zero mutations');
   else if (highEntropy) guards.push(`High entity entropy (${keys.length} repos, ${Math.round(domShare * 100)}% share < 45% floor)`);
   if (isShallow) guards.push('Single-turn read-only interaction');
 
@@ -283,6 +285,7 @@ export default function ZothAutoBotGodModeTool() {
   const [vaultOnline, setVaultOnline] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [forgingId, setForgingId] = useState('');
+  const [briefingId, setBriefingId] = useState('');
   const [actionMsg, setActionMsg] = useState('');
   const [cliTab, setCliTab] = useState('status');
 
@@ -309,16 +312,25 @@ export default function ZothAutoBotGodModeTool() {
     if (!mountedRef.current || ctl.signal.aborted) return;
     const isUp = Boolean(ovRes.ok && ovRes.data?.ok);
     setOnline(isUp);
-    if (ovRes.ok) {
+    if (isUp) {
       setOverview(ovRes.data);
+      setReplayMap({});
       const list = ovRes.data?.sessions || [];
       setSelectedId((prev) => (prev && list.some((x) => x.session_id === prev) ? prev : list[0]?.session_id || ''));
+      if (calRes.ok) setCalibration(calRes.data);
+      if (tlRes.ok) setTimeline(tlRes.data);
+      if (hoRes.ok && Array.isArray(hoRes.data?.handoffs)) setHandoffs(hoRes.data.handoffs);
+      if (alRes.ok && Array.isArray(alRes.data?.alerts)) setAlerts(alRes.data.alerts);
+      setVaultOnline(Boolean(hoRes.data?.vault_online ?? ovRes.data?.vault_online ?? ovRes.data?.summary?.vault_online));
+    } else {
+      setOverview(null);
+      setCalibration(null);
+      setTimeline(null);
+      setHandoffs([]);
+      setAlerts([]);
+      setReplayMap({});
+      setVaultOnline(false);
     }
-    if (calRes.ok) setCalibration(calRes.data);
-    if (tlRes.ok) setTimeline(tlRes.data);
-    if (hoRes.ok && Array.isArray(hoRes.data?.handoffs)) setHandoffs(hoRes.data.handoffs);
-    if (alRes.ok && Array.isArray(alRes.data?.alerts)) setAlerts(alRes.data.alerts);
-    setVaultOnline(Boolean(hoRes.data?.vault_online ?? ovRes.data?.vault_online ?? ovRes.data?.summary?.vault_online));
     setProbed(true);
     setLoading(false);
   }, []);
@@ -357,7 +369,7 @@ export default function ZothAutoBotGodModeTool() {
             error_count: Number(simCfg.errors),
             dwell_ticks: 2,
             is_subagent: Boolean(simCfg.isSubagent),
-            cross_agent_runtimes: simCfg.handoff ? ['agy', simCfg.runtime === 'agy' ? 'muse' : simCfg.runtime] : [],
+            cross_agent_runtimes: simCfg.handoff ? (simCfg.runtime === 'muse' ? ['agy', 'muse'] : [simCfg.runtime, 'muse']) : [],
           }),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -402,15 +414,18 @@ export default function ZothAutoBotGodModeTool() {
         const res = await fetch(`${BASE}/api/forge`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ session_id: sess.session_id }),
+          body: JSON.stringify({
+            session_id: sess.session_id,
+            action: sess.decision === 'EVOLVE_BOT' ? 'EVOLVE_BOT' : 'FORGE_BOT',
+          }),
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => null);
         if (!mountedRef.current) return;
         if (res.ok && data?.ok) {
           setActionMsg(`Synced '${data.bot?.name || sess.blueprint?.name || sess.session_id}' (${data.action || 'forged'}) to Zoth Bot OS.`);
           refresh();
         } else {
-          setActionMsg(data?.error || `Forge request failed (HTTP ${res.status}).`);
+          setActionMsg(data?.message || data?.error || `Forge request failed (HTTP ${res.status}).`);
         }
       } catch {
         if (mountedRef.current) setActionMsg('Could not reach local daemon :8192 for forge action.');
@@ -424,16 +439,47 @@ export default function ZothAutoBotGodModeTool() {
   const handleReplaySelected = useCallback(async (sess) => {
     if (!online || !sess?.session_id) return;
     const sid = sess.session_id;
+    if (replayMap[sid]) {
+      setReplayMap((prev) => {
+        const next = { ...prev };
+        delete next[sid];
+        return next;
+      });
+      return;
+    }
     setReplayingId(sid);
+    setActionMsg('');
     try {
       const res = await probeJson(`/api/replay/${encodeURIComponent(sid)}`, 3500);
-      if (mountedRef.current && res.ok && res.data?.ok) {
+      if (!mountedRef.current) return;
+      if (res.ok && res.data?.ok) {
         setReplayMap((prev) => ({ ...prev, [sid]: res.data }));
+      } else {
+        setActionMsg(`Replay failed for '${sid}': daemon returned unavailable.`);
       }
     } finally {
       if (mountedRef.current) setReplayingId('');
     }
-  }, [online]);
+  }, [online, replayMap]);
+
+  const handleCopyBrief = useCallback(async (sess) => {
+    if (!online || !sess?.session_id) return;
+    const sid = sess.session_id;
+    setBriefingId(sid);
+    setActionMsg('');
+    try {
+      const res = await probeJson(`/api/handoff-brief/${encodeURIComponent(sid)}?format=json`, 3500);
+      if (!mountedRef.current) return;
+      if (res.ok && res.data?.ok && res.data?.markdown) {
+        copy(res.data.markdown, 'brief');
+        setActionMsg(`Copied sanitized Context Handoff Brief (${res.data.urgency || 'NOMINAL'} · ${res.data.fill_pct ?? 0}% fill).`);
+      } else {
+        setActionMsg(`Context Handoff Brief unavailable for '${sid}'.`);
+      }
+    } finally {
+      if (mountedRef.current) setBriefingId('');
+    }
+  }, [online, copy]);
 
   const handleDownloadBlueprint = useCallback((sess) => {
     const bp = sess?.blueprint;
@@ -465,6 +511,8 @@ export default function ZothAutoBotGodModeTool() {
         return 'zoth-autobot doctor --table\nzoth-autobot benchmark --iterations 3';
       case 'scan':
         return 'zoth-autobot scan --table\nzoth-autobot scan --runtime muse --json';
+      case 'brief':
+        return 'zoth-autobot brief <session_id> --md\n# Ready-to-paste, secret-redacted Context Handoff Brief for fresh windows';
       case 'alerts':
         return 'zoth-autobot alerts --table\nzoth-autobot alerts --severity critical';
       case 'watch':
@@ -486,7 +534,7 @@ export default function ZothAutoBotGodModeTool() {
       case 'policy':
         return 'zoth-autobot policy copilot\n# Or hands-free auto-forge:\nzoth-autobot policy autonomous';
       case 'mcp':
-        return 'zoth-autobot mcp  # JSON-RPC 2.0 stdio MCP server (13 tools)';
+        return 'zoth-autobot mcp  # JSON-RPC 2.0 stdio MCP server (15 tools)';
       case 'systemd':
         return 'systemctl --user status zoth-autobot.service\nsystemctl --user restart zoth-autobot.service';
       default:
@@ -499,6 +547,10 @@ export default function ZothAutoBotGodModeTool() {
   const sessions = overview?.sessions || [];
   const selectedSess = sessions.find((x) => x.session_id === selectedId) || sessions[0] || null;
   const proofScenarios = calibration?.scenarios?.length ? calibration.scenarios : OFFLINE_PROOFS;
+
+  const rescueThresholdPct = Number(
+    timeline?.rescue_threshold_pct ?? Math.round(Number(overview?.policy?.pre_compaction_fill ?? 0.68) * 100),
+  );
 
   const sparkStreams = useMemo(() => {
     const rts = Array.isArray(timeline?.runtimes)
@@ -519,8 +571,8 @@ export default function ZothAutoBotGodModeTool() {
         : def.fallbackData;
       const pctNum = live?.max_fill_pct != null ? Math.round(live.max_fill_pct) : Math.round(pts[pts.length - 1]);
       const eta = live
-        ? (live.soonest_eta_min != null && live.soonest_eta_min > 0
-            ? `ETA ${live.soonest_eta_min}m`
+        ? (live.soonest_eta_min != null
+            ? (live.soonest_eta_min < 1 ? 'ETA <1m' : `ETA ${live.soonest_eta_min}m`)
             : live.status || 'IDLE')
         : 'PREVIEW';
       return {
@@ -529,10 +581,10 @@ export default function ZothAutoBotGodModeTool() {
         data: pts,
         value: pctNum,
         unit: '%',
-        threshold: 68,
+        threshold: rescueThresholdPct,
       };
     });
-  }, [timeline, overview]);
+  }, [timeline, overview, rescueThresholdPct]);
 
   const kpis = [
     {
@@ -552,10 +604,10 @@ export default function ZothAutoBotGodModeTool() {
     },
     {
       label: 'FLEET & SCAN',
-      value: online ? `${s.fleet_health_score ?? 100}/100` : 'v3.2.0',
+      value: online ? `${s.fleet_health_score ?? 100}/100` : 'v3.3.0',
       unit: online && mon.last_scan_ms != null
         ? `${mon.last_scan_ms}ms · ${Math.round((mon.cache_hit_ratio || 0) * 100)}% hit${mon.incremental_hits ? ` · ${mon.incremental_hits} incr` : ''}`
-        : '13 MCP Tools',
+        : '15 MCP Tools',
     },
   ];
 
@@ -583,6 +635,7 @@ export default function ZothAutoBotGodModeTool() {
                 key={p.id}
                 size="small"
                 variant={active ? 'contained' : 'outlined'}
+                aria-pressed={active}
                 onClick={() => setSimCfg({ ...p })}
                 sx={{
                   minHeight: 44,
@@ -706,6 +759,7 @@ export default function ZothAutoBotGodModeTool() {
         </Box>
 
         <Box
+          aria-live="polite"
           sx={{
             p: 1.5,
             borderRadius: 2,
@@ -766,7 +820,7 @@ export default function ZothAutoBotGodModeTool() {
         </Box>
       </SovereignCard>
 
-      <SovereignCard eyebrow="ZOTHOS CLI & 14-TOOL MCP STDIO" title="Governor Commands">
+      <SovereignCard eyebrow="ZOTHOS CLI & 15-TOOL MCP STDIO" title="Governor Commands">
         <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', mb: 1.5 }}>
           {CLI_TABS.map((id) => {
             const active = cliTab === id;
@@ -775,6 +829,7 @@ export default function ZothAutoBotGodModeTool() {
                 key={id}
                 size="small"
                 variant={active ? 'contained' : 'outlined'}
+                aria-pressed={active}
                 onClick={() => setCliTab(id)}
                 sx={{
                   minHeight: 44,
@@ -814,7 +869,7 @@ export default function ZothAutoBotGodModeTool() {
               value={st.value}
               unit={st.unit}
               threshold={st.threshold}
-              thresholdLabel="68% RESCUE"
+              thresholdLabel={`${Math.round(rescueThresholdPct)}% RESCUE`}
               accent={st.color}
               height={76}
             />
@@ -828,7 +883,7 @@ export default function ZothAutoBotGodModeTool() {
       >
         {loading && <LinearProgress sx={{ mb: 1.5 }} />}
         {actionMsg && (
-          <Typography sx={{ fontFamily: MONO, fontSize: '0.76rem', color: accent, mb: 1.25 }}>
+          <Typography role="status" aria-live="polite" sx={{ fontFamily: MONO, fontSize: '0.76rem', color: accent, mb: 1.25 }}>
             {actionMsg}
           </Typography>
         )}
@@ -842,6 +897,7 @@ export default function ZothAutoBotGodModeTool() {
                   key={sess.session_id}
                   role="button"
                   tabIndex={0}
+                  aria-pressed={isSel}
                   onClick={() => setSelectedId(sess.session_id)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
@@ -887,6 +943,12 @@ export default function ZothAutoBotGodModeTool() {
               );
             })}
 
+            {sessions.length > 6 && (
+              <Typography sx={{ fontFamily: MONO, fontSize: '0.7rem', color: 'text.secondary' }}>
+                Showing top 6 of {sessions.length} monitored windows — open Standalone Deck (:8192) for full search &amp; radar.
+              </Typography>
+            )}
+
             {selectedSess && (
               <Box
                 sx={{
@@ -929,15 +991,31 @@ export default function ZothAutoBotGodModeTool() {
                     </Button>
                   )}
                   {online && (
-                    <Button
-                      size="small"
-                      variant="outlined"
-                      disabled={replayingId === selectedSess.session_id}
-                      onClick={() => handleReplaySelected(selectedSess)}
-                      sx={{ minHeight: 44, fontFamily: MONO, fontSize: '0.72rem', textTransform: 'none' }}
-                    >
-                      {replayingId === selectedSess.session_id ? 'Replaying...' : '▶ Replay Trajectory'}
-                    </Button>
+                    <>
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        disabled={briefingId === selectedSess.session_id}
+                        onClick={() => handleCopyBrief(selectedSess)}
+                        sx={{ minHeight: 44, fontFamily: MONO, fontSize: '0.72rem', textTransform: 'none' }}
+                      >
+                        {briefingId === selectedSess.session_id ? 'Compiling Brief...' : copied === 'brief' ? 'Copied Brief' : '📋 Copy Handoff Brief'}
+                      </Button>
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        aria-expanded={Boolean(replayMap[selectedSess.session_id])}
+                        disabled={replayingId === selectedSess.session_id}
+                        onClick={() => handleReplaySelected(selectedSess)}
+                        sx={{ minHeight: 44, fontFamily: MONO, fontSize: '0.72rem', textTransform: 'none' }}
+                      >
+                        {replayingId === selectedSess.session_id
+                          ? 'Replaying...'
+                          : replayMap[selectedSess.session_id]
+                            ? '✕ Hide Replay'
+                            : '▶ Replay Trajectory'}
+                      </Button>
+                    </>
                   )}
                   {selectedSess.blueprint && (
                     <>
@@ -1021,6 +1099,11 @@ export default function ZothAutoBotGodModeTool() {
                 />
               </Box>
             ))}
+            {alerts.length > 5 && (
+              <Typography sx={{ fontFamily: MONO, fontSize: '0.7rem', color: 'text.secondary', mt: 0.4 }}>
+                Showing latest 5 of {alerts.length} buffered transition alerts.
+              </Typography>
+            )}
           </Box>
         </SovereignCard>
       )}
@@ -1111,8 +1194,8 @@ export default function ZothAutoBotGodModeTool() {
         id="zoth-autobot"
         category="SWARM & CORE · DAEMON :8192"
         title="Zoth AutoBot Governor"
-        subtitle="Context-window autonomous bot governor monitoring Antigravity (AGY), multi-profile Hermes & Meta Muse Code sessions with 134× incremental tail parsing, <8ms warm scans, 5-axis Shannon focus, rolling burn sparklines, trajectory replay, 5%–95% tipping-curve sweep, transition alerts SSE, Prometheus /metrics, backup/restore, CLI --table/watch, Chronicle Vault continuity, 9-scenario proofs, and 13 stdio MCP tools."
-        version={overview?.version || '3.2.0'}
+        subtitle="Context-window autonomous bot governor monitoring Antigravity (AGY), multi-profile Hermes & Meta Muse Code sessions with 134× incremental tail parsing, <8ms warm scans, 5-axis Shannon focus, rolling burn sparklines, 1-click sanitized Context Handoff Briefs, trajectory replay, 5%–95% tipping-curve sweep, transition alerts SSE, pinned-IP SSRF-safe signed webhooks & Tailscale peer fleet, Prometheus /metrics, backup/restore, CLI --table/watch/brief, Chronicle Vault continuity, 9-scenario proofs, and 15 stdio MCP tools."
+        version={overview?.version || '3.3.0'}
         variant="hex-lattice"
         accent={ACCENT_GOLD}
         metrics={kpis}

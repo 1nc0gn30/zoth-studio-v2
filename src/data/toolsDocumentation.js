@@ -139,7 +139,7 @@ export const toolsDocumentation = {
   'zoth-autobot': {
     whyUse: 'Monitors running Antigravity (AGY), Hermes Agent, and Meta Muse Code context windows in real time so dedicated project bots are forged or evolved at the exact equilibrium moment—never over-botting on Q&A noise or multi-repo sweeps, and never under-botting before context compaction.',
     problemSolved: 'AI sessions either spawn noisy duplicate bots for throwaway questions (over-botting) or hit sudden context compaction mid-sprint and lose hard-won architectural invariants and pitfalls (under-botting). Zoth AutoBot solves both with 5-axis Shannon focus, Schmitt-trigger hysteresis, cross-agent handoff detection, and Chronicle Vault continuity.',
-    architecture: 'Zero-dependency Python 3 local HTTP/SSE governor daemon (v3.2.0, 127.0.0.1:8192, zoth-autobot.service) with anchored O(N) + offset-based incremental JSONL parsing (~516–988ms cold / ~4.2–8.4ms warm / 0.35–0.63ms live append), multi-profile Hermes discovery (~/.hermes/profiles/*/state.db), os.scandir() Muse indexing, fcntl.flock atomic state & portable backup/restore, CSRF/CORS origin guards, 5-axis Schmitt-trigger hysteresis governor with chronological trajectory replay, 5%–95% sensitivity sweep, transition alert ring buffer & SSE push, SSRF-locked HMAC-SHA256 signed sovereign webhooks & optional notify-send alerts (notify.py), multi-host Tailscale/LAN sovereign peer fleet aggregation (peers.py, GET /api/peers, up to 8 nodes), live /api/analytics, Prometheus /metrics exposition, safe Git/manifest enricher, prompt-injection-sanitized 8-archetype synthesizer, Chronicle Vault (:8161) continuity enrichment, Zoth Bot OS (:8190) non-destructive bot sync, operational doctor/benchmark harness, global ZothOS CLI (--table, watch & peers), and 14-tool JSON-RPC 2.0 stdio MCP server.',
+    architecture: 'Zero-dependency Python 3 local HTTP/SSE governor daemon (v3.3.0, 127.0.0.1:8192, zoth-autobot.service) with 64-stripe-locked anchored O(N) + offset-based incremental JSONL parsing (~516–988ms cold / ~4.2–8.4ms warm / 0.35–0.63ms live append), multi-profile Hermes discovery (~/.hermes/profiles/*/state.db), os.scandir() Muse indexing, fcntl.flock atomic state & portable backup/restore, CSRF/CORS origin guards, 5-axis Schmitt-trigger hysteresis governor with 1-click secret-redacted Context Handoff Briefs (/api/handoff-brief/<id>), chronological trajectory replay, 5%–95% sensitivity sweep, transition alert ring buffer & SSE push, TOCTOU-free pinned-IP HMAC-SHA256 signed sovereign webhooks & optional notify-send alerts (notify.py), multi-host Tailscale/LAN sovereign peer fleet aggregation (peers.py, GET /api/peers, up to 8 nodes), live /api/analytics, Prometheus /metrics exposition, safe Git/manifest enricher, prompt-injection-sanitized 8-archetype synthesizer, Chronicle Vault (:8161) continuity enrichment, Zoth Bot OS (:8190) non-destructive bot sync, operational doctor/benchmark harness, global ZothOS CLI (--table, watch, brief & peers), and 15-tool JSON-RPC 2.0 stdio MCP server.',
     aiAgentProtocol: {
       mcpTool: 'autobot_scan_windows',
       description: 'Monitor live AGY, multi-profile Hermes, and Meta Muse Code context windows, inspect compaction burn timelines, stream transition alerts, replay step-by-step Schmitt-trigger trajectories & tipping curves, detect cross-agent handoffs, run non-destructive What-If simulations & operational doctor checks, evaluate the 9-scenario Over-Bot/Under-Bot proof suite, audit fleet hygiene, and forge/evolve bots into Zoth Bot OS (:8190).',
@@ -164,8 +164,9 @@ export const toolsDocumentation = {
               'autobot_replay_trajectory',
               'autobot_alerts',
               'autobot_peer_fleet',
+              'autobot_handoff_brief',
             ],
-            description: 'One of the 14 JSON-RPC 2.0 stdio MCP tools exposed by zoth-autobot mcp',
+            description: 'One of the 15 JSON-RPC 2.0 stdio MCP tools exposed by zoth-autobot mcp',
           },
           runtime: { type: 'string', enum: ['all', 'agy', 'hermes', 'muse'], default: 'all', description: 'Optional agent runtime filter' },
           session_id: { type: 'string', description: 'Target session id for verdict, replay, forge/evolve, or continuity inspection' },
@@ -188,6 +189,7 @@ export const toolsDocumentation = {
       'zoth-autobot watch --interval 3',
       'zoth-autobot timeline --table && zoth-autobot handoffs',
       'zoth-autobot replay <session_id>',
+      'zoth-autobot brief <session_id> --md',
       'zoth-autobot sweep --prompt "Build Unity OpenXR VR haptics in ~/NullAITech/emberfall-vr" --runtime muse --turns 5 --mutations 5',
       'zoth-autobot backup --out autobot-state.json && zoth-autobot metrics',
       'zoth-autobot calibration && zoth-autobot audit',
@@ -195,10 +197,10 @@ export const toolsDocumentation = {
       '# Open standalone workstation at http://127.0.0.1:8192 or Studio route /tools/zoth-autobot',
     ],
     features: [
-      '01 · Live Agent Radar (:8192): Cached + incremental AGY, multi-profile Hermes & Meta Muse Code gauges, search/sort bar (/ shortcut), rolling burn sparklines, chronological ▶ Replay drawer, ⚗ Lab handoff, and live SSE transition alert toasts',
+      '01 · Live Agent Radar (:8192): Cached + incremental AGY, multi-profile Hermes & Meta Muse Code gauges, search/sort bar (/ shortcut), rolling burn sparklines, 1-click 📋 Brief handoff generator, chronological ▶ Replay drawer, ⚗ Lab handoff, and live SSE transition alert toasts',
       '02 · Calibration Lab, Simulator & Tipping Curve: 9-scenario deterministic Over-Bot/Under-Bot proof suite plus interactive What-If simulator & 5%–95% sensitivity tipping-curve SVG (live + 100% offline browser preview)',
-      '03 · Fleet Hygiene & 8-Archetype Synthesizer: Duplicate detection, remote-memory-preserving bot consolidation, Git/manifest enrichment, secret redaction, and indirect prompt-injection fencing',
-      '04 · Policy Presets, Backup/Restore, Prometheus /metrics & 13 MCP Tools: 1-click Strict/Balanced/Proactive presets, portable JSON backup/restore, inline entity snooze, CSV/JSON filtered ledger, 9-point System Doctor, CLI --table/watch, and 13 JSON-RPC 2.0 MCP tools',
+      '03 · Fleet Hygiene, Peer Federation & 8-Archetype Synthesizer: Duplicate detection, remote-memory-preserving bot consolidation, Tailscale/LAN peer fleet aggregator, Git/manifest enrichment, secret redaction, and indirect prompt-injection fencing',
+      '04 · Policy Presets, Backup/Restore, Prometheus /metrics & 15 MCP Tools: 1-click Strict/Balanced/Proactive presets, portable JSON backup/restore, inline entity snooze, CSV/JSON filtered ledger, 9-point System Doctor, CLI --table/watch/brief, and 15 JSON-RPC 2.0 MCP tools',
     ],
   },
   'zoth-bot-os': {
