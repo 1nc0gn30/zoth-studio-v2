@@ -549,7 +549,7 @@ export default function ZothAutoBotGodModeTool() {
     },
     {
       label: 'FLEET & SCAN',
-      value: online ? `${s.fleet_health_score ?? 100}/100` : 'v3.1.0',
+      value: online ? `${s.fleet_health_score ?? 100}/100` : 'v3.2.0',
       unit: online && mon.last_scan_ms != null
         ? `${mon.last_scan_ms}ms · ${Math.round((mon.cache_hit_ratio || 0) * 100)}% hit${mon.incremental_hits ? ` · ${mon.incremental_hits} incr` : ''}`
         : '13 MCP Tools',
@@ -1109,7 +1109,7 @@ export default function ZothAutoBotGodModeTool() {
         category="SWARM & CORE · DAEMON :8192"
         title="Zoth AutoBot Governor"
         subtitle="Context-window autonomous bot governor monitoring Antigravity (AGY), multi-profile Hermes & Meta Muse Code sessions with 134× incremental tail parsing, <8ms warm scans, 5-axis Shannon focus, rolling burn sparklines, trajectory replay, 5%–95% tipping-curve sweep, transition alerts SSE, Prometheus /metrics, backup/restore, CLI --table/watch, Chronicle Vault continuity, 9-scenario proofs, and 13 stdio MCP tools."
-        version={overview?.version || '3.1.0'}
+        version={overview?.version || '3.2.0'}
         variant="hex-lattice"
         accent={ACCENT_GOLD}
         metrics={kpis}
