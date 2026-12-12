@@ -277,6 +277,9 @@ export default function ZothAutoBotGodModeTool() {
   const [calibration, setCalibration] = useState(null);
   const [timeline, setTimeline] = useState(null);
   const [handoffs, setHandoffs] = useState([]);
+  const [alerts, setAlerts] = useState([]);
+  const [replayMap, setReplayMap] = useState({});
+  const [replayingId, setReplayingId] = useState('');
   const [vaultOnline, setVaultOnline] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [forgingId, setForgingId] = useState('');
@@ -296,11 +299,12 @@ export default function ZothAutoBotGodModeTool() {
     const ctl = new AbortController();
     probeCtlRef.current = ctl;
     setLoading(true);
-    const [ovRes, calRes, tlRes, hoRes] = await Promise.all([
+    const [ovRes, calRes, tlRes, hoRes, alRes] = await Promise.all([
       probeJson('/api/overview', 3000, ctl.signal),
       probeJson('/api/calibration', 3000, ctl.signal),
       probeJson('/api/timeline', 3000, ctl.signal),
       probeJson('/api/handoffs', 3000, ctl.signal),
+      probeJson('/api/alerts?limit=12', 3000, ctl.signal),
     ]);
     if (!mountedRef.current || ctl.signal.aborted) return;
     const isUp = Boolean(ovRes.ok && ovRes.data?.ok);
@@ -313,6 +317,7 @@ export default function ZothAutoBotGodModeTool() {
     if (calRes.ok) setCalibration(calRes.data);
     if (tlRes.ok) setTimeline(tlRes.data);
     if (hoRes.ok && Array.isArray(hoRes.data?.handoffs)) setHandoffs(hoRes.data.handoffs);
+    if (alRes.ok && Array.isArray(alRes.data?.alerts)) setAlerts(alRes.data.alerts);
     setVaultOnline(Boolean(hoRes.data?.vault_online ?? ovRes.data?.vault_online ?? ovRes.data?.summary?.vault_online));
     setProbed(true);
     setLoading(false);
@@ -414,6 +419,20 @@ export default function ZothAutoBotGodModeTool() {
     },
     [online, refresh],
   );
+
+  const handleReplaySelected = useCallback(async (sess) => {
+    if (!online || !sess?.session_id) return;
+    const sid = sess.session_id;
+    setReplayingId(sid);
+    try {
+      const res = await probeJson(`/api/replay/${encodeURIComponent(sid)}`, 3500);
+      if (mountedRef.current && res.ok && res.data?.ok) {
+        setReplayMap((prev) => ({ ...prev, [sid]: res.data }));
+      }
+    } finally {
+      if (mountedRef.current) setReplayingId('');
+    }
+  }, [online]);
 
   const handleDownloadBlueprint = useCallback((sess) => {
     const bp = sess?.blueprint;
@@ -530,7 +549,7 @@ export default function ZothAutoBotGodModeTool() {
     },
     {
       label: 'FLEET & SCAN',
-      value: online ? `${s.fleet_health_score ?? 100}/100` : 'v2.9.0',
+      value: online ? `${s.fleet_health_score ?? 100}/100` : 'v3.0.0',
       unit: online && mon.last_scan_ms != null
         ? `${mon.last_scan_ms}ms · ${Math.round((mon.cache_hit_ratio || 0) * 100)}% hit${mon.incremental_hits ? ` · ${mon.incremental_hits} incr` : ''}`
         : '13 MCP Tools',
@@ -906,6 +925,17 @@ export default function ZothAutoBotGodModeTool() {
                           : 'Forge Dedicated Bot'}
                     </Button>
                   )}
+                  {online && (
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      disabled={replayingId === selectedSess.session_id}
+                      onClick={() => handleReplaySelected(selectedSess)}
+                      sx={{ minHeight: 44, fontFamily: MONO, fontSize: '0.72rem', textTransform: 'none' }}
+                    >
+                      {replayingId === selectedSess.session_id ? 'Replaying...' : '▶ Replay Trajectory'}
+                    </Button>
+                  )}
                   {selectedSess.blueprint && (
                     <>
                       <Button
@@ -928,6 +958,31 @@ export default function ZothAutoBotGodModeTool() {
                     </>
                   )}
                 </Box>
+                {replayMap[selectedSess.session_id]?.timeline?.length > 0 && (
+                  <Box sx={{ mt: 1.25, pt: 1, borderTop: `1px solid ${rgba(accent, 0.2)}` }}>
+                    <Typography sx={{ fontFamily: MONO, fontSize: '0.68rem', color: accent, mb: 0.6 }}>
+                      REPLAY ({replayMap[selectedSess.session_id].total_steps} STEPS)
+                      {replayMap[selectedSess.session_id].tipping_point
+                        ? ` · TIPPING @ ${replayMap[selectedSess.session_id].tipping_point.fill_pct}% FILL`
+                        : ' · HELD THROUGHOUT'}
+                    </Typography>
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.6 }}>
+                      {replayMap[selectedSess.session_id].timeline.slice(-10).map((pt) => (
+                        <Chip
+                          key={`${pt.idx}-${pt.step}`}
+                          size="small"
+                          label={`S${pt.step} ${Math.round(pt.fill_pct)}% ${pt.decision === 'FORGE_BOT' ? 'FORGE' : pt.decision === 'INCUBATING' ? 'INC' : 'HOLD'}${pt.compacted ? ' ✂C' : ''}`}
+                          sx={{
+                            fontFamily: MONO,
+                            fontSize: '0.66rem',
+                            bgcolor: pt.decision === 'FORGE_BOT' ? rgba(accent, 0.18) : 'transparent',
+                            border: `1px solid ${rgba(accent, pt.decision === 'FORGE_BOT' ? 0.45 : 0.22)}`,
+                          }}
+                        />
+                      ))}
+                    </Box>
+                  </Box>
+                )}
               </Box>
             )}
           </Box>
@@ -937,6 +992,35 @@ export default function ZothAutoBotGodModeTool() {
           </Typography>
         )}
       </SovereignCard>
+
+      {alerts.length > 0 && (
+        <SovereignCard eyebrow="REAL-TIME EQUILIBRIUM TRANSITIONS · /API/ALERTS" title={`Transition Alerts (${alerts.length})`}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.8 }}>
+            {alerts.slice(0, 5).map((al) => (
+              <Box
+                key={al.id}
+                sx={{
+                  p: 1,
+                  borderRadius: 1.5,
+                  border: `1px solid ${rgba(al.severity === 'critical' ? '#F87171' : accent, 0.35)}`,
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 1,
+                  flexWrap: 'wrap',
+                }}
+              >
+                <Typography sx={{ fontFamily: MONO, fontSize: '0.73rem' }}>{al.message}</Typography>
+                <Chip
+                  label={String(al.severity || 'high').toUpperCase()}
+                  size="small"
+                  sx={{ fontFamily: MONO, fontSize: '0.66rem', fontWeight: 700 }}
+                />
+              </Box>
+            ))}
+          </Box>
+        </SovereignCard>
+      )}
 
       <SovereignCard eyebrow="CROSS-AGENT CONTINUITY · CHRONICLE VAULT (:8161)" title="Cross-Agent Handoffs">
         {handoffs.length > 0 ? (
@@ -1025,7 +1109,7 @@ export default function ZothAutoBotGodModeTool() {
         category="SWARM & CORE · DAEMON :8192"
         title="Zoth AutoBot Governor"
         subtitle="Context-window autonomous bot governor monitoring Antigravity (AGY), multi-profile Hermes & Meta Muse Code sessions with 134× incremental tail parsing, <8ms warm scans, 5-axis Shannon focus, rolling burn sparklines, trajectory replay, 5%–95% tipping-curve sweep, transition alerts SSE, Prometheus /metrics, backup/restore, CLI --table/watch, Chronicle Vault continuity, 9-scenario proofs, and 13 stdio MCP tools."
-        version={overview?.version || '2.9.0'}
+        version={overview?.version || '3.0.0'}
         variant="hex-lattice"
         accent={ACCENT_GOLD}
         metrics={kpis}

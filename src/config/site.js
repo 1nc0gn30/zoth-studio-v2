@@ -855,7 +855,7 @@ export function generateSchemaGraph(path = '/') {
           'mainEntity': [
             {
               '@type': 'Question',
-              'name': 'Which AI agent runtimes does Zoth AutoBot v2.9.0 monitor?',
+              'name': 'Which AI agent runtimes does Zoth AutoBot v3.0.0 monitor?',
               'acceptedAnswer': {
                 '@type': 'Answer',
                 'text': 'Zoth AutoBot monitors Antigravity (AGY) JSONL transcripts, Hermes Agent SQLite state databases, and Meta Muse Code sessions locally on 127.0.0.1:8192 with cached ~2ms warm scans, rolling compaction burn sparklines, and cross-agent handoff detection.'
