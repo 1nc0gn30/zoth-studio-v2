@@ -83,9 +83,9 @@ const TUTORIAL_STEPS = [
       'In Copilot or Autonomous mode, forged bots sync non-destructively to Zoth Bot OS (:8190) and inherit recurring friction guardrails and unfinished loops from Chronicle Vault (:8161).',
   },
   {
-    title: 'Wire 10 Stdio MCP Tools Into Any Agent',
+    title: 'Wire 12 Stdio MCP Tools Into Any Agent',
     description:
-      'Connect zoth-autobot mcp over JSON-RPC 2.0 stdio to query live verdicts, timelines, cross-agent handoffs, What-If simulations, and fleet hygiene audits directly from AGY, Hermes, or Muse.',
+      'Connect zoth-autobot mcp over JSON-RPC 2.0 stdio to query live verdicts, multi-profile Hermes scans, step-by-step trajectory replays, 5%–95% tipping-curve sweeps, operational doctor diagnostics, and fleet hygiene audits from AGY, Hermes, or Muse.',
   },
 ];
 
@@ -164,7 +164,7 @@ const SIM_PRESETS = [
   },
 ];
 
-const CLI_TABS = ['status', 'scan', 'timeline', 'handoffs', 'simulate', 'proof', 'policy', 'mcp', 'systemd'];
+const CLI_TABS = ['status', 'doctor', 'scan', 'replay', 'sweep', 'timeline', 'handoffs', 'simulate', 'proof', 'policy', 'mcp', 'systemd'];
 
 function evaluateOfflineSimulation(cfg) {
   const prompt = String(cfg.prompt || '');
@@ -439,8 +439,14 @@ export default function ZothAutoBotGodModeTool() {
 
   const cliSnippet = useMemo(() => {
     switch (cliTab) {
+      case 'doctor':
+        return 'zoth-autobot doctor\nzoth-autobot benchmark --iterations 3';
       case 'scan':
         return 'zoth-autobot scan --runtime all\nzoth-autobot scan --runtime muse --json';
+      case 'replay':
+        return 'zoth-autobot replay <session_id>\n# Step-by-step Schmitt-Trigger checkpoints & exact tipping point';
+      case 'sweep':
+        return 'zoth-autobot sweep --prompt "Build Unity OpenXR haptics in ~/NullAITech/emberfall-vr" \\\n  --runtime muse --turns 5 --mutations 5 --errors 2';
       case 'timeline':
         return 'zoth-autobot timeline\nzoth-autobot timeline --json';
       case 'handoffs':
@@ -452,7 +458,7 @@ export default function ZothAutoBotGodModeTool() {
       case 'policy':
         return 'zoth-autobot policy copilot\n# Or hands-free auto-forge:\nzoth-autobot policy autonomous';
       case 'mcp':
-        return 'zoth-autobot mcp  # JSON-RPC 2.0 stdio MCP server (10 tools)';
+        return 'zoth-autobot mcp  # JSON-RPC 2.0 stdio MCP server (12 tools)';
       case 'systemd':
         return 'systemctl --user status zoth-autobot.service\nsystemctl --user restart zoth-autobot.service';
       default:
@@ -518,8 +524,10 @@ export default function ZothAutoBotGodModeTool() {
     },
     {
       label: 'FLEET & SCAN',
-      value: online ? `${s.fleet_health_score ?? 100}/100` : 'v2.4.0',
-      unit: online && mon.last_scan_ms != null ? `${mon.last_scan_ms}ms · ${Math.round((mon.cache_hit_ratio || 0) * 100)}% hit` : '10 MCP Tools',
+      value: online ? `${s.fleet_health_score ?? 100}/100` : 'v2.6.0',
+      unit: online && mon.last_scan_ms != null
+        ? `${mon.last_scan_ms}ms · ${Math.round((mon.cache_hit_ratio || 0) * 100)}% hit${mon.incremental_hits ? ` · ${mon.incremental_hits} incr` : ''}`
+        : '12 MCP Tools',
     },
   ];
 
@@ -1010,8 +1018,8 @@ export default function ZothAutoBotGodModeTool() {
         id="zoth-autobot"
         category="SWARM & CORE · DAEMON :8192"
         title="Zoth AutoBot Governor"
-        subtitle="Context-window autonomous bot governor monitoring Antigravity (AGY), Hermes & Meta Muse Code sessions with 5-axis Shannon focus, rolling compaction burn sparklines, cross-agent handoffs, Chronicle Vault continuity, Schmitt-trigger hysteresis, live What-If simulator, 9-scenario proofs, and 10 stdio MCP tools."
-        version={overview?.version || '2.4.0'}
+        subtitle="Context-window autonomous bot governor monitoring Antigravity (AGY), multi-profile Hermes & Meta Muse Code sessions with 134× incremental tail parsing, 5-axis Shannon focus, rolling compaction burn sparklines, trajectory replay, 5%–95% tipping-curve sweep, Chronicle Vault continuity, operational doctor/benchmark, 9-scenario proofs, and 12 stdio MCP tools."
+        version={overview?.version || '2.6.0'}
         variant="hex-lattice"
         accent={ACCENT_GOLD}
         metrics={kpis}
