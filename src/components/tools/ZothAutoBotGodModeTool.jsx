@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import {
   Box,
   Typography,
   Chip,
   Button,
+  Collapse,
   LinearProgress,
   Slider,
   TextField,
@@ -20,6 +22,10 @@ import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import DownloadIcon from '@mui/icons-material/Download';
 import BoltIcon from '@mui/icons-material/Bolt';
+import MovieFilterIcon from '@mui/icons-material/MovieFilter';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import {
   SovereignWorkstationShell,
   SovereignCard,
@@ -37,6 +43,33 @@ import { isLocalRuntime } from '../../utils/sovereignRuntime';
 
 const BASE = 'http://127.0.0.1:8192';
 const ACCENT_GOLD = '#D4AF37';
+
+const SHOWREEL_CLIPS = [
+  {
+    id: 'showreel',
+    label: '15s Launch Showreel',
+    meta: '15.0s · 60fps · -14 LUFS',
+    src: '/media/autobot/zoth-autobot-showreel.mp4',
+    poster: '/media/autobot/zoth-autobot-showreel-poster.png',
+    caption: '60fps architecture showreel with procedural -14 LUFS audio covering 5-axis equilibrium, Bot Fleet Studio, Auto-Router, and 18 stdio MCP tools.',
+  },
+  {
+    id: 'fleet-studio',
+    label: 'Bot Fleet Studio (10.7s)',
+    meta: '10.7s · Live UI',
+    src: '/media/autobot/demo-fleet-studio.mp4',
+    poster: '/media/autobot/shot-fleet-studio-dark.png',
+    caption: 'Live workstation capture of Bot Fleet Studio managing 76 synced bots, specialist dossiers, and 100/100 fleet health.',
+  },
+  {
+    id: 'radar-lab',
+    label: 'Radar, Ivory & 9/9 Lab (9.8s)',
+    meta: '9.8s · Live UI',
+    src: '/media/autobot/demo-live-radar-lab.mp4',
+    poster: '/media/autobot/shot-lab-simulator.png',
+    caption: 'Live capture of 3-runtime context radar (AGY · Hermes · Muse), Editorial Ivory Light mode, What-If simulator, and 9/9 deterministic proofs.',
+  },
+];
 
 const GOVERNOR_AXES = [
   {
@@ -83,9 +116,9 @@ const TUTORIAL_STEPS = [
       'In Copilot or Autonomous mode, forged bots sync non-destructively to Zoth Bot OS (:8190) and inherit recurring friction guardrails and unfinished loops from Chronicle Vault (:8161).',
   },
   {
-    title: 'Wire 15 Stdio MCP Tools, Handoff Briefs, Peer Fleet & CLI --table/watch',
+    title: 'Wire 18 Stdio MCP Tools, Bot Fleet Studio, Auto-Router & Backfill',
     description:
-      'Connect zoth-autobot mcp over JSON-RPC 2.0 stdio for verdicts, sanitized Context Handoff Briefs, transition alerts, peer fleet aggregation, trajectory replays, 5%–95% tipping-curve sweeps, and doctor checks; scrape /metrics for Prometheus or run zoth-autobot watch in any terminal.',
+      'Connect zoth-autobot mcp over JSON-RPC 2.0 stdio for verdicts, Bot Fleet Studio (autobot_bot_studio), prompt Auto-Router (autobot_route_bot), Full-History Corpus Backfill (autobot_backfill_corpus), sanitized Context Handoff Briefs, transition alerts, peer fleet aggregation, trajectory replays, and doctor checks.',
   },
 ];
 
@@ -164,7 +197,7 @@ const SIM_PRESETS = [
   },
 ];
 
-const CLI_TABS = ['status', 'doctor', 'scan', 'brief', 'alerts', 'watch', 'replay', 'sweep', 'backup', 'timeline', 'handoffs', 'simulate', 'proof', 'policy', 'mcp', 'systemd'];
+const CLI_TABS = ['status', 'route', 'studio', 'backfill', 'doctor', 'scan', 'brief', 'alerts', 'watch', 'replay', 'sweep', 'backup', 'timeline', 'handoffs', 'simulate', 'proof', 'policy', 'mcp', 'systemd'];
 
 function evaluateOfflineSimulation(cfg) {
   const prompt = String(cfg.prompt || '');
@@ -267,9 +300,14 @@ async function probeJson(path, timeoutMs = 2600, signal) {
 
 export default function ZothAutoBotGodModeTool() {
   const theme = useTheme();
+  const navigate = useNavigate();
   const isDark = theme.palette.mode === 'dark';
   const accent = resolveModeAccent(ACCENT_GOLD, isDark);
   const { copied, copy } = useCopy();
+
+  const [reelOpen, setReelOpen] = useState(true);
+  const [activeClipId, setActiveClipId] = useState(SHOWREEL_CLIPS[0].id);
+  const activeClip = SHOWREEL_CLIPS.find((c) => c.id === activeClipId) || SHOWREEL_CLIPS[0];
 
   const [localEnv] = useState(() => isLocalRuntime());
   const [online, setOnline] = useState(false);
@@ -507,6 +545,12 @@ export default function ZothAutoBotGodModeTool() {
 
   const cliSnippet = useMemo(() => {
     switch (cliTab) {
+      case 'route':
+        return 'zoth-autobot route "Harden JWT verifier in ~/NullAITech/zoth-studio-v2"\n# Auto-Router scores repo family gravity, stack tags & active bots';
+      case 'studio':
+        return 'zoth-autobot studio --list\nzoth-autobot studio --inspect <bot_id>  # Bot Fleet Studio dossier';
+      case 'backfill':
+        return 'zoth-autobot backfill --dry-run\n# Full-History Corpus Backfill across AGY, Hermes & Meta Muse Code';
       case 'doctor':
         return 'zoth-autobot doctor --table\nzoth-autobot benchmark --iterations 3';
       case 'scan':
@@ -534,7 +578,7 @@ export default function ZothAutoBotGodModeTool() {
       case 'policy':
         return 'zoth-autobot policy copilot\n# Or hands-free auto-forge:\nzoth-autobot policy autonomous';
       case 'mcp':
-        return 'zoth-autobot mcp  # JSON-RPC 2.0 stdio MCP server (15 tools)';
+        return 'zoth-autobot mcp  # JSON-RPC 2.0 stdio MCP server (18 tools)';
       case 'systemd':
         return 'systemctl --user status zoth-autobot.service\nsystemctl --user restart zoth-autobot.service';
       default:
@@ -604,10 +648,10 @@ export default function ZothAutoBotGodModeTool() {
     },
     {
       label: 'FLEET & SCAN',
-      value: online ? `${s.fleet_health_score ?? 100}/100` : 'v3.3.0',
+      value: online ? `${s.fleet_health_score ?? 100}/100` : 'v4.2.0',
       unit: online && mon.last_scan_ms != null
         ? `${mon.last_scan_ms}ms · ${Math.round((mon.cache_hit_ratio || 0) * 100)}% hit${mon.incremental_hits ? ` · ${mon.incremental_hits} incr` : ''}`
-        : '15 MCP Tools',
+        : '18 MCP Tools · 76 Bots',
     },
   ];
 
@@ -616,6 +660,7 @@ export default function ZothAutoBotGodModeTool() {
     : 'LOCAL DAEMON :8192 · BROWSER SIM READY';
 
   const actions = [
+    { label: 'Showcase ↗', icon: <MovieFilterIcon fontSize="small" />, onClick: () => navigate('/autobot') },
     { label: 'Re-Probe :8192', icon: <RefreshIcon fontSize="small" />, onClick: refresh, disabled: loading },
     { label: 'Open Standalone Deck', icon: <OpenInNewIcon fontSize="small" />, href: BASE, target: '_blank' },
     { label: 'GitHub Repo', icon: <GitHubIcon fontSize="small" />, href: 'https://github.com/1nc0gn30/zoth-autobot', target: '_blank' },
@@ -820,7 +865,7 @@ export default function ZothAutoBotGodModeTool() {
         </Box>
       </SovereignCard>
 
-      <SovereignCard eyebrow="ZOTHOS CLI & 15-TOOL MCP STDIO" title="Governor Commands">
+      <SovereignCard eyebrow="ZOTHOS CLI & 18-TOOL MCP STDIO" title="Governor Commands">
         <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', mb: 1.5 }}>
           {CLI_TABS.map((id) => {
             const active = cliTab === id;
@@ -856,6 +901,100 @@ export default function ZothAutoBotGodModeTool() {
 
   const rightPane = (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <SovereignCard
+        eyebrow="v4.2.0 MOTION SHOWREEL & LIVE CAPTURES"
+        title="Showreel & Live Walkthroughs"
+        right={
+          <Button
+            size="small"
+            variant="outlined"
+            aria-expanded={reelOpen}
+            onClick={() => setReelOpen((v) => !v)}
+            endIcon={reelOpen ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
+            sx={{
+              minHeight: 44,
+              px: 1.4,
+              fontFamily: MONO,
+              fontSize: '0.7rem',
+              fontWeight: 700,
+              textTransform: 'none',
+              color: accent,
+              borderColor: rgba(accent, 0.35),
+            }}
+          >
+            {reelOpen ? 'Hide Deck' : 'Show Deck'}
+          </Button>
+        }
+      >
+        <Collapse in={reelOpen} unmountOnExit={false}>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mb: 1.5 }}>
+            {SHOWREEL_CLIPS.map((clip) => {
+              const active = clip.id === activeClip.id;
+              return (
+                <Button
+                  key={clip.id}
+                  size="small"
+                  variant={active ? 'contained' : 'outlined'}
+                  aria-pressed={active}
+                  onClick={() => setActiveClipId(clip.id)}
+                  startIcon={active ? <PlayArrowIcon sx={{ fontSize: 15 }} /> : <MovieFilterIcon sx={{ fontSize: 14 }} />}
+                  sx={{
+                    minHeight: 44,
+                    px: 1.35,
+                    fontFamily: MONO,
+                    fontSize: '0.71rem',
+                    fontWeight: 700,
+                    textTransform: 'none',
+                    ...(active
+                      ? { bgcolor: isDark ? ACCENT_GOLD : '#101828', color: isDark ? '#08080B' : '#FFFFFF' }
+                      : { color: isDark ? '#EDEFF2' : '#101828', borderColor: rgba(accent, 0.35) }),
+                  }}
+                >
+                  {clip.label}
+                </Button>
+              );
+            })}
+          </Box>
+          <Box
+            sx={{
+              borderRadius: 1.75,
+              overflow: 'hidden',
+              border: `1px solid ${rgba(accent, 0.3)}`,
+              bgcolor: '#08080B',
+              mb: 1.25,
+            }}
+          >
+            <Box
+              component="video"
+              key={activeClip.id}
+              controls
+              playsInline
+              preload="metadata"
+              poster={activeClip.poster}
+              sx={{ width: '100%', display: 'block', aspectRatio: '16/9', bgcolor: '#08080B' }}
+            >
+              <source src={activeClip.src} type="video/mp4" />
+            </Box>
+          </Box>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+            <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.79rem', flex: '1 1 260px' }}>
+              <Box component="span" sx={{ fontFamily: MONO, fontWeight: 700, color: accent, mr: 0.75 }}>
+                {activeClip.meta}
+              </Box>
+              {activeClip.caption}
+            </Typography>
+            <Button
+              size="small"
+              component={RouterLink}
+              to="/autobot"
+              sx={{ minHeight: 44, fontFamily: MONO, fontSize: '0.72rem', fontWeight: 700, color: accent, textTransform: 'none' }}
+            >
+              Full /autobot Showcase ↗
+            </Button>
+          </Box>
+        </Collapse>
+      </SovereignCard>
+
       <SovereignCard
         eyebrow="COMPACTION HORIZON TIMELINE · ROLLING BURN RATE"
         title="AGY, Hermes & Meta Muse Code Burn Sparklines"
@@ -1194,8 +1333,8 @@ export default function ZothAutoBotGodModeTool() {
         id="zoth-autobot"
         category="SWARM & CORE · DAEMON :8192"
         title="Zoth AutoBot Governor"
-        subtitle="Context-window autonomous bot governor monitoring Antigravity (AGY), multi-profile Hermes & Meta Muse Code sessions with 134× incremental tail parsing, <8ms warm scans, 5-axis Shannon focus, rolling burn sparklines, 1-click sanitized Context Handoff Briefs, trajectory replay, 5%–95% tipping-curve sweep, transition alerts SSE, pinned-IP SSRF-safe signed webhooks & Tailscale peer fleet, Prometheus /metrics, backup/restore, CLI --table/watch/brief, Chronicle Vault continuity, 9-scenario proofs, and 15 stdio MCP tools."
-        version={overview?.version || '3.3.0'}
+        subtitle="Context-window autonomous bot governor (v4.2.0) monitoring Antigravity (AGY), multi-profile Hermes & Meta Muse Code sessions with 134× incremental tail parsing, <8ms warm scans, 5-axis Shannon focus, Bot Fleet Studio (76 synced bots, 100/100 fleet health), Auto-Router, Full-History Corpus Backfill, 1-click sanitized Context Handoff Briefs, trajectory replay, 5%–95% tipping-curve sweep, transition alerts SSE, Chronicle Vault continuity, 9/9 deterministic proofs, and 18 stdio MCP tools."
+        version={overview?.version || '4.2.0'}
         variant="hex-lattice"
         accent={ACCENT_GOLD}
         metrics={kpis}

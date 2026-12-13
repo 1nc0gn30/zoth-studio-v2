@@ -31,6 +31,7 @@ export const ACCENTS_LIGHT = {
 // Ordered: first match wins. `match` is tested against location.pathname.
 const ROUTES = [
   { match: /^\/$/, clip: 'home', label: 'Zoth Studio', kicker: 'Local-First AI Systems & Repositories', accent: 'gold', brailleShape: 'astrolabe' },
+  { match: /^\/autobot\/?$/, clip: 'swarm', label: 'Zoth AutoBot v4.2.0', kicker: 'Context Governor · Bot Studio · :8192', accent: 'gold', brailleShape: 'quorum' },
   { match: /^\/arsenal\/?$/, clip: 'arsenal', label: 'The Sovereign Arsenal', kicker: `${microTools.length} Standalone Repositories · CLI & Daemons`, accent: 'gold', brailleShape: 'grid' },
   { match: /^\/vaelor\/?$/, clip: 'consensus', label: 'Vaelor L1 Network', kicker: 'PoUW DAG Architecture · :8140', accent: 'gold', brailleShape: 'dag' },
   { match: /^\/adytum\/docs\/?$/, clip: 'adytum', label: 'Adytum · Docs', kicker: 'Autonomous Loop Specification', accent: 'gold', brailleShape: 'astrolabe' },

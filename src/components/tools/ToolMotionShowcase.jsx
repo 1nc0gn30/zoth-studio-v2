@@ -51,6 +51,18 @@ function prog(t, start, end) {
 
 // Per-tool motion metadata that overrides the category defaults.
 export const TOOL_MOTION_OVERRIDES = {
+  'zoth-autobot': {
+    accent: '#D4AF37',
+    secondary: '#34D399',
+    archetype: 'swarm',
+    anchorName: '5-Axis Equilibrium Governor & Bot Fleet Studio Lattice',
+    formula: 'V = 0.34·G(H_shannon) + 0.30·D + 0.21·W(fill ≥ 68%) + 0.15·F · 18 Stdio MCP Tools',
+    badge: 'ZOTH AUTOBOT v4.2.0',
+    clip: 'swarm',
+    execLabel: '127.0.0.1:8192 GOVERNOR DAEMON · 18 STDIO MCP TOOLS · 0 DEPS',
+    mcpLabel: 'AUTOBOT_SCAN_WINDOWS · AUTOBOT_ROUTE_BOT · AUTOBOT_BOT_STUDIO · AUTOBOT_BACKFILL_CORPUS',
+    telemetrySub: '3/3 Runtimes (AGY · Hermes · Muse) · 76 Synced Bots · 100/100 Fleet Health · Auto-Router · Full-History Backfill · 9/9 Proofs.',
+  },
   'netlify-ax': {
     accent: '#D4AF37',
     secondary: '#38BDF8',

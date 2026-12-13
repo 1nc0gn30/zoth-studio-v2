@@ -72,6 +72,20 @@ $ npx @nullaitech/zoth status        # Checks local Zoth services and /dev/kvm
 $ npx @nullaitech/zoth pull &lt;repo&gt;   # git clones a public tool into ./tools</code></pre>
       </section>
     `;
+  } else if (routePath === '/autobot') {
+    extraContent = `
+      <section style="margin-top: 1.5rem; padding: 1.25rem; border: 1px solid rgba(212,175,55,0.3); border-radius: 6px; background: rgba(212,175,55,0.03);">
+        <h2 style="font-size: 1.35rem; color: #D4AF37; margin-top: 0;">Zoth AutoBot v4.2.0 // Context-Window Autonomous Bot Governor &amp; Bot Fleet Studio</h2>
+        <p style="color: #D1D5DB; line-height: 1.6;">Zero-dependency local Python 3 loopback daemon (<code>127.0.0.1:8192</code>) monitoring Antigravity (AGY), multi-profile Hermes Agent, and Meta Muse Code context windows with 5-axis Shannon focus equilibrium, Schmitt-trigger hysteresis, Bot Fleet Studio (76 synced bots, 100/100 fleet health), Auto-Router, Full-History Corpus Backfill, 9/9 deterministic calibration proofs, and 18 JSON-RPC 2.0 stdio MCP tools.</p>
+        <h3 style="color: #D4AF37; font-size: 1rem; margin-top: 1rem;">Core v4.2.0 Invariants &amp; Subsystems</h3>
+        <ul style="color: #9CA3AF; line-height: 1.8;">
+          <li><strong>5-Axis Equilibrium Governor:</strong> Entity Gravity &amp; Shannon Focus (G), Sustained Mutation Depth (D), Context Compaction Horizon &gt;= 68% Rescue (W), Specialization &amp; Friction ROI (F), and Anti-Bloat Dedupe &amp; Hysteresis (N).</li>
+          <li><strong>Bot Fleet Studio &amp; Dossier:</strong> Non-destructive sync across 76 specialist bots in Zoth Bot OS (:8190) at 100/100 fleet health with Chronicle Vault (:8161) continuity.</li>
+          <li><strong>Auto-Router &amp; Full-History Corpus Backfill:</strong> Routes prompts via <code>autobot_route_bot</code> and distills historical session corpora via <code>autobot_backfill_corpus</code>.</li>
+          <li><strong>Interactive Motion Reels &amp; Workstation:</strong> Play the 15s launch showreel (<a href="/media/autobot/zoth-autobot-showreel.mp4" style="color: #D4AF37;">MP4</a>) or launch the <a href="/tools/zoth-autobot" style="color: #D4AF37;">AutoBot God-Mode Workstation</a>.</li>
+        </ul>
+      </section>
+    `;
   } else if (routePath === '/adytum') {
     extraContent = `
       <section style="margin-top: 1.5rem; padding: 1.25rem; border: 1px solid rgba(212,175,55,0.3); border-radius: 6px; background: rgba(212,175,55,0.03);">
@@ -410,6 +424,7 @@ $ npx @nullaitech/zoth pull &lt;repo&gt;   # git clones a public tool into ./too
             <h3 style="font-size: 1rem; color: #D4AF37; margin-bottom: 0.75rem;">Sovereign Studio Navigation Hub</h3>
             <ul style="display: flex; flex-wrap: wrap; gap: 1rem; padding: 0; list-style: none; font-size: 0.9rem;">
               <li><a href="/" style="color: #D4AF37; text-decoration: underline;">Home Hub</a></li>
+              <li><a href="/autobot" style="color: #D4AF37; text-decoration: underline;">Zoth AutoBot v4.2.0</a></li>
               <li><a href="/adytum" style="color: #D4AF37; text-decoration: underline;">Adytum Planner</a></li>
               <li><a href="/memory" style="color: #D4AF37; text-decoration: underline;">Lucy Cognitive Memory</a></li>
               <li><a href="/swarm" style="color: #D4AF37; text-decoration: underline;">21 Swarm Pantheon</a></li>
@@ -476,6 +491,12 @@ for (const [routePath, meta] of routeEntries) {
   );
 
   // 5. Replace Open Graph Tags
+  const ogImageUrl = meta.image
+    ? meta.image.startsWith('http')
+      ? meta.image
+      : `${siteConfig.url}${meta.image.startsWith('/') ? '' : '/'}${meta.image}`
+    : siteConfig.ogImage;
+
   html = html.replace(
     /<meta property="og:title" content=".*?" \/>/i,
     `<meta property="og:title" content="${meta.title}" />`
@@ -492,6 +513,10 @@ for (const [routePath, meta] of routeEntries) {
     /<meta property="og:type" content=".*?" \/>/i,
     `<meta property="og:type" content="${meta.type || 'website'}" />`
   );
+  html = html.replace(
+    /<meta property="og:image" content=".*?" \/>/i,
+    `<meta property="og:image" content="${ogImageUrl}" />`
+  );
 
   // 6. Replace Twitter Tags
   html = html.replace(
@@ -501,6 +526,10 @@ for (const [routePath, meta] of routeEntries) {
   html = html.replace(
     /<meta name="twitter:description" content=".*?" \/>/i,
     `<meta name="twitter:description" content="${meta.description}" />`
+  );
+  html = html.replace(
+    /<meta name="twitter:image" content=".*?" \/>/i,
+    `<meta name="twitter:image" content="${ogImageUrl}" />`
   );
 
   // 7. Replace Schema.org JSON-LD
@@ -536,7 +565,7 @@ console.log('⚡ Generating synchronized sitemap.xml for search and answer engin
 function getSitemapPriority(routePath) {
   if (routePath === '/') return '1.0';
   if (routePath === '/memory') return '0.95';
-  if (['/arsenal', '/swarm', '/workstations', '/tools'].includes(routePath)) return '0.90';
+  if (['/arsenal', '/autobot', '/swarm', '/workstations', '/tools'].includes(routePath)) return '0.90';
   if (['/consensus', '/bridges', '/webgen', '/hexstrike', '/faqs', '/ax', '/docs', '/gallery'].includes(routePath)) return '0.85';
   if (['/zoth-os', '/adytum', '/docs/math'].includes(routePath)) return '0.80';
   if (routePath.startsWith('/tools/')) return '0.75';

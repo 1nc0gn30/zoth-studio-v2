@@ -49,6 +49,7 @@ const primaryNav = [
 ];
 
 const moreSystemItems = [
+  { label: 'Zoth AutoBot', path: '/autobot', desc: 'Context Governor · Bot Studio · 18 MCP Tools' },
   { label: `Tool Repositories (${microTools.length} Free)`, path: '/tools', desc: '56 In-Browser + 29 CLI across 79 public GitHub repos' },
   { label: `Architecture Dossiers (${workstations.length})`, path: '/workstations', desc: 'Studio modules, cadres & daemon topology' },
   { label: 'Zoth UI Kit (@zoth/ui)', path: '/ui-kit', desc: 'Reusable React & Vanilla UI components + scaffolder' },

@@ -37,20 +37,26 @@ export default function SEO({ title: customTitle, description: customDescription
     setMetaTag('name', 'author', siteConfig.author);
     setMetaTag('name', 'robots', noindex ? 'noindex, follow' : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1');
 
+    const ogImageUrl = routeMeta.image
+      ? routeMeta.image.startsWith('http')
+        ? routeMeta.image
+        : `${siteConfig.url}${routeMeta.image.startsWith('/') ? '' : '/'}${routeMeta.image}`
+      : siteConfig.ogImage;
+
     // 3. Open Graph Tags
     setMetaTag('property', 'og:title', pageTitle);
     setMetaTag('property', 'og:description', pageDescription);
     setMetaTag('property', 'og:url', canonicalUrl);
     setMetaTag('property', 'og:type', routeMeta.type || 'website');
     setMetaTag('property', 'og:site_name', siteConfig.name);
-    setMetaTag('property', 'og:image', siteConfig.ogImage);
+    setMetaTag('property', 'og:image', ogImageUrl);
 
     // 4. Twitter Card Tags
     setMetaTag('name', 'twitter:card', 'summary_large_image');
     setMetaTag('name', 'twitter:site', siteConfig.twitterHandle);
     setMetaTag('name', 'twitter:title', pageTitle);
     setMetaTag('name', 'twitter:description', pageDescription);
-    setMetaTag('name', 'twitter:image', siteConfig.ogImage);
+    setMetaTag('name', 'twitter:image', ogImageUrl);
 
     // 5. Canonical Link
     let canonical = document.querySelector('link[rel="canonical"]');

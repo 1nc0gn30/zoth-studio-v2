@@ -124,6 +124,19 @@ const ECOSYSTEM_BRIDGES = [
 
 const FLAGSHIP_SYSTEMS = [
   {
+    featured: true,
+    kicker: 'CONTEXT GOVERNOR & BOT FLEET STUDIO · v4.2.0 · :8192',
+    title: 'Zoth AutoBot v4.2.0',
+    summary:
+      'Zero-dependency local Python loopback governor monitoring Antigravity (AGY), multi-profile Hermes Agent, and Meta Muse Code context windows with 5-axis Shannon focus, Bot Fleet Studio (76 synced bots, 100/100 fleet health), Auto-Router, Full-History Corpus Backfill, 9/9 deterministic proofs, and 18 stdio MCP tools.',
+    route: '/autobot',
+    toolRoute: '/tools/zoth-autobot',
+    repo: 'https://github.com/1nc0gn30/zoth-autobot',
+    poster: '/media/autobot/zoth-autobot-showreel-poster.png',
+    posterAlt: 'Zoth AutoBot v4.2.0 15-second launch showreel poster featuring 5-axis equilibrium governor and Bot Fleet Studio',
+    reelLabel: '▶ Watch 15s Reel',
+  },
+  {
     kicker: 'LIVE LINUX ISO · v3.4.0 & LITE v1.2',
     title: 'ZothOS & ZothOS-Lite',
     summary:
@@ -184,12 +197,12 @@ const FLAGSHIP_SYSTEMS = [
 ];
 
 const FEATURED_TOOL_IDS = [
+  'zoth-autobot',
   'envguard-secrets-vault',
   'agent-egress-sentinel',
   'agent-prompt-firewall',
   'ghidra-mcp-bridge',
   'mcp-lens',
-  'pixel-cast',
 ];
 
 export default function HomePage() {
@@ -819,7 +832,7 @@ export default function HomePage() {
                   02 · STUDIO ARCHITECTURE
                 </Typography>
                 <Typography variant="h4" sx={{ fontFamily: display, fontWeight: 400, color: primaryText }}>
-                  Six Core Studio Engines
+                  Core Studio Engines
                 </Typography>
               </Box>
               <Button
@@ -834,7 +847,7 @@ export default function HomePage() {
 
             <Grid container spacing={2.5}>
               {FLAGSHIP_SYSTEMS.map((sys) => (
-                <Grid xs={12} md={6} key={sys.title} sx={{ display: 'flex' }}>
+                <Grid xs={12} md={sys.featured ? 12 : 6} key={sys.title} sx={{ display: 'flex' }}>
                   <Card
                     elevation={0}
                     sx={{
@@ -844,33 +857,103 @@ export default function HomePage() {
                       justifyContent: 'space-between',
                       borderRadius: 2.5,
                       bgcolor: cardBg,
-                      border: `1px solid ${borderCol}`,
+                      border: `1px solid ${sys.featured ? specularBorder : borderCol}`,
+                      borderTop: sys.featured ? `2px solid ${goldLine}` : undefined,
                       transition: 'border-color 0.2s ease',
                       '&:hover': { borderColor: goldLine },
                     }}
                   >
                     <CardContent sx={{ p: 3 }}>
-                      <Typography
-                        sx={{
-                          fontFamily: mono,
-                          fontSize: '0.68rem',
-                          fontWeight: 700,
-                          letterSpacing: '0.1em',
-                          color: gold,
-                          mb: 1,
-                        }}
+                      <Box
+                        sx={
+                          sys.featured && sys.poster
+                            ? {
+                                display: 'grid',
+                                gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1.2fr) minmax(0, 0.8fr)' },
+                                gap: { xs: 2.5, md: 3.5 },
+                                alignItems: 'center',
+                              }
+                            : undefined
+                        }
                       >
-                        {sys.kicker}
-                      </Typography>
-                      <Typography
-                        variant="h5"
-                        sx={{ fontFamily: display, fontWeight: 400, fontSize: '1.45rem', color: primaryText, mb: 1.25 }}
-                      >
-                        {sys.title}
-                      </Typography>
-                      <Typography variant="body2" sx={{ color: secondaryText, lineHeight: 1.65 }}>
-                        {sys.summary}
-                      </Typography>
+                        <Box sx={{ minWidth: 0 }}>
+                          <Typography
+                            sx={{
+                              fontFamily: mono,
+                              fontSize: '0.68rem',
+                              fontWeight: 700,
+                              letterSpacing: '0.1em',
+                              color: gold,
+                              mb: 1,
+                            }}
+                          >
+                            {sys.kicker}
+                          </Typography>
+                          <Typography
+                            variant="h5"
+                            sx={{ fontFamily: display, fontWeight: 400, fontSize: sys.featured ? '1.7rem' : '1.45rem', color: primaryText, mb: 1.25 }}
+                          >
+                            {sys.title}
+                          </Typography>
+                          <Typography variant="body2" sx={{ color: secondaryText, lineHeight: 1.65 }}>
+                            {sys.summary}
+                          </Typography>
+                        </Box>
+
+                        {sys.featured && sys.poster && (
+                          <Box
+                            component={RouterLink}
+                            to={sys.route}
+                            aria-label={`Open ${sys.title} video showreel showcase`}
+                            sx={{
+                              display: 'block',
+                              position: 'relative',
+                              borderRadius: 2,
+                              overflow: 'hidden',
+                              border: `1px solid ${specularBorder}`,
+                              bgcolor: '#08080B',
+                              textDecoration: 'none',
+                              '&:hover .autobot-poster-pill': {
+                                bgcolor: '#D4AF37',
+                                color: '#08080B',
+                              },
+                            }}
+                          >
+                            <Box
+                              component="img"
+                              src={sys.poster}
+                              alt={sys.posterAlt || sys.title}
+                              loading="lazy"
+                              sx={{
+                                width: '100%',
+                                display: 'block',
+                                aspectRatio: '16/9',
+                                objectFit: 'cover',
+                              }}
+                            />
+                            <Box
+                              className="autobot-poster-pill"
+                              sx={{
+                                position: 'absolute',
+                                right: 12,
+                                bottom: 12,
+                                px: 1.35,
+                                py: 0.65,
+                                borderRadius: 1.25,
+                                fontFamily: mono,
+                                fontSize: '0.7rem',
+                                fontWeight: 800,
+                                bgcolor: 'rgba(8, 8, 11, 0.88)',
+                                color: '#F5F1E6',
+                                border: '1px solid rgba(212, 175, 55, 0.55)',
+                                transition: 'background-color 0.2s ease, color 0.2s ease',
+                              }}
+                            >
+                              {sys.reelLabel || '▶ Watch 15s Reel'}
+                            </Box>
+                          </Box>
+                        )}
+                      </Box>
                     </CardContent>
                     <CardActions
                       sx={{
@@ -914,8 +997,9 @@ export default function HomePage() {
                           to={sys.route}
                           sx={{
                             minHeight: { xs: 44, sm: 34 },
-                            borderColor: borderCol,
-                            color: primaryText,
+                            borderColor: sys.featured ? specularBorder : borderCol,
+                            bgcolor: sys.featured ? (isDark ? 'rgba(212,175,55,0.08)' : 'rgba(184,134,11,0.07)') : 'transparent',
+                            color: sys.featured ? gold : primaryText,
                             fontWeight: 700,
                             fontSize: '0.76rem',
                             textTransform: 'none',
@@ -926,7 +1010,7 @@ export default function HomePage() {
                             },
                           }}
                         >
-                          Dossier
+                          {sys.reelLabel || 'Dossier'}
                         </Button>
                         <Button
                           size="small"
@@ -1062,17 +1146,31 @@ export default function HomePage() {
                         pb: 2.25,
                         pt: 1,
                         borderTop: `1px solid ${borderCol}`,
+                        flexWrap: 'wrap',
+                        gap: 0.75,
                         justifyContent: 'space-between',
                       }}
                     >
-                      <Button
-                        size="small"
-                        component={RouterLink}
-                        to={`/tools/${tool.id}`}
-                        sx={{ fontWeight: 700, color: primaryText, textTransform: 'none', minHeight: { xs: 44, sm: 34 } }}
-                      >
-                        Open Tool →
-                      </Button>
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, alignItems: 'center' }}>
+                        <Button
+                          size="small"
+                          component={RouterLink}
+                          to={`/tools/${tool.id}`}
+                          sx={{ fontWeight: 700, color: primaryText, textTransform: 'none', minHeight: { xs: 44, sm: 34 } }}
+                        >
+                          Open Tool →
+                        </Button>
+                        {tool.id === 'zoth-autobot' && (
+                          <Button
+                            size="small"
+                            component={RouterLink}
+                            to="/autobot"
+                            sx={{ fontFamily: mono, fontSize: '0.7rem', fontWeight: 700, color: gold, textTransform: 'none', minHeight: { xs: 44, sm: 34 } }}
+                          >
+                            ▶ Watch 15s Reel
+                          </Button>
+                        )}
+                      </Box>
                       <Button
                         size="small"
                         href={tool.github}

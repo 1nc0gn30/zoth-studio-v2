@@ -17,6 +17,7 @@ import { RealityProvider, useReality } from './context/RealityContext';
 import RealityBackgroundCanvas from './components/RealityBackgroundCanvas';
 
 const SwarmPage = lazy(() => import('./pages/SwarmPage'));
+const AutoBotShowcasePage = lazy(() => import('./pages/AutoBotShowcasePage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const SwarmShowcasePage = lazy(() => import('./pages/SwarmShowcasePage'));
 const WebGenPage = lazy(() => import('./pages/WebGenPage'));
@@ -174,6 +175,7 @@ function AppShell({ mode, onToggleTheme }) {
                   <Route path="/adytum/docs" element={<AdytumPage />} />
                   <Route path="/swarm" element={<SwarmShowcasePage />} />
                   <Route path="/swarm/docs" element={<SwarmPage />} />
+                  <Route path="/autobot" element={<AutoBotShowcasePage />} />
                   <Route path="/voice" element={<VoiceStationPage />} />
                   <Route path="/bridges" element={<BridgesPage />} />
                   <Route path="/tools" element={<ToolsPage />} />

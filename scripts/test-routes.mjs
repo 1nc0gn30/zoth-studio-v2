@@ -27,6 +27,7 @@ const distDir = path.resolve(rootDir, 'dist');
 // Target test routes
 const PRIMARY_ROUTES = [
   '/',
+  '/autobot',
   '/adytum',
   '/swarm',
   '/bridges',
@@ -128,6 +129,7 @@ const SAMPLE_ROUTES = [
   '/tools/yara-sigma-forge',
   '/tools/zela-glasses-guide',
   '/tools/zoth-ascii-magic',
+  '/tools/zoth-autobot',
   '/tools/zoth-bolt',
   '/tools/zoth-bot',
   '/tools/zoth-bot-os',
@@ -314,6 +316,8 @@ function startDistServer(port = 4173) {
         '.jpg': 'image/jpeg',
         '.svg': 'image/svg+xml',
         '.woff2': 'font/woff2',
+        '.mp4': 'video/mp4',
+        '.webm': 'video/webm',
       };
 
       const contentType = mimeTypes[ext] || 'application/octet-stream';

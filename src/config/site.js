@@ -53,6 +53,13 @@ export const siteConfig = {
       keywords: 'agent swarm, 21 pantheon, multi-agent coordination, IPC topology, autonomous agents',
       type: 'article',
     },
+    '/autobot': {
+      title: 'Zoth AutoBot v4.2.0 // Context-Window Autonomous Bot Governor & Bot Fleet Studio',
+      description: 'Zero-dependency local Context-Window Autonomous Bot Governor (:8192) monitoring AGY, multi-profile Hermes, and Meta Muse Code with 18 MCP tools, Bot Fleet Studio (76 synced bots, 100/100 fleet health), Auto-Router, Full-History Corpus Backfill, and 9/9 deterministic proofs.',
+      keywords: 'Zoth AutoBot, v4.2.0, Context Governor, Bot Fleet Studio, Auto-Router, Full-History Backfill, 18 MCP tools, AGY, Hermes, Meta Muse Code, Schmitt-trigger hysteresis, Zoth Studio',
+      type: 'article',
+      image: '/media/autobot/zoth-autobot-showreel-poster.png',
+    },
     '/bridges': {
       title: 'Sovereign Bridges // Zero-Trust Loopback IPC & Signal Bridge',
       description: 'Zero-dependency Python loopback signal bridge (:8102), hardened Studio NOC telemetry (:3000), HKDF-SHA256/HMAC-SHA256 envelopes, and Tailscale/WireGuard transport.',
@@ -684,6 +691,51 @@ export function generateSchemaGraph(path = '/') {
       'description': routeMeta.description,
       'offers': { '@type': 'Offer', 'price': '0', 'priceCurrency': 'USD' },
       'provider': { '@id': `${siteConfig.url}/#organization` }
+    });
+  } else if (path === '/autobot') {
+    graph.push({
+      '@type': 'SoftwareApplication',
+      '@id': `${fullUrl}#autobot-application`,
+      'name': 'Zoth AutoBot v4.2.0 — Context-Window Autonomous Bot Governor',
+      'softwareVersion': '4.2.0',
+      'applicationCategory': 'DeveloperApplication',
+      'operatingSystem': 'Linux, macOS, Windows, ZothOS',
+      'url': fullUrl,
+      'image': `${siteConfig.url}/media/autobot/zoth-autobot-showreel-poster.png`,
+      'description': routeMeta.description,
+      'creator': { '@id': 'https://nullai.tech/#person' },
+      'offers': { '@type': 'Offer', 'price': '0', 'priceCurrency': 'USD' },
+      'provider': { '@id': `${siteConfig.url}/#organization` }
+    });
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${fullUrl}#faq`,
+      'mainEntity': [
+        {
+          '@type': 'Question',
+          'name': 'How does Zoth AutoBot v4.2.0 prevent over-botting and under-botting?',
+          'acceptedAnswer': {
+            '@type': 'Answer',
+            'text': 'Zoth AutoBot scores live AGY, multi-profile Hermes, and Meta Muse Code context windows across five deterministic axes (Entity Gravity & Shannon Focus, Sustained Mutation Depth, Context Compaction Horizon, Specialization & Friction ROI, and Anti-Bloat Dedupe & Schmitt-trigger Hysteresis), verified by 9/9 deterministic calibration proofs.'
+          }
+        },
+        {
+          '@type': 'Question',
+          'name': 'What is included in Zoth AutoBot v4.2.0?',
+          'acceptedAnswer': {
+            '@type': 'Answer',
+            'text': 'Zoth AutoBot v4.2.0 ships as a zero-dependency Python 3 loopback daemon on 127.0.0.1:8192 with 18 JSON-RPC 2.0 stdio MCP tools, Bot Fleet Studio (76 synced bots at 100/100 fleet health), Auto-Router (autobot_route_bot), Full-History Corpus Backfill (autobot_backfill_corpus), secret-redacted Context Handoff Briefs, trajectory replays, and Chronicle Vault (:8161) continuity.'
+          }
+        },
+        {
+          '@type': 'Question',
+          'name': 'Is Zoth AutoBot free, open-access, and local-first?',
+          'acceptedAnswer': {
+            '@type': 'Answer',
+            'text': 'Yes. Zoth AutoBot is 100% free and open-access with zero external runtime dependencies, zero paywalls, and strict localhost (127.0.0.1:8192) execution.'
+          }
+        }
+      ]
     });
   } else if (path === '/zoth-os') {
     graph.push({
