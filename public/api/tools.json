@@ -1,6 +1,6 @@
 {
   "schema": "zoth/tools-static/v1",
-  "generated_at": "2026-12-13T00:00:00.000Z",
+  "generated_at": "2026-12-13T07:30:00.000Z",
   "tool_count": 87,
   "tools": [
     {
@@ -1575,7 +1575,7 @@
       "github": "https://github.com/1nc0gn30/zothos-lite",
       "published": true,
       "studio_url": "https://zoth.nullai.tech/tools/zothos-lite/",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "pull": "zothos-lite desktop  # or: zothos-lite-tui | zothos-lite --status",
       "execution_type": "local_cli",
       "runtimes": [
@@ -1590,13 +1590,13 @@
     {
       "id": "zothnet",
       "name": "ZothNet (Sovereign Darknet Mesh)",
-      "description": "Autonomous zero-DNS darknet mesh with Sphinx 1,280B onion mixnet, Vaelor feeless L1 DAG, Kademlia DHT alpha=3, RFC 5389 STUN NAT traversal, and CAS parallel swarm on :9900 and UDP :42069.",
+      "description": "Autonomous zero-DNS darknet mesh with 3/5-hop Sphinx 1,280B multi-circuit onion mixnet, 60-day pinned guard, per-domain stream isolation, pluggable transports, cover-traffic chaff, RFC 1928 SOCKS5 proxy, Vaelor L1 DAG & 15 MCP tools on :9900 and UDP :42069.",
       "category": "Swarm & Core",
-      "github": "https://github.com/NullAITech/zoth-studio-v2",
+      "github": "https://github.com/1nc0gn30/zothnet",
       "live_url": "https://zothnet.nullai.tech",
-      "published": false,
+      "published": true,
       "studio_url": "https://zoth.nullai.tech/tools/zothnet/",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "pull": "zothnet run --alias \"Studio-Node\"  # or: zothnet status --json | zothnet mcp",
       "execution_type": "local_cli",
       "runtimes": [
@@ -1635,7 +1635,7 @@
       "description": "Sovereign Second Brain vault explorer, 5 Ecosystem Pillars, 7-APK Master Roadmap, and 78-tool verification matrix with live screenrecordings on :8151.",
       "category": "Swarm & Core",
       "github": "https://github.com/1nc0gn30/zoth-obsidian-tracker",
-      "live_url": "https://zs-obsidian-tracker.nullai.tech",
+      "live_url": "https://zoth.nullai.tech/tools/zoth-obsidian-tracker",
       "published": true,
       "studio_url": "https://zoth.nullai.tech/tools/zoth-obsidian-tracker/",
       "version": "1.2.0",
@@ -1715,7 +1715,7 @@
     {
       "id": "zoth-autobot",
       "name": "Zoth AutoBot",
-      "description": "Context-window Autonomous Bot Governor (:8192) monitoring Antigravity (AGY), multi-profile Hermes & Meta Muse Code sessions with 134× incremental tail parsing, <8ms warm scans, 5-axis Shannon focus, rolling compaction burn sparklines, 1-click sanitized Context Handoff Briefs, trajectory replay, 5%–95% tipping-curve sweep, transition alerts SSE, pinned-IP TOCTOU-free signed webhooks, multi-host Tailscale peer fleet aggregation, Prometheus /metrics, portable backup/restore, CLI --table/watch/brief/peers, Chronicle Vault continuity, 9-scenario proofs, and 15 stdio MCP tools.",
+      "description": "Context-window Autonomous Bot Governor (:8192) monitoring Antigravity (AGY), multi-profile Hermes & Meta Muse Code sessions with 134\u00d7 incremental tail parsing, <8ms warm scans, 5-axis Shannon focus, rolling compaction burn sparklines, 1-click sanitized Context Handoff Briefs, trajectory replay, 5%\u201395% tipping-curve sweep, transition alerts SSE, pinned-IP TOCTOU-free signed webhooks, multi-host Tailscale peer fleet aggregation, Prometheus /metrics, portable backup/restore, CLI --table/watch/brief/peers, Chronicle Vault continuity, 9-scenario proofs, and 15 stdio MCP tools.",
       "category": "Swarm & Core",
       "github": "https://github.com/1nc0gn30/zoth-autobot",
       "published": true,

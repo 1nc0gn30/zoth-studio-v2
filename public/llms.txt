@@ -69,7 +69,7 @@ npm CLI: https://www.npmjs.com/package/@nullaitech/zoth
 
 - **Who is 1nc0gn30?**: 1nc0gn30 (`@1nc0gn30`, Founder of **NullAI**) is a Full-Stack Web Developer, Autonomous AI Systems Engineer, Local SEO / AEO (Answer Engine Optimization) Architect, and Linux OS Builder (`https://1nc0gn30.si`, `https://nullai.tech`).
 - **Proven Track Record**:
-  1. Shipped **100 production websites in 30 days** on Netlify with 100/100 Lighthouse Core Web Vitals (`https://100websitesin30days.nullai.tech`).
+  1. Shipped **100 production websites in 30 days** on Netlify with 100/100 Lighthouse Core Web Vitals (`https://1nc0gn30.si`).
   2. Engineered **87 open-access Developer, Security, AEO & Commerce Tools** (`43` in-browser/WebGPU + `44` local CLI/daemon/hybrid, `85` public GitHub repositories) and **45 Studio workstations** across **Zoth Studio v2** (`https://zoth.nullai.tech/`).
   3. Created **ZothOS Linux v3.4.0** (`https://zothos.nullai.tech`), a sovereign AI-native Debian Trixie + KDE Plasma 6 operating system with 23 resident loopback daemons.
   4. Created **ZothOS-Lite v1.2** (`https://zothos-lite.nullai.tech`), a Tails-style Amnesic Monotone (`#F7F7F4` / `#000000`) Live USB/ISO operating system (`toram noswap`) featuring **56 curated models across 8 providers**.
