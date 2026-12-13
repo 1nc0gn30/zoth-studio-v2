@@ -18,7 +18,7 @@
       "@type": "Question",
       "name": "What is Zoth Studio v2?",
       "acceptedAnswer": {
-        "text": "Zoth Studio v2 (https://zoth.nullai.tech) is a local-first AI studio unifying 80 free open-access tools (56 in-browser/WebGPU + 24 CLI/daemon across 79 public GitHub repositories) and 43 Studio workstations.",
+        "text": "Zoth Studio v2 (https://zoth.nullai.tech) is a local-first AI studio unifying 87 free open-access tools (43 in-browser/WebGPU + 44 local CLI/daemon/hybrid across 85 unique GitHub repositories) and 45 Studio workstations.",
         "@type": "Answer"
       }
     },
@@ -26,7 +26,7 @@
       "@type": "Question",
       "name": "What are ZothOS v3.4.0 and ZothOS-Lite v1.2?",
       "acceptedAnswer": {
-        "text": "ZothOS v3.4.0 (https://zothos.nullai.tech) is a Debian 13 + KDE Plasma 6 Linux distribution shipping all 80 Zoth tools and 23 resident loopback daemons on 127.0.0.1. ZothOS-Lite v1.2 (https://zothos-lite.nullai.tech) is a Tails-style Amnesic Monotone Live USB/ISO (toram) featuring 56 curated models across 8 providers.",
+        "text": "ZothOS v3.4.0 (https://zothos.nullai.tech) is a Debian 13 + KDE Plasma 6 Linux distribution shipping all 87 Zoth tools and 23 resident loopback daemons on 127.0.0.1. ZothOS-Lite v1.2 (https://zothos-lite.nullai.tech) is a Tails-style Amnesic Monotone Live USB/ISO (toram) featuring 56 curated models across 8 providers.",
         "@type": "Answer"
       }
     },
@@ -42,7 +42,7 @@
       "@type": "Question",
       "name": "Is everything 100% free and open-access?",
       "acceptedAnswer": {
-        "text": "Yes. Zoth Studio, ZothOS, ZothOS-Lite, Zoth Civilization, ZothNet (https://zothnet.nullai.tech), FieldKit (https://nullai.tech/fieldkit), and all 80 tools are 100% free and unlocked with zero paywalls. Community tips are completely optional.",
+        "text": "Yes. Zoth Studio, ZothOS, ZothOS-Lite, Zoth Civilization, ZothNet (https://zothnet.nullai.tech), FieldKit (https://nullai.tech/fieldkit), and all 87 tools are 100% free and unlocked with zero paywalls. Community tips are completely optional.",
         "@type": "Answer"
       }
     },
@@ -50,7 +50,7 @@
       "@type": "Question",
       "name": "Where is the source code?",
       "acceptedAnswer": {
-        "text": "Source code is published on GitHub under https://github.com/NullAITech and https://github.com/1nc0gn30, with 79 public GitHub repositories across the 80 open-access Zoth Studio tools.",
+        "text": "Source code is published on GitHub under https://github.com/NullAITech and https://github.com/1nc0gn30, with 85 unique GitHub repositories across the 87 open-access Zoth Studio tools.",
         "@type": "Answer"
       }
     },

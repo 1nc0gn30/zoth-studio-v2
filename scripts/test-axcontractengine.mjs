@@ -492,7 +492,7 @@ test('validateAxSpec routes canonical names and aliases case-insensitively and r
   ];
 
   for (const [alias, content, expectedSpec] of aliasMatrix) {
-    const res = validateAxSpec(alias, content, { tools: 86, workstations: 45 });
+    const res = validateAxSpec(alias, content, { tools: 87, workstations: 45 });
     assert.equal(res.spec, expectedSpec, `alias "${alias}"`);
     assert.equal(res.valid, true, `alias "${alias}" should be valid`);
     assert.equal(res.score, 100, `alias "${alias}" should score 100`);

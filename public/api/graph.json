@@ -62,7 +62,7 @@
       "publisher": {
         "@id": "https://nullai.tech/#org"
       },
-      "description": "Local-first AI studio: 80 free open-access tools (56 in-browser/WebGPU + 24 CLI/daemon across 79 public GitHub repositories) and 43 workstations."
+      "description": "Local-first AI studio: 87 free open-access tools (43 in-browser/WebGPU + 44 local CLI/daemon/hybrid across 85 unique GitHub repositories) and 45 workstations."
     },
     {
       "@type": "SoftwareApplication",
@@ -78,7 +78,7 @@
       "publisher": {
         "@id": "https://nullai.tech/#org"
       },
-      "description": "Debian 13 + KDE Plasma 6 sovereign AI Linux distribution shipping all 80 Zoth tools and 23 resident loopback daemons."
+      "description": "Debian 13 + KDE Plasma 6 sovereign AI Linux distribution shipping all 87 Zoth tools and 23 resident loopback daemons."
     },
     {
       "@type": "SoftwareApplication",
@@ -121,7 +121,7 @@
           "name": "What is Zoth Studio v2?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Zoth Studio v2 (https://zoth.nullai.tech) is a local-first AI engineering studio with 80 free open-access tools (56 in-browser/WebGPU + 24 CLI/daemon across 79 public GitHub repositories) and 43 Studio workstations."
+            "text": "Zoth Studio v2 (https://zoth.nullai.tech) is a local-first AI engineering studio with 87 free open-access tools (43 in-browser/WebGPU + 44 local CLI/daemon/hybrid across 85 unique GitHub repositories) and 45 Studio workstations."
           }
         },
         {

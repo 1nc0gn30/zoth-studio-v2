@@ -1,7 +1,7 @@
 {
   "schema": "zoth/tools-static/v1",
-  "generated_at": "2026-11-24T06:20:00.000Z",
-  "tool_count": 86,
+  "generated_at": "2026-12-13T00:00:00.000Z",
+  "tool_count": 87,
   "tools": [
     {
       "id": "zoth-memory-vault",
@@ -1694,12 +1694,12 @@
     {
       "id": "zoth-bot-os",
       "name": "Zoth Bot OS",
-      "description": "Mobile-first PWA and desktop Command Deck (:8190) unifying Hermes, Antigravity (AGY), Chronicle Vault, Social Teach-by-Recording Playbooks, and Netlify Cove over local loopback and Tailscale HTTPS.",
+      "description": "Mobile-first PWA, Android APK v2.1.0 (code 13), and desktop Command Deck (:8190) unifying Hermes, Antigravity (AGY), Multi-Engine Split Compare, Live SVG Telemetry Sparklines, Project Bots, Zoth Bolt, Chronicle Vault, Social Playbooks, and Netlify Cove over local loopback and Tailscale HTTPS.",
       "category": "Swarm & Core",
       "github": "https://github.com/1nc0gn30/zoth-bot-os",
       "published": true,
       "studio_url": "https://zoth.nullai.tech/tools/zoth-bot-os/",
-      "version": "1.4.0",
+      "version": "2.1.0",
       "pull": "zoth-bot-os --help  # or: git clone https://github.com/1nc0gn30/zoth-bot-os.git",
       "execution_type": "local_cli",
       "runtimes": [
@@ -1711,6 +1711,27 @@
       ],
       "port": 8190,
       "local_url": "http://127.0.0.1:8190"
+    },
+    {
+      "id": "zoth-autobot",
+      "name": "Zoth AutoBot",
+      "description": "Context-window Autonomous Bot Governor (:8192) monitoring Antigravity (AGY), multi-profile Hermes & Meta Muse Code sessions with 134× incremental tail parsing, <8ms warm scans, 5-axis Shannon focus, rolling compaction burn sparklines, 1-click sanitized Context Handoff Briefs, trajectory replay, 5%–95% tipping-curve sweep, transition alerts SSE, pinned-IP TOCTOU-free signed webhooks, multi-host Tailscale peer fleet aggregation, Prometheus /metrics, portable backup/restore, CLI --table/watch/brief/peers, Chronicle Vault continuity, 9-scenario proofs, and 15 stdio MCP tools.",
+      "category": "Swarm & Core",
+      "github": "https://github.com/1nc0gn30/zoth-autobot",
+      "published": true,
+      "studio_url": "https://zoth.nullai.tech/tools/zoth-autobot/",
+      "version": "3.3.0",
+      "pull": "zoth-autobot --help  # or: git clone https://github.com/1nc0gn30/zoth-autobot.git",
+      "execution_type": "local_cli",
+      "runtimes": [
+        "python",
+        "cli",
+        "mcp",
+        "sse",
+        "zero-egress"
+      ],
+      "port": 8192,
+      "local_url": "http://127.0.0.1:8192"
     },
     {
       "id": "zoth-comfy-foundry",

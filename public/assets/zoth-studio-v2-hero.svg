@@ -26,7 +26,7 @@
 
   <g transform="translate(158, 62)">
     <rect x="0" y="-12" width="520" height="24" rx="12" fill="rgba(212,175,55,0.14)" stroke="#D4AF37" stroke-opacity="0.45"/>
-    <text x="14" y="4" fill="#F5E6AB" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" letter-spacing="1.1">ZOTH STUDIO v2 // 71 TOOLS // 43 WORKSTATIONS // 23 LOOPBACK DAEMONS</text>
+    <text x="14" y="4" fill="#F5E6AB" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" letter-spacing="1.1">ZOTH STUDIO v2 // 87 TOOLS // 45 WORKSTATIONS // 178 STATIC ROUTES</text>
     <text x="0" y="40" fill="#FFFFFF" font-family="Syne, Space Grotesk, sans-serif" font-size="36" font-weight="800">ZOTH STUDIO v2 — SOVEREIGN AI COCKPIT</text>
     <text x="0" y="66" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="14">Zero-Egress Agentic Workstation Matrix, STDP Synaptic Memory, 3-Agent Byzantine Consensus + Zoth Bolt (:5173) Web Architect</text>
   </g>
@@ -34,15 +34,15 @@
   <g transform="translate(52, 175)">
     <rect x="0" y="0" width="262" height="135" rx="12" fill="#101320" stroke="#D4AF37" stroke-opacity="0.45"/>
     <text x="20" y="30" fill="#D4AF37" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">REGISTRY GATE // PASS</text>
-    <text x="20" y="60" fill="#FFFFFF" font-family="Space Grotesk, sans-serif" font-size="24" font-weight="800">71 / 71 Tools</text>
-    <text x="20" y="84" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11">43 God-Mode Workstations</text>
-    <text x="20" y="104" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11">69 Loopback Ports (0 Collisions)</text>
+    <text x="20" y="60" fill="#FFFFFF" font-family="Space Grotesk, sans-serif" font-size="24" font-weight="800">87 / 87 Tools</text>
+    <text x="20" y="84" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11">45 God-Mode Workstations</text>
+    <text x="20" y="104" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11">85 Loopback Ports (0 Collisions)</text>
 
     <rect x="278" y="0" width="262" height="135" rx="12" fill="#101320" stroke="#10B981" stroke-opacity="0.45"/>
-    <text x="298" y="30" fill="#34D399" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">FLEET SUPERVISOR // ONLINE</text>
-    <text x="298" y="60" fill="#FFFFFF" font-family="Space Grotesk, sans-serif" font-size="24" font-weight="800">73 / 73 Live</text>
-    <text x="298" y="84" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11">ensure_fleet.py (:3000)</text>
-    <text x="298" y="104" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11">0 Dark Endpoints • Auto-Heal</text>
+    <text x="298" y="30" fill="#34D399" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">PRERENDER // STATIC SHELL</text>
+    <text x="298" y="60" fill="#FFFFFF" font-family="Space Grotesk, sans-serif" font-size="24" font-weight="800">178 Routes</text>
+    <text x="298" y="84" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11">43 Browser/WebGPU • 44 CLI/Daemon</text>
+    <text x="298" y="104" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11">85 GitHub Repos • Zero Telemetry</text>
 
     <rect x="556" y="0" width="262" height="135" rx="12" fill="#101320" stroke="#38BDF8" stroke-opacity="0.45"/>
     <text x="576" y="30" fill="#38BDF8" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">WEBGEN COMBO // DUAL ENGINE</text>

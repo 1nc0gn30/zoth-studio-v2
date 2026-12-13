@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="public/assets/zoth-studio-v2-hero.svg" alt="Zoth Studio v2 — Local-First Sovereign Agent Workstation & 86-Tool Registry" width="100%" />
+<img src="public/assets/zoth-studio-v2-hero.svg" alt="Zoth Studio v2 — Local-First Sovereign Agent Workstation & 87-Tool Registry" width="100%" />
 
 <br />
 
 # Zoth Studio v2
 
-**Local-First Sovereign Agent Workstation, Loopback Supervisor & 86-Tool Repository Index**
+**Local-First Sovereign Agent Workstation, Loopback Supervisor & 87-Tool Repository Index**
 
-[![Tools](https://img.shields.io/badge/Arsenal-86%20Verified%20Tools-101828?style=flat-square)](#core-subsystems--flagship-repositories)
+[![Tools](https://img.shields.io/badge/Arsenal-87%20Verified%20Tools-101828?style=flat-square)](#core-subsystems--flagship-repositories)
 [![Workstations](https://img.shields.io/badge/Workstations-45%20Suites-0F766E?style=flat-square)](#architecture--system-topology)
-[![Routes](https://img.shields.io/badge/Prerender-177%20Static%20Routes-B45309?style=flat-square)](#verification--ci-gates)
+[![Routes](https://img.shields.io/badge/Prerender-178%20Static%20Routes-B45309?style=flat-square)](#verification--ci-gates)
 [![License: MIT](https://img.shields.io/badge/License-MIT-15803D?style=flat-square)](LICENSE)
 
 [Live Directory](https://zoth.nullai.tech) &nbsp;&middot;&nbsp; [Releases (v2.2.0)](https://github.com/NullAITech/zoth-studio-v2/releases/tag/v2.2.0) &nbsp;&middot;&nbsp; [Quickstart](#30-second-quickstart) &nbsp;&middot;&nbsp; [Subsystems](#core-subsystems--flagship-repositories) &nbsp;&middot;&nbsp; [ZothOS](https://github.com/NullAITech/zoth-os)
@@ -21,9 +21,9 @@
 
 <table>
   <tr>
-    <td align="center" width="25%"><strong>86</strong><br /><sub>Registered Tools</sub></td>
+    <td align="center" width="25%"><strong>87</strong><br /><sub>Registered Tools (43 Browser/WebGPU · 44 CLI/Daemon/Hybrid)</sub></td>
     <td align="center" width="25%"><strong>45</strong><br /><sub>Workstation Suites</sub></td>
-    <td align="center" width="25%"><strong>177</strong><br /><sub>Prerendered HTML Routes</sub></td>
+    <td align="center" width="25%"><strong>178</strong><br /><sub>Prerendered HTML Routes</sub></td>
     <td align="center" width="25%"><strong>127.0.0.1</strong><br /><sub>Zero-Telemetry Loopback</sub></td>
   </tr>
 </table>
@@ -32,8 +32,8 @@
 
 Zoth Studio v2 operates in two cleanly separated modes with zero simulated widgets and zero cloud telemetry:
 
-1. **Public Architectural Index (`https://zoth.nullai.tech`)** — Static, prerendered dossiers for all **86 tools** and **45 workstation suites**, complete with exact `git clone` commands, assigned loopback ports, CLI/MCP invocations, JSON-LD Schema.org graphs, and downloadable desktop bundles.
-2. **Local Loopback Supervisor (`127.0.0.1:3000`)** — Runs on ZothOS, Linux, macOS, or Windows to coordinate real local sockets, CLI binaries, PTY swarms, STDP memory (`:8094`), Vaelor DAG L1 (`:8140`), Swarm Multiplexer (`:8141`), ZothOS-Lite (`:8145`), and Zoth Civilization (`:9393`) across collision-free loopback ports (`:5173`–`:9995`).
+1. **Public Architectural Index (`https://zoth.nullai.tech`)** — Static, prerendered dossiers for all **87 registered tools** (`43` in-browser/WebGPU + `44` local CLI/daemon/hybrid across `85` unique GitHub repositories; `86` published + `1` local-sandbox `zothnet`) and **45 workstation suites** across **178 static HTML routes**, complete with exact `git clone` commands, `85` collision-free loopback ports, CLI/MCP invocations, JSON-LD Schema.org graphs, and downloadable desktop bundles.
+2. **Local Loopback Supervisor (`127.0.0.1:3000`)** — Runs on ZothOS, Linux, macOS, or Windows to coordinate real local sockets, CLI binaries, PTY swarms, STDP memory (`:8094`), Vaelor DAG L1 (`:8140`), Swarm Multiplexer (`:8141`), ZothOS-Lite (`:8145`), Zoth Bot OS (`:8190`), Zoth AutoBot (`:8192`), and Zoth Civilization (`:9393`) across collision-free loopback ports (`:5173`–`:9995`).
 
 ---
 
@@ -43,8 +43,8 @@ Zoth Studio v2 operates in two cleanly separated modes with zero simulated widge
 git clone https://github.com/NullAITech/zoth-studio-v2.git
 cd zoth-studio-v2
 npm install
-npm run build        # Vite 5 bundle + 177 static HTML routes + sitemap.xml
-node scripts/serve.mjs
+npm run build        # Vite 5 bundle + 178 static HTML routes + sitemap.xml
+node server/serve.mjs --port 3000
 # Open http://127.0.0.1:3000
 ```
 
@@ -62,19 +62,19 @@ bash tools/scan-secrets.sh
 ```mermaid
 flowchart LR
     subgraph UI["Zoth Studio v2 (React 19 · Vite 5 · Dual-Theme)"]
-        Dir["86-Tool Registry<br/>(/tools & /arsenal)"]
+        Dir["87-Tool Registry<br/>(/tools & /arsenal)"]
         Dossier["45 Workstation Dossiers<br/>(/workstations/*)"]
         Intro["U+2800 Braille + Bayer 8x8<br/>Two-Shutter Aperture"]
     end
 
     subgraph Host["Local Loopback Host (127.0.0.1 Only)"]
-        Srv["scripts/serve.mjs (:3000)<br/>Origin & Traversal Guarded"]
-        Daemons["Core Daemons<br/>Memory :8094 · Bridge :8102 · Adytum :8135<br/>Vaelor :8140 · Swarm :8141 · Civ :9393"]
+        Srv["server/serve.mjs (:3000)<br/>Origin & Traversal Guarded"]
+        Daemons["Core Daemons<br/>Memory :8094 · Bridge :8102 · Adytum :8135<br/>Vaelor :8140 · Swarm :8141 · AutoBot :8192 · Civ :9393"]
         CLIs["Standalone Repos & ZothOS CLIs<br/>~/NullAITech/* · /usr/local/bin/*"]
     end
 
     subgraph Build["Static AEO / SEO Output"]
-        Pre["scripts/prerender.mjs<br/>177 Static HTML + JSON-LD"]
+        Pre["scripts/prerender.mjs<br/>178 Static HTML + JSON-LD"]
         Feeds["/api/tools.json · /api/workstations.json<br/>/llms.txt · /sitemap.xml"]
     end
 
@@ -102,6 +102,8 @@ flowchart LR
 | `/vaelor` | **Vaelor L1 Lattice** | `:8140` | [`NullAITech/zoth-os`](https://github.com/NullAITech/zoth-os) | Feeless account-lattice DAG ledger, PoUW compute & 17 MCP tools |
 | `/consensus` | **Byzantine Quorum Guard** | `:8106` | [`1nc0gn30/agent-policy-auditor`](https://github.com/1nc0gn30/agent-policy-auditor) | Proposer/Skeptic/Auditor quorum & OWASP LLM policy verification |
 | `/agora` | **Zoth Civilization v3.0** | `:9393` | [`1nc0gn30/zoth-civilization`](https://github.com/1nc0gn30/zoth-civilization) | Multi-agent autonomous society simulation with Hermes/Flash support |
+| `/tools/zoth-bot-os` | **Zoth Bot OS v2.1.0** | `:8190` | [`1nc0gn30/zoth-bot-os`](https://github.com/1nc0gn30/zoth-bot-os) | Mobile-first PWA, Android APK & desktop multi-agent command deck |
+| `/tools/zoth-autobot` | **Zoth AutoBot v3.3.0** | `:8192` | [`1nc0gn30/zoth-autobot`](https://github.com/1nc0gn30/zoth-autobot) | Context-window bot governor for AGY/Hermes/Muse with 15 stdio MCP tools |
 
 ---
 
@@ -126,19 +128,20 @@ Verified prebuilt packages are published on [**GitHub Releases (`v2.2.0`)**](htt
 <details>
 <summary><strong>Inspect the 4-stage CI pipeline & repository layout</strong></summary>
 
-1. **Registry Integrity (`scripts/registry-check.py`)** — Validates parity across `public/api/tools.json` (`86` tools), `public/api/workstations.json` (`45` workstations), and `src/data/toolsData.js` with `0` port collisions.
-2. **Engine & Deep-Link Suites (`scripts/test-*-engine.mjs`, `scripts/test-aeo-vocabulary.mjs`)** — Deterministic unit tests covering Schema.org vocabulary linting, Shannon entropy, RFC 7519 WebCrypto JWT verification, WCAG contrast, PWA installability, and deep-link mirror byte-parity.
+1. **Registry Integrity (`scripts/registry-check.py`)** — Validates parity across `public/api/tools.json` (`87` tools), `public/api/workstations.json` (`45` workstations), and `src/data/toolsData.js` with `85` unique loopback ports and `0` port collisions.
+2. **Engine & Deep-Link Suites (`scripts/test-*-engine.mjs`, `scripts/test-aeo-vocabulary.mjs`, `scripts/test-zothnet-mixnet-engine.mjs`)** — Deterministic unit tests covering Schema.org vocabulary linting, ZothNet Sphinx mixnet circuits, Shannon entropy, RFC 7519 WebCrypto JWT verification, WCAG contrast, PWA installability, and deep-link mirror byte-parity.
 3. **Loopback Server Security (`scripts/test-serve.mjs`)** — Asserts path-traversal blocking, cross-origin launch rejection (`403`), and `X-Content-Type-Options: nosniff`.
 4. **125-Route Headless Hydration (`scripts/test-routes.mjs`)** — Verifies prerendered HTML shells & live React hydration with `0` console errors, plus Gitleaks secret scanning (`tools/scan-secrets.sh`).
 
 ```text
 zoth-studio-v2/
-├── public/api/           # Canonical tools.json (86) & workstations.json (45)
-├── public/sitemap.xml    # Synchronized 177-route sitemap + llms.txt
-├── scripts/              # prerender.mjs, serve.mjs, registry-check.py & test suites
+├── public/api/           # Canonical tools.json (87) & workstations.json (45)
+├── public/sitemap.xml    # Synchronized 178-route sitemap + llms.txt
+├── scripts/              # prerender.mjs, registry-check.py & unit/deep-link test suites
+├── server/               # serve.mjs loopback supervisor (:3000)
 ├── src/components/tools/ # Interactive God-Mode tool workstations
 ├── src/motion/           # U+2800 Braille + Bayer 8x8 two-shutter IntroDirector
-├── src/utils/            # Pure client-side engines (AEO, crypto, WCAG, deep-links)
+├── src/utils/            # Pure client-side engines (AEO, crypto, WCAG, mixnet, deep-links)
 └── tools/scan-secrets.sh # Pre-push Gitleaks secret gate
 ```
 

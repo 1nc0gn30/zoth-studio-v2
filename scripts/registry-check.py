@@ -34,11 +34,13 @@ def ok(msg):
 def main():
     print(f"\n{GOLD}{BOLD}ZOTH REGISTRY INTEGRITY GATE{RESET}\n")
 
-    # Locate studio root
+    # Locate studio root (prefer script's own repo and cwd before host fallbacks)
+    script_repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     candidates = [
+        script_repo,
+        os.getcwd(),
         os.path.expanduser('~/NullAITech/zoth-studio-v2'),
         '/opt/zoth-studio',
-        os.getcwd()
     ]
     studio_root = None
     for c in candidates:
@@ -52,7 +54,7 @@ def main():
     tools_json_path = os.path.join(studio_root, 'public/api/tools.json')
     tools_data_path = os.path.join(studio_root, 'src/data/toolsData.js')
     workstations_path = os.path.join(studio_root, 'src/data/workstations.js')
-    catalog_path = os.path.expanduser('~/NullAITech/zoth-npm/catalog.json')
+    catalog_path = os.path.join(os.path.dirname(os.path.abspath(studio_root)), 'zoth-npm', 'catalog.json')
 
     # 1. Parse tools.json
     try:
