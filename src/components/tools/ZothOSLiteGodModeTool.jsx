@@ -199,7 +199,7 @@ export ZOTH_PRIMARY_GUARD="STRICT_READONLY"`,
     label: 'zoth-sandbox exec',
     cmd: 'zoth-sandbox exec -- npm run build && node --test',
     output: `[zoth-sandbox] Isolating TMPDIR & build caches under /mnt/zoth-dev/.sandbox/
-[zoth-sandbox] Guard verified: /home/zoth/NullAITech & /opt/zoth-studio untouched
+[zoth-sandbox] Guard verified: ~/NullAITech & /opt/zoth-studio untouched
 [zoth-sandbox] Binding preview strictly to ephemeral 127.0.0.1:19084
 [zoth-sandbox] Exit 0 · 0 primary NVMe mutations`,
   },

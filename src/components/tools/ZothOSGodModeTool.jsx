@@ -91,7 +91,7 @@ const DUAL_BOOT_SANDBOX_CMDS = [
   {
     id: 'exec',
     cmd: 'zoth-sandbox exec -- npm run build && node --test',
-    detail: 'Executes isolated builds & verification inside /mnt/zoth-dev with zero mutation to /home/zoth/NullAITech or /opt/zoth-studio.',
+    detail: 'Executes isolated builds & verification inside /mnt/zoth-dev with zero mutation to ~/NullAITech or /opt/zoth-studio.',
   },
   {
     id: 'audit-chroot',
