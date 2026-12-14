@@ -103,7 +103,7 @@ flowchart LR
 | `/consensus` | **Byzantine Quorum Guard** | `:8106` | [`1nc0gn30/agent-policy-auditor`](https://github.com/1nc0gn30/agent-policy-auditor) | Proposer/Skeptic/Auditor quorum & OWASP LLM policy verification |
 | `/agora` | **Zoth Civilization v3.0** | `:9393` | [`1nc0gn30/zoth-civilization`](https://github.com/1nc0gn30/zoth-civilization) | Multi-agent autonomous society simulation with Hermes/Flash support |
 | `/tools/zoth-bot-os` | **Zoth Bot OS v2.1.0** | `:8190` | [`1nc0gn30/zoth-bot-os`](https://github.com/1nc0gn30/zoth-bot-os) | Mobile-first PWA, Android APK & desktop multi-agent command deck |
-| `/tools/zoth-autobot` | **Zoth AutoBot v3.3.0** | `:8192` | [`1nc0gn30/zoth-autobot`](https://github.com/1nc0gn30/zoth-autobot) | Context-window bot governor for AGY/Hermes/Muse with 15 stdio MCP tools |
+| `/tools/zoth-autobot` · `/autobot` | **Zoth AutoBot v4.2.0** | `:8192` | [`1nc0gn30/zoth-autobot`](https://github.com/1nc0gn30/zoth-autobot) | Context-window governor, native AGY/Hermes/Muse auto-router, Bot Fleet Studio, Workspace Auto-Harvest, corpus backfill, 60fps showreel & 18 stdio MCP tools |
 
 ---
 

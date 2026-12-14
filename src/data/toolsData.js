@@ -1624,7 +1624,7 @@ export const microTools = [
     priceCents: 0,
     stripeUrl: 'https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X',
     pricing: '100% Free & Open-Access',
-    description: 'Context-window Autonomous Bot Governor v4.2.0 (:8192) monitoring Antigravity (AGY), multi-profile Hermes & Meta Muse Code sessions with 134× incremental tail parsing, <8ms warm scans, 5-axis Shannon focus, Bot Fleet Studio (76 synced bots, 100/100 fleet health), Auto-Router, Full-History Corpus Backfill, 1-click sanitized Context Handoff Briefs, trajectory replay, 5%–95% tipping-curve sweep, transition alerts SSE, Chronicle Vault continuity, 9/9 deterministic proofs, and 18 stdio MCP tools.',
+    description: 'Context-window Autonomous Bot Governor v4.2.0 (:8192) monitoring Antigravity (AGY), multi-profile Hermes & Meta Muse Code sessions with 134× incremental tail parsing, <8ms warm scans, 5-axis Shannon focus, Bot Fleet Studio (76 synced bots, 100/100 fleet health, Workspace Auto-Harvest, single-bot export/import/clone), native 3-runtime Auto-Router, Full-History Corpus Backfill, 1-click sanitized Context Handoff Briefs, trajectory replay, 60fps launch showreel & /autobot showcase, Chronicle Vault continuity, 9/9 deterministic proofs, and 18 stdio MCP tools.',
     localPort: 8192,
     localUrl: 'http://127.0.0.1:8192',
     version: '4.2.0',

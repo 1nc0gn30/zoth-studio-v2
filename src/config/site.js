@@ -907,10 +907,10 @@ export function generateSchemaGraph(path = '/') {
           'mainEntity': [
             {
               '@type': 'Question',
-              'name': 'Which AI agent runtimes does Zoth AutoBot v3.3.0 monitor?',
+              'name': 'Which AI agent runtimes does Zoth AutoBot v4.2.0 monitor?',
               'acceptedAnswer': {
                 '@type': 'Answer',
-                'text': 'Zoth AutoBot monitors Antigravity (AGY) JSONL transcripts, Hermes Agent SQLite state databases, and Meta Muse Code sessions locally on 127.0.0.1:8192 with cached ~2ms warm scans, rolling compaction burn sparklines, and cross-agent handoff detection.'
+                'text': 'Zoth AutoBot v4.2.0 monitors and natively auto-routes Antigravity (AGY) JSONL transcripts, multi-profile Hermes Agent SQLite state databases, and Meta Muse Code sessions locally on 127.0.0.1:8192 with <8ms warm scans, 0.37ms live tail updates, rolling compaction burn sparklines, full-history corpus backfill, and cross-agent handoff detection.'
               }
             },
             {
@@ -926,7 +926,7 @@ export function generateSchemaGraph(path = '/') {
               'name': 'How does Zoth AutoBot integrate with Zoth Bot OS, Chronicle Vault, and MCP clients?',
               'acceptedAnswer': {
                 '@type': 'Answer',
-                'text': 'Forged and evolved bots sync non-destructively to Zoth Bot OS (:8190/api/bots), inherit past friction guardrails and unfinished loops from Chronicle Vault (:8161), generate 1-click secret-redacted Context Handoff Briefs, expose Prometheus /metrics plus portable JSON state backup/restore, and serve 15 zero-dependency JSON-RPC 2.0 stdio MCP tools via zoth-autobot mcp, 100% free and open access with zero cloud telemetry.'
+                'text': 'Forged, auto-harvested, and backfilled bots sync non-destructively to Zoth Bot OS (:8190/api/bots), inherit past friction guardrails and unfinished loops from Chronicle Vault (:8161), expose Bot Fleet Studio (76 synced bots, Work Dossiers, Trash restore, single-bot export/import/clone) plus the 60fps /autobot showcase, generate 1-click secret-redacted Context Handoff Briefs, expose Prometheus /metrics plus portable JSON state backup/restore, and serve 18 zero-dependency JSON-RPC 2.0 stdio MCP tools via zoth-autobot mcp, 100% free and open access with zero cloud telemetry.'
               }
             }
           ]
