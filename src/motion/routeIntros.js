@@ -75,7 +75,7 @@ function resolveToolCategoryStyle(tool) {
   if (!tool) return { clip: 'tools', accentKey: 'gold' };
   if (tool.id === 'zoth-os') return { clip: 'zoth-os', accentKey: 'gold' };
   const cat = (tool.category || tool.band || '').toLowerCase();
-  if (cat.includes('security') || cat.includes('recon') || cat.includes('opsec') || cat.includes('enclave')) {
+  if (cat.includes('security') || cat.includes('recon') || cat.includes('opsec') || cat.includes('enclave') || cat.includes('red') || cat.includes('blue')) {
     return { clip: 'hexstrike', accentKey: 'crimson' };
   }
   if (cat.includes('memory') || cat.includes('brain')) {

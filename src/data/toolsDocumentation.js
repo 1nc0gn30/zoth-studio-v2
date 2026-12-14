@@ -4840,6 +4840,57 @@ export const toolsDocumentation = {
           "Action-Intelligence Due Radar — Parses P0/P1/P2 priority, @owner handles, and due:/by:/⏰ deadlines from any `- [ ]` task; buckets overdue / due-today / scheduled; ranks open work P0→P2 by nearest deadline with color-coded status tiles and owner chips.",
           "Copy & Download Review Bundle — One-click clipboard copy plus notes-review.json download (now including actionIntel); nothing is transmitted anywhere."
       ]
+  },
+  "zoth-redblue-arena": {
+      "whyUse": "Provides a dedicated Red/Blue Team Wing directly inside Zoth Studio and ZothOS: dissect PE/ELF binaries locally without cloud uploads, validate Sigma & YARA rules against real attack telemetry, hunt C2 beacons/DNS tunnels/JA3 fingerprints in local PCAP/Zeek captures, score MITRE ATT&CK coverage, and monitor local ZothOS sandbox sensors.",
+      "problemSolved": "Bridges offensive telemetry inspection (inspired by Church of Malware SPECTRA and Decepticon) with defensive detection engineering (SigmaHQ, YARA-X, RITA/Zeek, Mandiant CAPA, ATT&CK Navigator, OpenCanary) in a single zero-egress browser + loopback CLI deck.",
+      "architecture": "Zero-dependency shared ESM engine (`engine.js` + `netEngine.js`) running identically in-browser, on Node.js loopback HTTP (:8162), as the ZothOS CLI (`zoth-redblue`), and as a 7-tool JSON-RPC 2.0 stdio MCP server.",
+      "aiAgentProtocol": {
+          "mcpTool": "redblue_analyze_pcap",
+          "description": "Statically dissect local PE/ELF binaries, analyze PCAP/PCAPNG/Zeek logs for RITA beacons/DNS tunnels/JA3, evaluate/transpile Sigma YAML rules, scan with YARA, compute ATT&CK coverage, and probe ZothOS loopback sensors over stdio MCP.",
+          "cliExample": "zoth-redblue mcp  # or: zoth-redblue pcap-analyze --specimen pcap-c2-beacon --json",
+          "inputSchema": {
+              "type": "object",
+              "properties": {
+                  "localPath": { "type": "string", "description": "Path to local .pcap/.pcapng/Zeek log or ELF/PE binary" },
+                  "specimenId": { "type": "string", "description": "pcap-c2-beacon | zeek-dns-tunnel | pcap-benign-baseline" }
+              }
+          },
+          "outputSchema": {
+              "format": "string",
+              "summary": "object",
+              "beacons": "array",
+              "dnsProfiles": "array",
+              "tlsFingerprints": "array",
+              "mitreTechniques": "array"
+          }
+      },
+      "quickstart": [
+          "zoth-redblue dissect /bin/ls --json",
+          "zoth-redblue pcap-analyze --specimen pcap-c2-beacon --json",
+          "zoth-redblue sigma-test --rule sigma-linux-revshell --json",
+          "zoth-redblue sigma-compile --rule sigma-powershell-encoded --target splunk",
+          "zoth-redblue yara-scan --rule yara-pe-syscall-evasion --specimen pe64-packed-beacon --json",
+          "zoth-redblue matrix --navigator --json",
+          "zoth-redblue serve --port 8162"
+      ],
+      "cliCommands": [
+          "zoth-redblue dissect /bin/ls --json                                          # Static PE32/PE32+ & ELF32/ELF64 header, section entropy & CAPA report",
+          "zoth-redblue pcap-analyze --specimen pcap-c2-beacon --json                   # Browser-parity PCAP/PCAPNG & Zeek RITA beacon, DNS tunnel & JA3 report",
+          "zoth-redblue sigma-test --rule sigma-linux-revshell --json                   # Evaluate Sigma YAML against attack+benign telemetry with TP/FP precision",
+          "zoth-redblue sigma-compile --rule sigma-powershell-encoded --target splunk   # Compile Sigma YAML to Splunk SPL, Elastic KQL, Wazuh XML, or SQL",
+          "zoth-redblue yara-scan --rule yara-pe-syscall-evasion --specimen pe64-packed-beacon --json",
+          "zoth-redblue matrix --navigator --json                                       # Export MITRE ATT&CK Navigator v4.5 JSON coverage layer",
+          "zoth-redblue sandbox-status --json                                           # Read-only probe of installed ZothOS sensors, Docker & loopback sockets",
+          "zoth-redblue mcp                                                             # Start 7-tool JSON-RPC 2.0 stdio MCP server"
+      ],
+      "features": [
+          "Browser-Local PE32/PE32+ & ELF32/ELF64 Dissector — Parses headers, mitigations (ASLR/DEP/CFG/PIE/NX/RELRO/StackCanary), per-section Shannon entropy, imports, ASCII+UTF-16LE strings, CAPA-style ATT&CK capabilities, and local hex slices with zero uploads.",
+          "Sigma & YARA Detection Forge — Evaluates Sigma YAML rules with modifiers & wildcard quantifiers against telemetry packs, compiles to Splunk SPL, Elastic KQL, Wazuh XML & SQL, and runs YARA byte-offset scans with hex wildcards.",
+          "PCAP / PCAPNG & Zeek Flow & Beacon Analyzer — Decodes libpcap, PCAPNG, Zeek TSV (#fields) & NDJSON locally; computes RITA-style C2 beacon periodicity & jitter plots, DNS subdomain Shannon entropy, TLS ClientHello MD5 JA3 hashes, and synthesizes Sigma/Suricata rules.",
+          "Interactive MITRE ATT&CK 10×30 Coverage Matrix — Combines Sigma/YARA rules, active binary hits (BIN), active network hits (NET), and clickable Purple-Team outcomes with 1-click ATT&CK Navigator v4.5 JSON export.",
+          "ZothOS Loopback Sandbox & Open-Source Stack Bridge (:8162) — Probes local installed security engines, socket posture, and generates isolated loopback-only docker-compose.yml templates."
+      ]
   }
 };
 

@@ -1647,6 +1647,24 @@ export const microTools = [
     localUrl: '',
     version: '1.2.0',
     pull: 'zoth-comfy --help  # or: git clone https://github.com/1nc0gn30/zoth-comfy-foundry.git',
+  },
+  {
+    id: 'zoth-redblue-arena',
+    published: true,
+    name: 'Zoth Red/Blue Arena',
+    repo: 'zoth-redblue-arena',
+    category: 'Red & Blue Team',
+    executionType: 'local_cli',
+    github: 'https://github.com/1nc0gn30/zoth-redblue-arena',
+    priceUsd: '0',
+    priceCents: 0,
+    stripeUrl: 'https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X',
+    pricing: '100% Free & Open-Access',
+    description: 'Zoth Red/Blue Team Wing (:8162) uniting a zero-upload browser-local PE32/PE32+ & ELF32/ELF64 Binary Dissector (Shannon entropy, mitigations, strings, CAPA-style ATT&CK capabilities), live Sigma YAML & YARA Detection Forge (Splunk SPL, Elastic KQL, Wazuh XML, SQL transpiler + byte-offset scanner), PCAP/PCAPNG & Zeek Flow/Beacon Analyzer (RITA beacon scoring, DNS tunneling entropy, TLS ClientHello MD5 JA3, Sigma/Suricata rule synthesis), interactive 10×30 MITRE ATT&CK Coverage Matrix with Navigator v4.5 JSON export, loopback ZothOS sensor telemetry, and 7-tool stdio MCP server.',
+    localPort: 8162,
+    localUrl: 'http://127.0.0.1:8162',
+    version: '1.1.0',
+    pull: 'zoth-redblue --help  # or: zoth-redblue serve --port 8162',
   }
 ];
 
