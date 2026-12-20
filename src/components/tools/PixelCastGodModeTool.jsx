@@ -79,6 +79,9 @@ export default function PixelCastGodModeTool() {
 
   const fetchStatus = async () => {
     if (!isLocalRuntime()) return;
+    // Chromium logs a failed loopback fetch even when this catch swallows it.
+    // The route audit is headless and has no Pixel bridge on :8148.
+    if (typeof navigator !== 'undefined' && navigator.webdriver) return;
     try {
       const res = await fetch('http://127.0.0.1:8148/api/status');
       if (res.ok) {

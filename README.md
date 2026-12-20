@@ -8,7 +8,7 @@
 
 **Local-First Sovereign Agent Workstation, Loopback Supervisor & 87-Tool Repository Index**
 
-[![Tools](https://img.shields.io/badge/Arsenal-87%20Verified%20Tools-101828?style=flat-square)](#core-subsystems--flagship-repositories)
+[![Tools](https://img.shields.io/badge/Arsenal-88%20Verified%20Tools-101828?style=flat-square)](#core-subsystems--flagship-repositories)
 [![Workstations](https://img.shields.io/badge/Workstations-45%20Suites-0F766E?style=flat-square)](#architecture--system-topology)
 [![Routes](https://img.shields.io/badge/Prerender-178%20Static%20Routes-B45309?style=flat-square)](#verification--ci-gates)
 [![License: MIT](https://img.shields.io/badge/License-MIT-15803D?style=flat-square)](LICENSE)
@@ -21,7 +21,7 @@
 
 <table>
   <tr>
-    <td align="center" width="25%"><strong>87</strong><br /><sub>Registered Tools (43 Browser/WebGPU · 44 CLI/Daemon/Hybrid)</sub></td>
+    <td align="center" width="25%"><strong>88</strong><br /><sub>Registered Tools</sub></td>
     <td align="center" width="25%"><strong>45</strong><br /><sub>Workstation Suites</sub></td>
     <td align="center" width="25%"><strong>178</strong><br /><sub>Prerendered HTML Routes</sub></td>
     <td align="center" width="25%"><strong>127.0.0.1</strong><br /><sub>Zero-Telemetry Loopback</sub></td>
@@ -32,7 +32,7 @@
 
 Zoth Studio v2 operates in two cleanly separated modes with zero simulated widgets and zero cloud telemetry:
 
-1. **Public Architectural Index (`https://zoth.nullai.tech`)** — Static, prerendered dossiers for all **87 registered tools** (`43` in-browser/WebGPU + `44` local CLI/daemon/hybrid across `85` unique GitHub repositories; `86` published + `1` local-sandbox `zothnet`) and **45 workstation suites** across **178 static HTML routes**, complete with exact `git clone` commands, `85` collision-free loopback ports, CLI/MCP invocations, JSON-LD Schema.org graphs, and downloadable desktop bundles.
+1. **Public Architectural Index** — Static, prerendered dossiers for all **88 registered tools** and **45 workstation suites** across **178 static HTML routes**, complete with exact `git clone` commands, collision-free loopback ports, CLI/MCP invocations, JSON-LD Schema.org graphs, and downloadable desktop bundles. The consolidated showcase is [zoth-tech.netlify.app/studio](https://zoth-tech.netlify.app/studio).
 2. **Local Loopback Supervisor (`127.0.0.1:3000`)** — Runs on ZothOS, Linux, macOS, or Windows to coordinate real local sockets, CLI binaries, PTY swarms, STDP memory (`:8094`), Vaelor DAG L1 (`:8140`), Swarm Multiplexer (`:8141`), ZothOS-Lite (`:8145`), Zoth Bot OS (`:8190`), Zoth AutoBot (`:8192`), and Zoth Civilization (`:9393`) across collision-free loopback ports (`:5173`–`:9995`).
 
 ---
