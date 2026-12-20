@@ -30,8 +30,12 @@ export const ACCENTS_LIGHT = {
 
 // Ordered: first match wins. `match` is tested against location.pathname.
 const ROUTES = [
-  { match: /^\/$/, clip: 'home', label: 'Zoth Studio', kicker: 'Local-First AI Systems & Repositories', accent: 'gold', brailleShape: 'astrolabe' },
-  { match: /^\/autobot\/?$/, clip: 'swarm', label: 'Zoth AutoBot v4.2.0', kicker: 'Context Governor · Bot Studio · :8192', accent: 'gold', brailleShape: 'quorum' },
+  { match: /^\/$/, clip: 'home', label: 'Zoth', kicker: 'Build with AI on your own machine · by NullAI', accent: 'gold', brailleShape: 'astrolabe' },
+  { match: /^\/projects\/?$/, clip: 'home', label: 'Projects', kicker: 'One project · Every tool connected', accent: 'gold', brailleShape: 'grid' },
+  { match: /^\/get\/?$/, clip: 'zoth-os', label: 'Get Zoth', kicker: 'Computer · Workstation · Temporary USB', accent: 'gold', brailleShape: 'shield' },
+  { match: /^\/devices\/?$/, clip: 'bridges', label: 'Devices & Network', kicker: 'Opt-in connections · Mobile · Spatial', accent: 'sky', brailleShape: 'dag' },
+  { match: /^\/brand\/?$/, clip: 'home', label: 'Brand Kit', kicker: 'Official Zoth logo & identity system', accent: 'gold', brailleShape: 'astrolabe' },
+  { match: /^\/autobot\/?$/, clip: 'swarm', label: 'Zoth AutoBot v4.3.0', kicker: 'Context Governor · OpenAPI 3.1 · :8192', accent: 'gold', brailleShape: 'quorum' },
   { match: /^\/arsenal\/?$/, clip: 'arsenal', label: 'The Sovereign Arsenal', kicker: `${microTools.length} Standalone Repositories · CLI & Daemons`, accent: 'gold', brailleShape: 'grid' },
   { match: /^\/vaelor\/?$/, clip: 'consensus', label: 'Vaelor L1 Network', kicker: 'PoUW DAG Architecture · :8140', accent: 'gold', brailleShape: 'dag' },
   { match: /^\/adytum\/docs\/?$/, clip: 'adytum', label: 'Adytum · Docs', kicker: 'Autonomous Loop Specification', accent: 'gold', brailleShape: 'astrolabe' },

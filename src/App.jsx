@@ -43,6 +43,10 @@ const VoiceStationPage = lazy(() => import('./pages/VoiceStationPage'));
 const AgoraPage = lazy(() => import('./pages/AgoraPage'));
 const VaelorPage = lazy(() => import('./pages/VaelorPage'));
 const UiKitPage = lazy(() => import('./pages/UiKitPage'));
+const ProjectsPage = lazy(() => import('./pages/ProjectsPage'));
+const GetZothPage = lazy(() => import('./pages/GetZothPage'));
+const DevicesPage = lazy(() => import('./pages/DevicesPage'));
+const BrandPage = lazy(() => import('./pages/BrandPage'));
 
 function RouteFallback() {
   const theme = useTheme();
@@ -170,6 +174,11 @@ function AppShell({ mode, onToggleTheme }) {
               <Suspense fallback={<RouteFallback />}>
                 <Routes>
                   <Route path="/" element={<HomePage />} />
+                  <Route path="/app" element={<Navigate to="/projects" replace />} />
+                  <Route path="/projects" element={<ProjectsPage />} />
+                  <Route path="/get" element={<GetZothPage />} />
+                  <Route path="/devices" element={<DevicesPage />} />
+                  <Route path="/brand" element={<BrandPage />} />
                   <Route path="/arsenal" element={<ArsenalPage />} />
                   <Route path="/adytum" element={<AdytumShowcasePage />} />
                   <Route path="/adytum/docs" element={<AdytumPage />} />

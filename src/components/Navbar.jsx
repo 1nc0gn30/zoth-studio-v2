@@ -27,56 +27,68 @@ import LightModeIcon from '@mui/icons-material/LightMode';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import SearchIcon from '@mui/icons-material/Search';
 import CloseIcon from '@mui/icons-material/Close';
-import GitHubIcon from '@mui/icons-material/GitHub';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 
-import GoldenZLogo3D from './GoldenZLogo3D';
+import ZothLogo from './ZothLogo';
 import { microTools } from '../data/toolsData';
 import { workstations } from '../data/workstations';
-import { arsenalStats } from '../data/arsenalData';
 
 const mono = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace';
-const display = '"Celtic Garamond", Georgia, "Times New Roman", serif';
 
 const primaryNav = [
-  { label: 'Arsenal', path: '/arsenal' },
-  { label: 'ZothOS', path: '/zoth-os' },
-  { label: 'Swarm', path: '/swarm' },
-  { label: 'Memory', path: '/memory' },
-  { label: 'WebGen', path: '/webgen' },
-  { label: 'HexStrike', path: '/hexstrike' },
+  { label: 'Projects', path: '/projects' },
+  { label: 'Tools', path: '/tools' },
+  { label: 'Agents', path: '/swarm' },
+  { label: 'Devices', path: '/devices' },
 ];
 
 const moreSystemItems = [
-  { label: 'Zoth AutoBot', path: '/autobot', desc: 'Context Governor · Bot Studio · 18 MCP Tools' },
-  { label: `Tool Repositories (${microTools.length} Free)`, path: '/tools', desc: '56 In-Browser + 29 CLI across 79 public GitHub repos' },
-  { label: `Architecture Dossiers (${workstations.length})`, path: '/workstations', desc: 'Studio modules, cadres & daemon topology' },
-  { label: 'Zoth UI Kit (@zoth/ui)', path: '/ui-kit', desc: 'Reusable React & Vanilla UI components + scaffolder' },
-  { label: 'Adytum 22-Key Chamber', path: '/adytum', desc: '22-key deterministic planning specification' },
-  { label: 'Byzantine Consensus', path: '/consensus', desc: 'Multi-model verification & quorum protocol' },
-  { label: 'Command Bridges', path: '/bridges', desc: 'Local IPC & authenticated relay topology' },
-  { label: 'Voice Station', path: '/voice', desc: 'Local neural speech & DSP pipeline' },
-  { label: 'Vaelor L1', path: '/vaelor', desc: 'PoUW directed acyclic graph specification' },
-  { label: 'The Agora', path: '/agora', desc: 'Autonomous agent discourse protocol' },
+  { label: 'Get Zoth', path: '/get', desc: 'Use your computer, boot a workstation, or start a USB session' },
+  { label: 'Memory & Recall', path: '/memory', desc: 'Project history, Chronicle Vault & Neuro-Memory' },
+  { label: 'AutoBot', path: '/autobot', desc: 'Context governor & specialist bot studio' },
+  { label: 'Full Arsenal', path: '/arsenal', desc: 'Browse the complete tool directory' },
+  { label: 'Workstations', path: '/workstations', desc: 'Dedicated cockpits & system modules' },
+  { label: 'Network (ZothNet)', path: '/tools/zothnet', desc: 'Optional encrypted peer-to-peer networking' },
+  { label: 'Build Apps (Bolt)', path: '/tools/zoth-bolt', desc: 'Local full-stack AI app builder' },
+  { label: 'Security (HexStrike)', path: '/hexstrike', desc: 'Defensive audit & recon suite' },
+  { label: 'Planning (Adytum)', path: '/adytum', desc: 'Architectural spec & invariant planner' },
+  { label: 'Consensus', path: '/consensus', desc: 'Multi-model verification & quorum' },
+  { label: 'Labs & Agora', path: '/agora', desc: 'Experimental agent worlds & discourse' },
+  { label: 'Voice Station', path: '/voice', desc: 'Local speech & voice channels' },
+  { label: 'Brand Kit', path: '/brand', desc: 'Official Zoth logos, colors & downloads' },
 ];
 
 const docsMenuItems = [
-  { label: 'System Documentation', path: '/docs', desc: 'Zero-egress invariants & installation guides' },
-  { label: 'Six Math Pillars', path: '/docs/math', desc: 'STDP, Byzantine quorum & Shannon entropy proofs' },
-  { label: 'AX Protocol', path: '/ax', desc: 'Machine-readable agent discovery standard' },
-  { label: 'Architecture FAQs', path: '/faqs', desc: 'Local execution, open-access & hardware specs' },
-  { label: 'Studio Gallery', path: '/gallery', desc: '60fps aperture reels & architectural captures' },
+  { label: 'Documentation', path: '/docs', desc: 'Guides, architecture & local setup' },
+  { label: 'UI Kit (@zoth/ui)', path: '/ui-kit', desc: 'Shared components & project scaffolder' },
+  { label: 'Six Math Pillars', path: '/docs/math', desc: 'Formal foundations & interactive labs' },
+  { label: 'AX Protocol', path: '/ax', desc: 'Machine-readable agent discovery' },
+  { label: 'FAQs', path: '/faqs', desc: 'Privacy, local execution & downloads' },
 ];
 
 const ecosystemExternalItems = [
-  { label: 'ZothOS v3.4.0 (zothos.nullai.tech)', href: 'https://zothos.nullai.tech' },
-  { label: 'ZothOS-Lite v1.2 (zothos-lite.nullai.tech)', href: 'https://zothos-lite.nullai.tech' },
-  { label: 'Zoth Civilization v3.0', href: 'https://zoth-civilization.netlify.app' },
-  { label: 'ZothNet Mesh (zothnet.nullai.tech)', href: 'https://zothnet.nullai.tech' },
-  { label: 'NullAI Platform (nullai.tech)', href: 'https://nullai.tech' },
-  { label: 'FieldKit (nullai.tech/fieldkit)', href: 'https://nullai.tech/fieldkit' },
-  { label: '1nc0gn30 (1nc0gn30.si)', href: 'https://1nc0gn30.si' },
+  { label: 'NullAI (Company & Lab)', href: 'https://nullai.tech' },
+  { label: 'ZothOS Workstation', href: 'https://zothos.nullai.tech' },
+  { label: 'ZothOS Lite (USB)', href: 'https://zothos-lite.nullai.tech' },
+  { label: 'ZothNet Networking', href: 'https://zothnet.nullai.tech' },
+  { label: 'Zoth Civilization (Labs)', href: 'https://zoth-civilization.netlify.app' },
+  { label: 'FieldKit Standard', href: 'https://nullai.tech/fieldkit' },
+];
+
+// Legacy product name aliases so search always finds the right home inside Zoth
+const LEGACY_SEARCH_ALIASES = [
+  { terms: 'zoth studio workspace app home', label: 'Zoth Workspace (formerly Zoth Studio)', sub: 'Projects & browser tools', path: '/projects' },
+  { terms: 'zothos workstation linux os debian', label: 'Workstation Mode (ZothOS)', sub: 'Bootable Debian workstation', path: '/zoth-os' },
+  { terms: 'zothos lite usb portable amnesic toram', label: 'Temporary USB Mode (ZothOS Lite)', sub: 'RAM-only portable session', path: '/tools/zothos-lite' },
+  { terms: 'zothnet mesh network relay privacy', label: 'Network (ZothNet)', sub: 'Opt-in encrypted networking inside Devices', path: '/devices' },
+  { terms: 'autobot bot os hermes cursorz agents', label: 'Agents (AutoBot & Swarm)', sub: 'Choose assistants & manage permissions', path: '/autobot' },
+  { terms: 'chronicle vault neuro memory recall history', label: 'Memory (Chronicle & Neuro-Memory)', sub: 'Project history & recall', path: '/memory' },
+  { terms: 'bolt webgen app builder website', label: 'Zoth Bolt (formerly WebGen)', sub: 'Local full-stack app builder', path: '/tools/zoth-bolt' },
+  { terms: 'civilization labs experimental', label: 'Labs (Zoth Civilization)', sub: 'Optional experimental worlds', path: '/agora' },
+  { terms: 'logo brand kit svg icon download', label: 'Official Zoth Brand Kit', sub: 'Logos, app icons & palette', path: '/brand' },
+  { terms: 'get download install npx', label: 'Get Zoth', sub: 'Computer · Workstation · USB', path: '/get' },
+  { terms: 'fieldkit spatial desk vr quest glasses pixel cast', label: 'Devices & Spatial (FieldKit, Spatial Desk)', sub: 'Supported displays & companions', path: '/devices' },
 ];
 
 export default function Navbar({ onToggleTheme }) {
@@ -107,22 +119,33 @@ export default function Navbar({ onToggleTheme }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  const q = searchQuery.trim().toLowerCase();
+
+  const filteredAliases = q
+    ? LEGACY_SEARCH_ALIASES.filter(
+        (a) => a.terms.includes(q) || a.label.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q),
+      ).slice(0, 5)
+    : LEGACY_SEARCH_ALIASES.slice(0, 4);
+
   const filteredTools = microTools
     .filter(
       (t) =>
-        t.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        t.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (t.description && t.description.toLowerCase().includes(searchQuery.toLowerCase())),
+        !q ||
+        t.name.toLowerCase().includes(q) ||
+        t.id.toLowerCase().includes(q) ||
+        t.category.toLowerCase().includes(q) ||
+        (t.description && t.description.toLowerCase().includes(q)),
     )
-    .slice(0, 8);
+    .slice(0, 7);
 
   const filteredWorkstations = workstations
     .filter(
       (w) =>
-        w.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        w.band.toLowerCase().includes(searchQuery.toLowerCase()),
+        !q ||
+        w.name.toLowerCase().includes(q) ||
+        w.band.toLowerCase().includes(q),
     )
-    .slice(0, 5);
+    .slice(0, 4);
 
   const handleSelectRoute = (path) => {
     setPaletteOpen(false);
@@ -150,10 +173,11 @@ export default function Navbar({ onToggleTheme }) {
     >
       <Container maxWidth="lg">
         <Toolbar disableGutters sx={{ justifyContent: 'space-between', height: 68, gap: 1 }}>
-          {/* Brand */}
+          {/* Official Zoth Brand Lockup */}
           <Box
             component={RouterLink}
             to="/"
+            aria-label="Zoth home"
             sx={{
               display: 'flex',
               alignItems: 'center',
@@ -164,44 +188,23 @@ export default function Navbar({ onToggleTheme }) {
               minHeight: 44,
             }}
           >
+            <ZothLogo variant="lockup" height={26} alt="Zoth" />
             <Box
+              component="span"
               sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                p: 0.4,
-                borderRadius: 1.5,
-                border: `1px solid ${borderCol}`,
-                bgcolor: dark ? '#0E1017' : '#FFFFFF',
+                display: { xs: 'none', sm: 'inline-block' },
+                fontFamily: mono,
+                fontSize: '0.62rem',
+                fontWeight: 600,
+                letterSpacing: '0.12em',
+                textTransform: 'uppercase',
+                color: mutedText,
+                pl: 1,
+                borderLeft: `1px solid ${borderCol}`,
+                lineHeight: 1,
               }}
             >
-              <GoldenZLogo3D size={32} />
-            </Box>
-            <Box>
-              <Typography
-                component="div"
-                sx={{
-                  fontFamily: display,
-                  fontSize: { xs: '1.1rem', sm: '1.3rem' },
-                  fontWeight: 400,
-                  lineHeight: 1.05,
-                  color: primaryText,
-                }}
-              >
-                Zoth Studio
-              </Typography>
-              <Typography
-                sx={{
-                  fontFamily: mono,
-                  fontSize: '0.58rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.14em',
-                  color: gold,
-                  display: { xs: 'none', sm: 'block' },
-                }}
-              >
-                {`${microTools.length} OPEN-ACCESS TOOLS · v2.3.0`}
-              </Typography>
+              by NullAI
             </Box>
           </Box>
 
@@ -218,10 +221,10 @@ export default function Navbar({ onToggleTheme }) {
                   sx={{
                     color: active ? primaryText : mutedText,
                     fontWeight: active ? 800 : 600,
-                    fontSize: '0.83rem',
+                    fontSize: '0.86rem',
                     textTransform: 'none',
                     whiteSpace: 'nowrap',
-                    px: 1.2,
+                    px: 1.4,
                     py: 0.65,
                     borderRadius: 1.5,
                     bgcolor: active ? (dark ? 'rgba(212,175,55,0.14)' : 'rgba(16,24,40,0.06)') : 'transparent',
@@ -242,10 +245,10 @@ export default function Navbar({ onToggleTheme }) {
               sx={{
                 color: isMoreActive ? primaryText : mutedText,
                 fontWeight: isMoreActive ? 800 : 600,
-                fontSize: '0.83rem',
+                fontSize: '0.86rem',
                 textTransform: 'none',
                 whiteSpace: 'nowrap',
-                px: 1.2,
+                px: 1.4,
                 py: 0.65,
                 borderRadius: 1.5,
                 bgcolor: isMoreActive ? (dark ? 'rgba(212,175,55,0.14)' : 'rgba(16,24,40,0.06)') : 'transparent',
@@ -255,7 +258,7 @@ export default function Navbar({ onToggleTheme }) {
                 },
               }}
             >
-              Ecosystem &amp; Docs
+              More
             </Button>
           </Box>
 
@@ -288,7 +291,7 @@ export default function Navbar({ onToggleTheme }) {
             <IconButton
               size="small"
               onClick={() => setPaletteOpen(true)}
-              aria-label="Search repositories (⌘K)"
+              aria-label="Search Zoth (⌘K)"
               sx={{
                 display: { xs: 'inline-flex', sm: 'none' },
                 color: primaryText,
@@ -304,26 +307,24 @@ export default function Navbar({ onToggleTheme }) {
             <Button
               size="small"
               variant="contained"
-              href="https://github.com/NullAITech/zoth-studio-v2"
-              target="_blank"
-              rel="noopener noreferrer"
-              startIcon={<GitHubIcon sx={{ fontSize: '0.95rem !important' }} />}
+              component={RouterLink}
+              to="/get"
               sx={{
                 display: { xs: 'none', md: 'inline-flex' },
                 bgcolor: dark ? '#D4AF37' : '#101828',
                 color: dark ? '#08080B' : '#FFFFFF',
                 fontWeight: 700,
-                fontSize: '0.77rem',
+                fontSize: '0.8rem',
                 textTransform: 'none',
                 whiteSpace: 'nowrap',
                 flexShrink: 0,
-                px: 1.6,
+                px: 1.8,
                 minHeight: 38,
                 borderRadius: 1.5,
                 '&:hover': { bgcolor: dark ? '#E5C158' : '#1E293B' },
               }}
             >
-              Get Repo
+              Get Zoth
             </Button>
 
             <IconButton
@@ -360,7 +361,7 @@ export default function Navbar({ onToggleTheme }) {
         </Toolbar>
       </Container>
 
-      {/* Systems, Docs & Ecosystem Dropdown */}
+      {/* More Dropdown */}
       <Menu
         anchorEl={moreAnchor}
         open={Boolean(moreAnchor)}
@@ -369,7 +370,7 @@ export default function Navbar({ onToggleTheme }) {
           elevation: 0,
           sx: {
             mt: 1,
-            width: 380,
+            width: 360,
             maxWidth: 'calc(100vw - 24px)',
             maxHeight: '82vh',
             p: 1,
@@ -392,7 +393,7 @@ export default function Navbar({ onToggleTheme }) {
             color: gold,
           }}
         >
-          Systems &amp; Catalogs
+          Inside Zoth
         </Typography>
         {moreSystemItems.map((item) => (
           <MenuItem
@@ -425,7 +426,7 @@ export default function Navbar({ onToggleTheme }) {
             color: gold,
           }}
         >
-          Specifications &amp; Theory
+          Docs &amp; Standards
         </Typography>
         {docsMenuItems.map((item) => (
           <MenuItem
@@ -458,7 +459,7 @@ export default function Navbar({ onToggleTheme }) {
             color: gold,
           }}
         >
-          Sovereign Ecosystem Sites
+          NullAI &amp; Standalone Downloads
         </Typography>
         {ecosystemExternalItems.map((item) => (
           <MenuItem
@@ -478,7 +479,7 @@ export default function Navbar({ onToggleTheme }) {
         ))}
       </Menu>
 
-      {/* Command Palette (⌘K) */}
+      {/* Universal Command Palette (⌘K) — understands old product names */}
       <Dialog
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
@@ -499,7 +500,7 @@ export default function Navbar({ onToggleTheme }) {
             <InputBase
               autoFocus
               fullWidth
-              placeholder={`Search all ${arsenalStats.total} Studio entries & specifications…`}
+              placeholder="Search Zoth, tools, or old names (ZothOS, Lite, ZothNet, Bolt)…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               sx={{ color: primaryText, fontSize: '0.95rem' }}
@@ -509,9 +510,44 @@ export default function Navbar({ onToggleTheme }) {
             </IconButton>
           </Box>
 
-          <Box sx={{ maxHeight: 380, overflowY: 'auto', p: 1.25 }}>
+          <Box sx={{ maxHeight: 400, overflowY: 'auto', p: 1.25 }}>
+            {filteredAliases.length > 0 && (
+              <>
+                <Typography sx={{ px: 1.5, py: 0.5, fontFamily: mono, fontSize: '0.68rem', fontWeight: 700, color: gold }}>
+                  ZOTH AREAS &amp; PRODUCT NAMES
+                </Typography>
+                <List dense disablePadding>
+                  {filteredAliases.map((a) => (
+                    <ListItem key={a.label} disablePadding>
+                      <ListItemButton onClick={() => handleSelectRoute(a.path)} sx={{ borderRadius: 1.5 }}>
+                        <ListItemText
+                          primary={a.label}
+                          secondary={a.sub}
+                          primaryTypographyProps={{ fontWeight: 700, fontSize: '0.88rem', color: primaryText }}
+                          secondaryTypographyProps={{ fontFamily: mono, fontSize: '0.7rem', color: mutedText }}
+                        />
+                        <Chip
+                          label="Go"
+                          size="small"
+                          sx={{
+                            height: 20,
+                            fontFamily: mono,
+                            fontSize: '0.66rem',
+                            fontWeight: 700,
+                            bgcolor: dark ? 'rgba(212,175,55,0.12)' : '#FAF6EB',
+                            color: gold,
+                          }}
+                        />
+                      </ListItemButton>
+                    </ListItem>
+                  ))}
+                </List>
+                <Divider sx={{ my: 1, borderColor: borderCol }} />
+              </>
+            )}
+
             <Typography sx={{ px: 1.5, py: 0.5, fontFamily: mono, fontSize: '0.68rem', fontWeight: 700, color: gold }}>
-              TOOLS &amp; REPOSITORIES ({filteredTools.length})
+              TOOLS ({filteredTools.length})
             </Typography>
             <List dense disablePadding>
               {filteredTools.map((t) => (
@@ -544,7 +580,7 @@ export default function Navbar({ onToggleTheme }) {
               <>
                 <Divider sx={{ my: 1, borderColor: borderCol }} />
                 <Typography sx={{ px: 1.5, py: 0.5, fontFamily: mono, fontSize: '0.68rem', fontWeight: 700, color: gold }}>
-                  ARCHITECTURE MODULES ({filteredWorkstations.length})
+                  WORKSTATIONS ({filteredWorkstations.length})
                 </Typography>
                 <List dense disablePadding>
                   {filteredWorkstations.map((w) => (
@@ -582,9 +618,7 @@ export default function Navbar({ onToggleTheme }) {
       >
         <Box sx={{ p: 2.5, display: 'flex', flexDirection: 'column', height: '100%' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-            <Typography sx={{ fontFamily: display, fontWeight: 400, fontSize: '1.25rem', color: primaryText }}>
-              Zoth Studio
-            </Typography>
+            <ZothLogo variant="lockup" height={24} alt="Zoth" />
             <IconButton
               size="small"
               aria-label="Close drawer"
@@ -598,10 +632,9 @@ export default function Navbar({ onToggleTheme }) {
           <Button
             fullWidth
             variant="contained"
-            href="https://github.com/NullAITech/zoth-studio-v2"
-            target="_blank"
-            rel="noopener noreferrer"
-            startIcon={<GitHubIcon />}
+            component={RouterLink}
+            to="/get"
+            onClick={() => setMobileOpen(false)}
             sx={{
               mb: 2,
               minHeight: 44,
@@ -611,14 +644,14 @@ export default function Navbar({ onToggleTheme }) {
               textTransform: 'none',
             }}
           >
-            Get Zoth Studio Repo
+            Get Zoth
           </Button>
 
           <Divider sx={{ mb: 1.5, borderColor: borderCol }} />
 
           <Box sx={{ flex: 1, overflowY: 'auto' }}>
             <List dense>
-              {[...primaryNav, ...moreSystemItems, ...docsMenuItems].map((item) => {
+              {[{ label: 'Home', path: '/' }, ...primaryNav, ...moreSystemItems, ...docsMenuItems].map((item) => {
                 const selected = location.pathname === item.path;
                 return (
                   <ListItem key={item.path} disablePadding>
@@ -645,7 +678,7 @@ export default function Navbar({ onToggleTheme }) {
 
             <Divider sx={{ my: 1.5, borderColor: borderCol }} />
             <Typography sx={{ px: 1.5, pb: 0.75, fontFamily: mono, fontSize: '0.66rem', fontWeight: 700, color: gold }}>
-              ECOSYSTEM PROPERTIES
+              NULLAI &amp; DOWNLOADS
             </Typography>
             <List dense>
               {ecosystemExternalItems.map((item) => (

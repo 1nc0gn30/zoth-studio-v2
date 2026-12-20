@@ -47,15 +47,15 @@ const ACCENT_GOLD = '#D4AF37';
 const SHOWREEL_CLIPS = [
   {
     id: 'showreel',
-    label: '15s Launch Showreel',
+    label: '15s Launch Showreel (-14 LUFS)',
     meta: '15.0s · 60fps · -14 LUFS',
     src: '/media/autobot/zoth-autobot-showreel.mp4',
     poster: '/media/autobot/zoth-autobot-showreel-poster.png',
-    caption: '60fps architecture showreel with procedural -14 LUFS audio covering 5-axis equilibrium, Bot Fleet Studio, Auto-Router, and 18 stdio MCP tools.',
+    caption: '60fps architecture showreel with procedural -14 LUFS audio covering 5-axis equilibrium, Bot Fleet Studio, Auto-Router, OpenAPI 3.1 (56 routes), and 18 Annotated MCP Tools.',
   },
   {
     id: 'fleet-studio',
-    label: 'Bot Fleet Studio (10.7s)',
+    label: 'Bot Fleet Studio & Dossier (10.7s)',
     meta: '10.7s · Live UI',
     src: '/media/autobot/demo-fleet-studio.mp4',
     poster: '/media/autobot/shot-fleet-studio-dark.png',
@@ -63,11 +63,26 @@ const SHOWREEL_CLIPS = [
   },
   {
     id: 'radar-lab',
-    label: 'Radar, Ivory & 9/9 Lab (9.8s)',
+    label: 'Radar, Ivory Light & 9/9 Lab (9.8s)',
     meta: '9.8s · Live UI',
     src: '/media/autobot/demo-live-radar-lab.mp4',
     poster: '/media/autobot/shot-lab-simulator.png',
     caption: 'Live capture of 3-runtime context radar (AGY · Hermes · Muse), Editorial Ivory Light mode, What-If simulator, and 9/9 deterministic proofs.',
+  },
+  {
+    id: 'handoff-builder',
+    label: 'Handoff Brief & Bot Builder (9.8s)',
+    meta: '9.8s · Live UI',
+    src: '/media/autobot/demo-handoff-builder.mp4',
+    poster: '/media/autobot/shot-handoff-brief.png',
+    caption: 'Live capture of 1-click secret-redacted Context Handoff Brief generation alongside Bot Builder Workspace Auto-Harvest and Zoth Bot OS (:8190) sync.',
+  },
+  {
+    id: 'cli-terminal',
+    label: 'CLI Terminal Workflow (-14 LUFS)',
+    meta: 'CLI · 10/10 Doctor · -14 LUFS',
+    src: '/media/autobot/demo-cli-terminal.mp4',
+    caption: 'Mastered -14 LUFS terminal walkthrough running 10/10 Doctor diagnostics, live scan tables, Auto-Router dispatch, calibration proofs, and OpenAPI 3.1 (/api/openapi.json · 56 routes).',
   },
 ];
 
@@ -116,9 +131,9 @@ const TUTORIAL_STEPS = [
       'In Copilot or Autonomous mode, forged bots sync non-destructively to Zoth Bot OS (:8190) and inherit recurring friction guardrails and unfinished loops from Chronicle Vault (:8161).',
   },
   {
-    title: 'Wire 18 Stdio MCP Tools, Bot Fleet Studio, Auto-Router & Backfill',
+    title: 'Wire 18 Annotated MCP Tools, OpenAPI 3.1 (56 Routes) & 10/10 Doctor',
     description:
-      'Connect zoth-autobot mcp over JSON-RPC 2.0 stdio for verdicts, Bot Fleet Studio (autobot_bot_studio), prompt Auto-Router (autobot_route_bot), Full-History Corpus Backfill (autobot_backfill_corpus), sanitized Context Handoff Briefs, transition alerts, peer fleet aggregation, trajectory replays, and doctor checks.',
+      'Connect zoth-autobot mcp over JSON-RPC 2.0 stdio for 18 Annotated MCP Tools (verdicts, Bot Fleet Studio, Auto-Router, Full-History Corpus Backfill, Context Handoff Briefs, transition alerts, peer fleet, trajectory replays, and 10/10 Doctor), or query OpenAPI 3.1 at GET /api/openapi.json across all 56 loopback routes.',
   },
 ];
 
@@ -197,7 +212,7 @@ const SIM_PRESETS = [
   },
 ];
 
-const CLI_TABS = ['status', 'route', 'studio', 'backfill', 'doctor', 'scan', 'brief', 'alerts', 'watch', 'replay', 'sweep', 'backup', 'timeline', 'handoffs', 'simulate', 'proof', 'policy', 'mcp', 'systemd'];
+const CLI_TABS = ['status', 'route', 'studio', 'backfill', 'doctor', 'openapi', 'scan', 'brief', 'alerts', 'watch', 'replay', 'sweep', 'backup', 'timeline', 'handoffs', 'simulate', 'proof', 'policy', 'mcp', 'systemd'];
 
 function evaluateOfflineSimulation(cfg) {
   const prompt = String(cfg.prompt || '');
@@ -552,7 +567,9 @@ export default function ZothAutoBotGodModeTool() {
       case 'backfill':
         return 'zoth-autobot backfill --dry-run\n# Full-History Corpus Backfill across AGY, Hermes & Meta Muse Code';
       case 'doctor':
-        return 'zoth-autobot doctor --table\nzoth-autobot benchmark --iterations 3';
+        return 'zoth-autobot doctor --table  # 10/10 Doctor self-diagnostics\nzoth-autobot benchmark --iterations 3';
+      case 'openapi':
+        return 'curl -s http://127.0.0.1:8192/api/openapi.json | python3 -m json.tool | head -n 40\n# OpenAPI 3.1 live schema documenting all 56 loopback HTTP/SSE routes';
       case 'scan':
         return 'zoth-autobot scan --table\nzoth-autobot scan --runtime muse --json';
       case 'brief':
@@ -578,7 +595,7 @@ export default function ZothAutoBotGodModeTool() {
       case 'policy':
         return 'zoth-autobot policy copilot\n# Or hands-free auto-forge:\nzoth-autobot policy autonomous';
       case 'mcp':
-        return 'zoth-autobot mcp  # JSON-RPC 2.0 stdio MCP server (18 tools)';
+        return 'zoth-autobot mcp  # JSON-RPC 2.0 stdio MCP server (18 Annotated MCP Tools)';
       case 'systemd':
         return 'systemctl --user status zoth-autobot.service\nsystemctl --user restart zoth-autobot.service';
       default:
@@ -648,10 +665,10 @@ export default function ZothAutoBotGodModeTool() {
     },
     {
       label: 'FLEET & SCAN',
-      value: online ? `${s.fleet_health_score ?? 100}/100` : 'v4.2.0',
+      value: online ? `${s.fleet_health_score ?? 100}/100` : 'v4.3.0',
       unit: online && mon.last_scan_ms != null
         ? `${mon.last_scan_ms}ms · ${Math.round((mon.cache_hit_ratio || 0) * 100)}% hit${mon.incremental_hits ? ` · ${mon.incremental_hits} incr` : ''}`
-        : '18 MCP Tools · 76 Bots',
+        : '18 Annotated MCP · 10/10 Doctor',
     },
   ];
 
@@ -865,7 +882,7 @@ export default function ZothAutoBotGodModeTool() {
         </Box>
       </SovereignCard>
 
-      <SovereignCard eyebrow="ZOTHOS CLI & 18-TOOL MCP STDIO" title="Governor Commands">
+      <SovereignCard eyebrow="ZOTHOS CLI, OPENAPI 3.1 & 18 ANNOTATED MCP TOOLS" title="Governor Commands">
         <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', mb: 1.5 }}>
           {CLI_TABS.map((id) => {
             const active = cliTab === id;
@@ -902,7 +919,7 @@ export default function ZothAutoBotGodModeTool() {
   const rightPane = (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       <SovereignCard
-        eyebrow="v4.2.0 MOTION SHOWREEL & LIVE CAPTURES"
+        eyebrow="v4.3.0 MOTION SHOWREEL & LIVE CAPTURES"
         title="Showreel & Live Walkthroughs"
         right={
           <Button
@@ -1333,8 +1350,8 @@ export default function ZothAutoBotGodModeTool() {
         id="zoth-autobot"
         category="SWARM & CORE · DAEMON :8192"
         title="Zoth AutoBot Governor"
-        subtitle="Context-window autonomous bot governor (v4.2.0) monitoring Antigravity (AGY), multi-profile Hermes & Meta Muse Code sessions with 134× incremental tail parsing, <8ms warm scans, 5-axis Shannon focus, Bot Fleet Studio (76 synced bots, 100/100 fleet health), Auto-Router, Full-History Corpus Backfill, 1-click sanitized Context Handoff Briefs, trajectory replay, 5%–95% tipping-curve sweep, transition alerts SSE, Chronicle Vault continuity, 9/9 deterministic proofs, and 18 stdio MCP tools."
-        version={overview?.version || '4.2.0'}
+        subtitle="Context-window autonomous bot governor (v4.3.0) monitoring Antigravity (AGY), multi-profile Hermes & Meta Muse Code sessions with OpenAPI 3.1 (/api/openapi.json · 56 routes), 18 Annotated MCP Tools, 10/10 Doctor, 134× incremental tail parsing, <8ms warm scans, 5-axis Shannon focus, Bot Fleet Studio (76 synced bots, 100/100 fleet health), Auto-Router, Full-History Corpus Backfill, 1-click sanitized Context Handoff Briefs, trajectory replay, 5%–95% tipping-curve sweep, transition alerts SSE, Chronicle Vault continuity, and 9/9 deterministic proofs."
+        version={overview?.version || '4.3.0'}
         variant="hex-lattice"
         accent={ACCENT_GOLD}
         metrics={kpis}

@@ -10,8 +10,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SCANNED = ['src/pages/HomePage.jsx', 'src/pages/ToolsPage.jsx', 'src/pages/ArsenalPage.jsx',
-  'src/components/Navbar.jsx', 'src/data/faqsData.js', 'src/pages/DocsPage.jsx'];
+// Unified Zoth landing (HomePage.jsx) and Navbar.jsx intentionally omit tool/repo
+// totals per docs/ZOTH-ONE-PRODUCT.md; catalog/docs surfaces remain pinned here.
+const SCANNED = ['src/pages/ToolsPage.jsx', 'src/pages/ArsenalPage.jsx',
+  'src/data/faqsData.js', 'src/pages/DocsPage.jsx'];
 
 describe('public repo count copy consistency (#152)', () => {
   it('no stale "82 public GitHub" count survives anywhere in src/', () => {
@@ -29,7 +31,7 @@ describe('public repo count copy consistency (#152)', () => {
     assert.deepEqual(hits, []);
   });
 
-  it('all six catalog surfaces state the 79-repo ground truth', () => {
+  it('all four catalog surfaces state the 79-repo ground truth', () => {
     for (const rel of SCANNED) {
       const s = fs.readFileSync(path.join(root, rel), 'utf8');
       assert.match(s, /79 public/, `${rel} must state the 79-repo ground truth`);

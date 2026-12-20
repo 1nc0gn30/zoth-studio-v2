@@ -14,12 +14,12 @@ const serif = '"Cormorant Garamond", Georgia, serif';
 const SHOWCASE_CLIPS = [
   {
     id: 'showreel',
-    label: '15s Launch Showreel (Audio)',
+    label: '15s Launch Showreel (-14 LUFS)',
     shortTag: '15.0s · 60FPS · -14 LUFS',
     src: '/media/autobot/zoth-autobot-showreel.mp4',
     poster: '/media/autobot/zoth-autobot-showreel-poster.png',
     caption:
-      '15-second 60fps launch cut with mastered -14 LUFS audio covering the 5-axis equilibrium governor, Bot Fleet Studio, Auto-Router, Full-History Corpus Backfill, and 18 stdio MCP tools.',
+      '15-second 60fps launch cut with mastered -14 LUFS audio covering the 5-axis equilibrium governor, Bot Fleet Studio, Auto-Router, OpenAPI 3.1 (56 routes), and 18 Annotated MCP Tools.',
   },
   {
     id: 'fleet-studio',
@@ -32,30 +32,67 @@ const SHOWCASE_CLIPS = [
   },
   {
     id: 'radar-lab',
-    label: 'Radar, Ivory Mode & 9/9 Lab (9.8s)',
+    label: 'Radar, Ivory Light & 9/9 Lab (9.8s)',
     shortTag: '9.8s · LIVE UI CAPTURE',
     src: '/media/autobot/demo-live-radar-lab.mp4',
     poster: '/media/autobot/shot-lab-simulator.png',
     caption:
       'Live capture of 3-runtime context window gauges (AGY, Hermes, Meta Muse Code), Editorial Ivory Light theme switching, the interactive What-If Simulator, and 9/9 deterministic calibration proofs.',
   },
+  {
+    id: 'handoff-builder',
+    label: 'Handoff Brief & Bot Builder (9.8s)',
+    shortTag: '9.8s · LIVE UI CAPTURE',
+    src: '/media/autobot/demo-handoff-builder.mp4',
+    poster: '/media/autobot/shot-handoff-brief.png',
+    caption:
+      'Live capture of 1-click secret-redacted Context Handoff Brief generation for pre-compaction continuity alongside Bot Builder Workspace Auto-Harvest and Zoth Bot OS (:8190) sync.',
+  },
+  {
+    id: 'cli-terminal',
+    label: 'CLI Terminal Workflow (-14 LUFS)',
+    shortTag: 'CLI · 10/10 DOCTOR · -14 LUFS',
+    src: '/media/autobot/demo-cli-terminal.mp4',
+    caption:
+      'Mastered -14 LUFS terminal walkthrough running zoth-autobot doctor (10/10 Doctor), live scan tables, Auto-Router dispatch, calibration proofs, and OpenAPI 3.1 (/api/openapi.json · 56 routes) inspection.',
+  },
 ];
 
 const SCREENSHOT_PREVIEWS = [
   {
-    id: 'fleet-studio',
+    id: 'shot-fleet-studio',
+    clipId: 'fleet-studio',
     src: '/media/autobot/shot-fleet-studio-dark.png',
-    alt: 'Zoth AutoBot v4.2.0 Bot Fleet Studio and specialist bot dossier interface in obsidian dark mode',
+    alt: 'Zoth AutoBot v4.3.0 Bot Fleet Studio and specialist bot dossier interface in obsidian dark mode',
     kicker: 'BOT FLEET STUDIO · 76 SYNCED BOTS',
     title: 'Specialist Dossier & Fleet Hygiene',
     clipLabel: 'Play 10.7s Capture',
   },
   {
-    id: 'radar-lab',
+    id: 'shot-lab-simulator',
+    clipId: 'radar-lab',
     src: '/media/autobot/shot-lab-simulator.png',
-    alt: 'Zoth AutoBot v4.2.0 5-axis What-If Governor Simulator and 9/9 deterministic proof calibration lab',
+    alt: 'Zoth AutoBot v4.3.0 5-axis What-If Governor Simulator and 9/9 deterministic proof calibration lab',
     kicker: 'WHAT-IF SIMULATOR · 9/9 PROOFS',
     title: '5-Axis Equilibrium & Calibration Lab',
+    clipLabel: 'Play 9.8s Capture',
+  },
+  {
+    id: 'shot-handoff-brief',
+    clipId: 'handoff-builder',
+    src: '/media/autobot/shot-handoff-brief.png',
+    alt: 'Zoth AutoBot v4.3.0 secret-redacted Context Handoff Brief modal showing ROUTE_EXISTING decision score, context fill ETA, workspace branch, and high-activity files',
+    kicker: 'HANDOFF BRIEF · SECRET-REDACTED',
+    title: 'Pre-Compaction Context Handoff Brief',
+    clipLabel: 'Play 9.8s Capture',
+  },
+  {
+    id: 'shot-bot-builder',
+    clipId: 'handoff-builder',
+    src: '/media/autobot/shot-bot-builder.png',
+    alt: 'Zoth AutoBot v4.3.0 Bot Fleet Studio Bot Builder form with workspace repo Auto-Fill, specialist archetype selector, routing keywords, and Zoth Bot OS (:8190) sync',
+    kicker: 'BOT BUILDER · REPO AUTO-FILL',
+    title: 'Workspace Auto-Harvest & Bot Builder',
     clipLabel: 'Play 9.8s Capture',
   },
 ];
@@ -114,7 +151,7 @@ function AutoBotVideoShowcase() {
               lineHeight: 1.15,
             }}
           >
-            Watch AutoBot v4.2.0 in Motion
+            Watch AutoBot v4.3.0 in Motion
           </Typography>
         </Box>
         <Button
@@ -295,7 +332,7 @@ function AutoBotVideoShowcase() {
         </Box>
       </Paper>
 
-      {/* Screenshot Preview Strip */}
+        {/* Screenshot Preview Strip (2x2 Grid) */}
       <Box
         sx={{
           display: 'grid',
@@ -304,7 +341,7 @@ function AutoBotVideoShowcase() {
         }}
       >
         {SCREENSHOT_PREVIEWS.map((shot) => {
-          const selected = activeClip.id === shot.id;
+          const selected = activeClip.id === shot.clipId;
           return (
             <Paper
               key={shot.id}
@@ -367,7 +404,7 @@ function AutoBotVideoShowcase() {
                 <Button
                   size="small"
                   variant={selected ? 'contained' : 'outlined'}
-                  onClick={() => setActiveId(shot.id)}
+                  onClick={() => setActiveId(shot.clipId)}
                   startIcon={<PlayArrowIcon sx={{ fontSize: 16 }} />}
                   sx={{
                     minHeight: 44,
@@ -405,17 +442,18 @@ export default function AutoBotShowcasePage() {
   return (
     <LocalSystemDossier
       tone="gold"
-      kicker="ZOTH AUTOBOT v4.2.0 · CONTEXT GOVERNOR"
+      kicker="ZOTH AUTOBOT v4.3.0 · CONTEXT GOVERNOR"
       badges={[
-        '18 MCP TOOLS',
+        '18 ANNOTATED MCP TOOLS',
+        'OPENAPI 3.1 · 56 ROUTES',
+        '10/10 DOCTOR',
         '3/3 RUNTIMES: AGY · HERMES · MUSE',
-        '76 SYNCED BOTS',
-        '100/100 FLEET HEALTH',
+        '76 SYNCED BOTS · 100/100 HEALTH',
         '0 EXTERNAL RUNTIME DEPS',
       ]}
       title="Context-Window Autonomous Bot"
       accentWord="Governor."
-      subtitle="Zoth AutoBot v4.2.0 runs as a zero-dependency local Python loopback daemon on 127.0.0.1:8192 watching Antigravity (AGY), multi-profile Hermes Agent, and Meta Muse Code sessions in real time. Its 5-axis equilibrium governor blocks Q&A noise and broad sweeps while distilling focused sprints and >= 68% pre-compaction contexts into specialist bots managed through Bot Fleet Studio, Auto-Router, Full-History Corpus Backfill, and 18 stdio MCP tools."
+      subtitle="Zoth AutoBot v4.3.0 runs as a zero-dependency local Python loopback daemon on 127.0.0.1:8192 watching Antigravity (AGY), multi-profile Hermes Agent, and Meta Muse Code sessions in real time. Its 5-axis equilibrium governor blocks Q&A noise and broad sweeps while distilling focused sprints and >= 68% pre-compaction contexts into specialist bots managed through Bot Fleet Studio, Auto-Router, Full-History Corpus Backfill, OpenAPI 3.1 (/api/openapi.json · 56 routes), 10/10 Doctor diagnostics, and 18 Annotated MCP Tools."
       toolRoute="/tools/zoth-autobot"
       toolLabel="Open AutoBot Workstation"
       cloneCommand="git clone https://github.com/1nc0gn30/zoth-autobot.git && cd zoth-autobot && zoth-autobot serve"
@@ -455,28 +493,28 @@ export default function AutoBotShowcasePage() {
         },
       ]}
       specs={[
-        { key: 'Release & Daemon', value: 'v4.2.0 · 127.0.0.1:8192' },
-        { key: 'MCP Tools', value: '18 JSON-RPC 2.0 Stdio Tools' },
+        { key: 'Release & Daemon', value: 'v4.3.0 · 127.0.0.1:8192' },
+        { key: 'OpenAPI Contract', value: 'OpenAPI 3.1 (/api/openapi.json · 56 routes)' },
+        { key: 'MCP Tools', value: '18 Annotated MCP Tools (JSON-RPC 2.0 Stdio)' },
+        { key: 'Diagnostics & Proofs', value: '10/10 Doctor · 9/9 Deterministic Scenarios' },
         { key: 'Watched Runtimes', value: '3/3 (AGY · Hermes · Muse)' },
         { key: 'Bot Fleet Studio', value: '76 Synced Bots · 100/100 Health' },
-        { key: 'Calibration Proof Suite', value: '9/9 Deterministic Scenarios' },
-        { key: 'Scan Throughput', value: '<8ms Warm · 134× Tail Parse' },
-        { key: 'External Runtime Deps', value: '0 (Python 3 Stdlib Only)' },
+        { key: 'Scan Throughput', value: '<8ms Warm · 134× Tail Parse · 0 Runtime Deps' },
       ]}
       quickstartLines={[
-        '# Inspect host health, live context windows & 9/9 mathematical proofs',
+        '# Inspect 10/10 Doctor checks, live context windows & 9/9 mathematical proofs',
         'zoth-autobot doctor --table',
         'zoth-autobot scan --table && zoth-autobot calibration',
         '',
-        '# Route a task, audit Bot Fleet Studio & preview Full-History Backfill',
+        '# Route a task, audit Bot Fleet Studio & inspect OpenAPI 3.1 (56 routes)',
         'zoth-autobot route "Harden JWT verifier in ~/NullAITech/zoth-studio-v2"',
-        'zoth-autobot studio --list && zoth-autobot backfill --dry-run',
+        'zoth-autobot studio --list && curl -s http://127.0.0.1:8192/api/openapi.json | head',
         '',
-        '# Launch loopback workstation (:8192) or attach 18-tool stdio MCP server',
+        '# Launch loopback workstation (:8192) or attach 18 Annotated MCP Tools',
         'zoth-autobot serve --port 8192',
         'zoth-autobot mcp',
       ]}
-      capabilitiesKicker="AUTOBOT v4.2.0 SUBSYSTEMS"
+      capabilitiesKicker="AUTOBOT v4.3.0 SUBSYSTEMS"
       capabilitiesTitle="Six Local-First Governor & Fleet Modules"
       capabilities={[
         {
@@ -505,14 +543,14 @@ export default function AutoBotShowcasePage() {
           desc: 'Compiles 1-click secret-redacted Context Handoff Briefs, step-by-step Schmitt-trigger trajectory replays, and 5%–95% sensitivity tipping curves in both Dark and Ivory modes.',
         },
         {
-          tag: '18 MCP TOOLS',
-          title: 'Zero-Dep Stdio MCP & Peer Fleet',
-          desc: 'Ships 18 JSON-RPC 2.0 stdio MCP tools, Prometheus /metrics, SSE transition alerts, pinned-IP signed webhooks, and Tailscale peer fleet aggregation with 0 external runtime deps.',
+          tag: '18 ANNOTATED MCP · OPENAPI 3.1',
+          title: 'OpenAPI 3.1 (56 Routes), MCP & 10/10 Doctor',
+          desc: 'Ships 18 Annotated MCP Tools over JSON-RPC 2.0 stdio, live OpenAPI 3.1 (/api/openapi.json · 56 routes), 10/10 Doctor diagnostics, Prometheus /metrics, SSE transition alerts, pinned-IP signed webhooks, and Tailscale peer fleet aggregation with 0 external runtime deps.',
         },
       ]}
-      funnelToolTitle="Zoth AutoBot v4.2.0"
+      funnelToolTitle="Zoth AutoBot v4.3.0"
       funnelToolTag="CONTEXT GOVERNOR · :8192"
-      funnelToolDesc="Zero-dependency local Context-Window Autonomous Bot Governor (:8192) with 18 MCP tools, Bot Fleet Studio (76 synced bots, 100/100 fleet health), Auto-Router, Full-History Corpus Backfill, and 9/9 proofs."
+      funnelToolDesc="Zero-dependency local Context-Window Autonomous Bot Governor (:8192) with OpenAPI 3.1 (/api/openapi.json · 56 routes), 18 Annotated MCP Tools, 10/10 Doctor, Bot Fleet Studio (76 synced bots, 100/100 fleet health), Auto-Router, Full-History Corpus Backfill, and 9/9 proofs."
     >
       <AutoBotVideoShowcase />
     </LocalSystemDossier>

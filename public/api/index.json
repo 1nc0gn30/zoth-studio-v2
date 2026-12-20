@@ -1,14 +1,14 @@
 {
   "schemaVersion": "2.3.0",
-  "site": "Zoth Studio v2 • 87 Free Open-Access Sovereign Tools & 45 Workstations",
+  "site": "Zoth Studio v2 • 88 Free Open-Access Sovereign Tools & 45 Workstations",
   "baseUrl": "https://zoth.nullai.tech",
   "openAccess": true,
   "counts": {
-    "tools": 87,
+    "tools": 88,
     "workstations": 45,
     "inBrowserTools": 43,
-    "localCliAndDaemonTools": 44,
-    "publicRepositories": 85
+    "localCliAndDaemonTools": 45,
+    "publicRepositories": 87
   },
   "endpoints": {
     "llmsTxt": "https://zoth.nullai.tech/llms.txt",
@@ -26,7 +26,7 @@
     {
       "name": "Zoth Studio v2",
       "url": "https://zoth.nullai.tech",
-      "role": "Local-first AI studio: 87 free open-access tools (43 in-browser/WebGPU + 44 local CLI/daemon/hybrid, 85 public GitHub repos) & 45 workstations"
+      "role": "Local-first AI studio: 88 free open-access tools (43 in-browser/WebGPU + 45 local CLI/daemon/hybrid, 87 public GitHub repos) & 45 workstations"
     },
     {
       "name": "ZothOS v3.4.0",

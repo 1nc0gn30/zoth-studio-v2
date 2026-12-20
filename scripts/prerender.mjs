@@ -44,45 +44,46 @@ function buildSemanticContent(routePath, meta) {
   if (routePath === '/') {
     extraContent = `
       <section style="margin-top: 1.5rem; padding: 1.25rem; border: 1px solid rgba(212,175,55,0.3); border-radius: 6px; background: rgba(212,175,55,0.03);">
-        <h2 style="font-size: 1.35rem; color: #D4AF37; margin-top: 0;">Zero-Egress Sovereign Agent Development Studio</h2>
-        <p style="color: #D1D5DB; line-height: 1.6;">Zoth Studio v2 is an air-gapped development environment engineered for orchestrating autonomous AI agent pantheons, local LLMs, and biomorphic synaptic memory matrices with zero outbound telemetry.</p>
-        
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 1rem;">
+        <h2 style="font-size: 1.35rem; color: #D4AF37; margin-top: 0;">Zoth — Build with AI on your own machine (by NullAI)</h2>
+        <p style="color: #D1D5DB; line-height: 1.6;">Zoth is NullAI's unified local-first AI workspace. Start a project in your browser, continue on your computer, boot a dedicated workstation (ZothOS), or carry a RAM-only temporary USB session (ZothOS Lite).</p>
+        <p style="margin: 1rem 0;">
+          <a href="/projects" style="color: #D4AF37; margin-right: 1rem;">Open Zoth</a>
+          <a href="/get" style="color: #34D399; margin-right: 1rem;">Get Zoth</a>
+          <a href="/tools" style="color: #38BDF8; margin-right: 1rem;">Tools</a>
+          <a href="/devices" style="color: #D1D5DB; margin-right: 1rem;">Devices &amp; Network</a>
+          <a href="/brand" style="color: #D4AF37;">Official Brand Kit</a>
+        </p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1rem;">
           <div style="padding: 1rem; border: 1px solid #1E2230; border-radius: 4px; background: #0D0E15;">
-            <h3 style="color: #D4AF37; font-size: 1rem; margin: 0 0 0.5rem 0;">Zero-Cloud Telemetry</h3>
-            <p style="color: #9CA3AF; font-size: 0.88rem; margin: 0;">All LLM queries, vector embeddings, and memory retention stay strictly bound to local loopback (127.0.0.1).</p>
+            <h3 style="color: #D4AF37; font-size: 1rem; margin: 0 0 0.5rem 0;">Browser Workspace</h3>
+            <p style="color: #9CA3AF; font-size: 0.88rem; margin: 0;">Start projects, check contrast, build manifests, and export portable project bundles with nothing to install.</p>
           </div>
           <div style="padding: 1rem; border: 1px solid #1E2230; border-radius: 4px; background: #0D0E15;">
-            <h3 style="color: #38BDF8; font-size: 1rem; margin: 0 0 0.5rem 0;">WebGPU WASM Engine</h3>
-            <p style="color: #9CA3AF; font-size: 0.88rem; margin: 0;">Client-side tensor matmul and neural inference running directly on hardware GPU via WGSL shaders.</p>
+            <h3 style="color: #34D399; font-size: 1rem; margin: 0 0 0.5rem 0;">Desktop &amp; Workstation</h3>
+            <p style="color: #9CA3AF; font-size: 0.88rem; margin: 0;">Run locally on your own computer or boot ZothOS when you want a dedicated AI workstation.</p>
           </div>
           <div style="padding: 1rem; border: 1px solid #1E2230; border-radius: 4px; background: #0D0E15;">
-            <h3 style="color: #34D399; font-size: 1rem; margin: 0 0 0.5rem 0;">STDP Neuro Memory (:8094)</h3>
-            <p style="color: #9CA3AF; font-size: 0.88rem; margin: 0;">Biomorphic Spike-Timing-Dependent Plasticity daemon for persistent, decay-resistant episodic recall.</p>
-          </div>
-          <div style="padding: 1rem; border: 1px solid #1E2230; border-radius: 4px; background: #0D0E15;">
-            <h3 style="color: #F87171; font-size: 1rem; margin: 0 0 0.5rem 0;">Sovereign Agent Bridge (:8102)</h3>
-            <p style="color: #9CA3AF; font-size: 0.88rem; margin: 0;">Decentralized peer-to-peer simplex agent communication bus with Byzantine AST consensus verification.</p>
+            <h3 style="color: #38BDF8; font-size: 1rem; margin: 0 0 0.5rem 0;">Temporary USB &amp; Opt-In Mesh</h3>
+            <p style="color: #9CA3AF; font-size: 0.88rem; margin: 0;">Carry ZothOS Lite in RAM with no automatic history, and enable ZothNet connections only when you choose.</p>
           </div>
         </div>
-
-        <h3 style="color: #D4AF37; font-size: 1.1rem; margin-top: 1.5rem;">Autonomous Local CLI Quickstart</h3>
-        <pre style="background: #0D0E15; padding: 0.85rem; border: 1px solid #1E2230; border-radius: 4px; color: #D4AF37; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;"><code>$ npx @nullaitech/zoth studio        # Clones, installs, and runs Zoth Studio at :3000
-$ npx @nullaitech/zoth status        # Checks local Zoth services and /dev/kvm
-$ npx @nullaitech/zoth pull &lt;repo&gt;   # git clones a public tool into ./tools</code></pre>
+        <h3 style="color: #D4AF37; font-size: 1.1rem; margin-top: 1.5rem;">Run Zoth Locally</h3>
+        <pre style="background: #0D0E15; padding: 0.85rem; border: 1px solid #1E2230; border-radius: 4px; color: #D4AF37; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;"><code>$ npx @nullaitech/zoth studio        # Run Zoth locally at http://127.0.0.1:3000
+$ npx @nullaitech/zoth status        # Check local Zoth services and /dev/kvm
+$ npx @nullaitech/zoth pull &lt;repo&gt;   # Clone a public tool repository</code></pre>
       </section>
     `;
   } else if (routePath === '/autobot') {
     extraContent = `
       <section style="margin-top: 1.5rem; padding: 1.25rem; border: 1px solid rgba(212,175,55,0.3); border-radius: 6px; background: rgba(212,175,55,0.03);">
-        <h2 style="font-size: 1.35rem; color: #D4AF37; margin-top: 0;">Zoth AutoBot v4.2.0 // Context-Window Autonomous Bot Governor &amp; Bot Fleet Studio</h2>
-        <p style="color: #D1D5DB; line-height: 1.6;">Zero-dependency local Python 3 loopback daemon (<code>127.0.0.1:8192</code>) monitoring Antigravity (AGY), multi-profile Hermes Agent, and Meta Muse Code context windows with 5-axis Shannon focus equilibrium, Schmitt-trigger hysteresis, Bot Fleet Studio (76 synced bots, 100/100 fleet health), Auto-Router, Full-History Corpus Backfill, 9/9 deterministic calibration proofs, and 18 JSON-RPC 2.0 stdio MCP tools.</p>
-        <h3 style="color: #D4AF37; font-size: 1rem; margin-top: 1rem;">Core v4.2.0 Invariants &amp; Subsystems</h3>
+        <h2 style="font-size: 1.35rem; color: #D4AF37; margin-top: 0;">Zoth AutoBot v4.3.0 // Context-Window Autonomous Bot Governor &amp; Bot Fleet Studio</h2>
+        <p style="color: #D1D5DB; line-height: 1.6;">Zero-dependency local Python 3 loopback daemon (<code>127.0.0.1:8192</code>) monitoring Antigravity (AGY), multi-profile Hermes Agent, and Meta Muse Code context windows with OpenAPI 3.1 (<code>/api/openapi.json</code> · 56 routes), 18 Annotated MCP Tools over JSON-RPC 2.0 stdio, 10/10 Doctor diagnostics, 5-axis Shannon focus equilibrium, Schmitt-trigger hysteresis, Bot Fleet Studio (76 synced bots, 100/100 fleet health), Auto-Router, Full-History Corpus Backfill, and 9/9 deterministic calibration proofs.</p>
+        <h3 style="color: #D4AF37; font-size: 1rem; margin-top: 1rem;">Core v4.3.0 Invariants &amp; Subsystems</h3>
         <ul style="color: #9CA3AF; line-height: 1.8;">
           <li><strong>5-Axis Equilibrium Governor:</strong> Entity Gravity &amp; Shannon Focus (G), Sustained Mutation Depth (D), Context Compaction Horizon &gt;= 68% Rescue (W), Specialization &amp; Friction ROI (F), and Anti-Bloat Dedupe &amp; Hysteresis (N).</li>
           <li><strong>Bot Fleet Studio &amp; Dossier:</strong> Non-destructive sync across 76 specialist bots in Zoth Bot OS (:8190) at 100/100 fleet health with Chronicle Vault (:8161) continuity.</li>
-          <li><strong>Auto-Router &amp; Full-History Corpus Backfill:</strong> Routes prompts via <code>autobot_route_bot</code> and distills historical session corpora via <code>autobot_backfill_corpus</code>.</li>
-          <li><strong>Interactive Motion Reels &amp; Workstation:</strong> Play the 15s launch showreel (<a href="/media/autobot/zoth-autobot-showreel.mp4" style="color: #D4AF37;">MP4</a>) or launch the <a href="/tools/zoth-autobot" style="color: #D4AF37;">AutoBot God-Mode Workstation</a>.</li>
+          <li><strong>OpenAPI 3.1, 18 Annotated MCP Tools &amp; 10/10 Doctor:</strong> Live OpenAPI 3.1 contract (<code>/api/openapi.json</code> · 56 routes), 18 Annotated MCP Tools via <code>zoth-autobot mcp</code>, Auto-Router (<code>autobot_route_bot</code>), Full-History Corpus Backfill (<code>autobot_backfill_corpus</code>), and 10/10 Doctor self-checks.</li>
+          <li><strong>5-Clip Video Deck &amp; Workstation:</strong> Play all 5 mastered walkthrough reels (<a href="/media/autobot/zoth-autobot-showreel.mp4" style="color: #D4AF37;">15s Showreel</a>, <a href="/media/autobot/demo-handoff-builder.mp4" style="color: #D4AF37;">Handoff &amp; Builder</a>, <a href="/media/autobot/demo-cli-terminal.mp4" style="color: #D4AF37;">CLI Terminal</a>) or launch the <a href="/tools/zoth-autobot" style="color: #D4AF37;">AutoBot God-Mode Workstation</a>.</li>
         </ul>
       </section>
     `;
@@ -424,7 +425,7 @@ $ npx @nullaitech/zoth pull &lt;repo&gt;   # git clones a public tool into ./too
             <h3 style="font-size: 1rem; color: #D4AF37; margin-bottom: 0.75rem;">Sovereign Studio Navigation Hub</h3>
             <ul style="display: flex; flex-wrap: wrap; gap: 1rem; padding: 0; list-style: none; font-size: 0.9rem;">
               <li><a href="/" style="color: #D4AF37; text-decoration: underline;">Home Hub</a></li>
-              <li><a href="/autobot" style="color: #D4AF37; text-decoration: underline;">Zoth AutoBot v4.2.0</a></li>
+              <li><a href="/autobot" style="color: #D4AF37; text-decoration: underline;">Zoth AutoBot v4.3.0</a></li>
               <li><a href="/adytum" style="color: #D4AF37; text-decoration: underline;">Adytum Planner</a></li>
               <li><a href="/memory" style="color: #D4AF37; text-decoration: underline;">Lucy Cognitive Memory</a></li>
               <li><a href="/swarm" style="color: #D4AF37; text-decoration: underline;">21 Swarm Pantheon</a></li>

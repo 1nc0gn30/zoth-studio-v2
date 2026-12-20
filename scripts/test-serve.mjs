@@ -41,7 +41,7 @@ try {
   r = await req('/api/studio/agent/triad');
   check('Agent triad no 500 & no /home/ leak', r.status !== 500 && !/\/home\/[a-z0-9_-]+\//i.test(r.body), `${r.status}`);
   r = await req('/api/tools.json');
-  check('Static /api/tools.json 200 JSON (87 tools)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"tool_count":\s*87/.test(r.body), `${r.status}`);
+  check('Static /api/tools.json 200 JSON (88 tools)', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"tool_count":\s*88/.test(r.body), `${r.status}`);
   r = await req('/api/index.json');
   check('Static /api/index.json 200 JSON', r.status === 200 && /application\/json/.test(String(r.headers['content-type'] || '')) && /"openAccess":\s*true/.test(r.body), `${r.status}`);
   r = await req('/api/workstations.json');

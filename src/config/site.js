@@ -9,36 +9,60 @@ import { mathPillars } from '../data/mathPillars.js';
 import { FAQS_DATA } from '../data/faqsData.js';
 
 export const siteConfig = {
-  name: 'Zoth Studio',
+  name: 'Zoth',
   legalName: 'Neal Frazier Tech • NullAI Platform',
   url: 'https://zoth.nullai.tech',
-  tagline: '87 Free Open-Access Sovereign Tools, Pantheon Matrix & Local AI Studio',
-  description: `Zoth Studio v2 is a local-first, zero-egress AI engineering studio unifying 87 free open-access developer, security, AEO, and AI tools (43 in-browser/WebGPU + 44 local CLI/daemon/hybrid across 85 public GitHub repositories), ${workstations.length} Studio workstations, ZothOS v3.4.0 (23 daemons, Debian 13 KDE Plasma 6), ZothOS-Lite v1.2 (Amnesic Monotone Live USB/ISO, 56 curated models across 8 providers, toram), and Zoth Civilization v3.0 (23 Pantheon Agents, 22-Key Sanctuary, DeepSeek Flash × Hermes BYOK).`,
+  tagline: 'Build with AI on your own machine — by NullAI',
+  description: `Zoth is NullAI's local-first AI workspace for building projects with tools, agents, memory, and devices on your own hardware. Start in a browser, continue on your computer, boot a dedicated workstation (ZothOS), or carry a temporary USB session (ZothOS Lite).`,
   author: 'Neal Frazier Tech (@1nc0gn30) • NullAI Platform',
   twitterHandle: '@1nc0gn30',
   githubUrl: 'https://github.com/NullAITech/zoth-studio-v2',
   themeColor: '#08080B',
   accentColor: '#D4AF37',
-  ogImage: 'https://zoth.nullai.tech/og-banner.jpg',
-  logoImage: 'https://zoth.nullai.tech/brand/ghostbyte-dark.png',
+  ogImage: 'https://zoth.nullai.tech/brand/zoth-og.png',
+  logoImage: 'https://zoth.nullai.tech/brand/zoth-icon-512.png',
   keywords: [
-    'sovereign AI agents',
-    'zero-egress development studio',
-    '87 open-access developer tools',
-    'ZothOS v3.4.0',
-    'ZothOS-Lite v1.2',
-    'Zoth Civilization v3.0',
+    'Zoth',
+    'NullAI',
+    'local-first AI workspace',
+    'sovereign AI',
+    'ZothOS',
+    'ZothOS Lite',
     'ZothNet',
-    'NullAI FieldKit',
+    'Zoth Studio',
+    'FieldKit',
     '1nc0gn30',
-    'Neal Frazier Tech',
-    'Zoth Studio'
+    'Neal Frazier Tech'
   ],
   routes: {
     '/': {
-      title: 'Zoth Studio // 87 Sovereign Open-Access Tools, Pantheon Matrix & Local AI Studio',
-      description: `Local-first, zero-egress AI engineering studio unifying ${microTools.length} free open-access tools, ${workstations.length} workstations, ZothOS v3.4.0, ZothOS-Lite v1.2, and Zoth Civilization v3.0.`,
-      keywords: 'Zoth Studio, 87 open-access tools, ZothOS v3.4.0, ZothOS-Lite v1.2, Zoth Civilization v3.0, NullAI, 1nc0gn30',
+      title: 'Zoth — Build with AI on your own machine | by NullAI',
+      description: 'Start a project in your browser. Add local tools, agents, memory, and devices on your own hardware. Built by NullAI.',
+      keywords: 'Zoth, NullAI, local-first AI workspace, ZothOS, ZothOS Lite, ZothNet, Zoth Studio, 1nc0gn30',
+      type: 'website',
+    },
+    '/projects': {
+      title: 'Projects — Zoth Workspace',
+      description: 'Create and manage local-first projects in your browser, check theme contrast, generate PWA manifests, and export portable .zoth-project.json bundles.',
+      keywords: 'Zoth projects, browser workspace, contrast guard, PWA manifest, portable project bundle',
+      type: 'website',
+    },
+    '/get': {
+      title: 'Get Zoth — Computer, Workstation & Temporary USB',
+      description: 'Run Zoth on your existing computer, boot a dedicated ZothOS workstation, or start a RAM-only ZothOS Lite temporary USB session.',
+      keywords: 'Get Zoth, download Zoth, ZothOS ISO, ZothOS Lite USB, npx @nullaitech/zoth',
+      type: 'website',
+    },
+    '/devices': {
+      title: 'Devices & Network — Zoth',
+      description: 'Manage opt-in networking (ZothNet, Relay), dedicated and portable environments, mobile companions, spatial desktop, and FieldKit.',
+      keywords: 'Zoth devices, ZothNet, Spatial Desk, FieldKit, Pixel Cast, opt-in mesh network',
+      type: 'website',
+    },
+    '/brand': {
+      title: 'Official Brand Kit — Zoth by NullAI',
+      description: 'Download the official Zoth aperture-Z logo lockups, app icons, OpenGraph banner, color palette, and brand usage guidelines.',
+      keywords: 'Zoth logo, Zoth brand kit, SVG logo, NullAI, aperture Z',
       type: 'website',
     },
     '/adytum': {
@@ -54,9 +78,9 @@ export const siteConfig = {
       type: 'article',
     },
     '/autobot': {
-      title: 'Zoth AutoBot v4.2.0 // Context-Window Autonomous Bot Governor & Bot Fleet Studio',
-      description: 'Zero-dependency local Context-Window Autonomous Bot Governor (:8192) monitoring AGY, multi-profile Hermes, and Meta Muse Code with 18 MCP tools, Bot Fleet Studio (76 synced bots, 100/100 fleet health), Auto-Router, Full-History Corpus Backfill, and 9/9 deterministic proofs.',
-      keywords: 'Zoth AutoBot, v4.2.0, Context Governor, Bot Fleet Studio, Auto-Router, Full-History Backfill, 18 MCP tools, AGY, Hermes, Meta Muse Code, Schmitt-trigger hysteresis, Zoth Studio',
+      title: 'Zoth AutoBot v4.3.0 // Context-Window Autonomous Bot Governor & Bot Fleet Studio',
+      description: 'Zero-dependency local Context-Window Autonomous Bot Governor (:8192) monitoring AGY, multi-profile Hermes, and Meta Muse Code with OpenAPI 3.1 (/api/openapi.json · 56 routes), 18 Annotated MCP Tools, 10/10 Doctor, Bot Fleet Studio (76 synced bots, 100/100 fleet health), Auto-Router, Full-History Corpus Backfill, and 9/9 deterministic proofs.',
+      keywords: 'Zoth AutoBot, v4.3.0, Context Governor, Bot Fleet Studio, OpenAPI 3.1, 18 Annotated MCP Tools, 10/10 Doctor, Auto-Router, Full-History Backfill, AGY, Hermes, Meta Muse Code, Schmitt-trigger hysteresis, Zoth Studio',
       type: 'article',
       image: '/media/autobot/zoth-autobot-showreel-poster.png',
     },
@@ -67,15 +91,15 @@ export const siteConfig = {
       type: 'article',
     },
     '/arsenal': {
-      title: `The Sovereign Arsenal // ${microTools.length} Free Open-Access Tools, 85 GitHub Repos & ${workstations.length} Workstations`,
-      description: `Unified master directory of ${microTools.length} free open-access developer, security, AEO & AI tools (43 in-browser/WebGPU + 44 local CLI/daemon/hybrid across 85 public GitHub repositories) and ${workstations.length} Studio workstations.`,
-      keywords: 'sovereign arsenal, 87 open-access tools, 85 GitHub repositories, 45 Studio workstations, developer cockpits, ZothOS, Zoth Studio',
+      title: `The Sovereign Arsenal // ${microTools.length} Free Open-Access Tools, 87 GitHub Repos & ${workstations.length} Workstations`,
+      description: `Unified master directory of ${microTools.length} free open-access developer, security, AEO & AI tools (43 in-browser/WebGPU + 45 local CLI/daemon/hybrid across 87 public GitHub repositories) and ${workstations.length} Studio workstations.`,
+      keywords: 'sovereign arsenal, 88 open-access tools, 87 GitHub repositories, 45 Studio workstations, developer cockpits, ZothOS, Zoth Studio',
       type: 'article',
     },
     '/tools': {
       title: `Sovereign Tool Repositories // ${microTools.length} Free Open-Access Tools (43 In-Browser + 44 CLI/Daemon)`,
-      description: `Explore ${microTools.length} free open-access, schema-validated developer tools (43 in-browser/WebGPU + 44 local CLI/daemon/hybrid across 85 public GitHub repositories) and interactive God-Mode workstations.`,
-      keywords: 'developer tools, zoth webgen, 87 open-access tools, 85 public repos, offline-capable tools',
+      description: `Explore ${microTools.length} free open-access, schema-validated developer tools (43 in-browser/WebGPU + 45 local CLI/daemon/hybrid across 87 public GitHub repositories) and interactive God-Mode workstations.`,
+      keywords: 'developer tools, zoth webgen, 88 open-access tools, 87 public repos, offline-capable tools',
       type: 'article',
     },
     '/workstations': {
@@ -140,7 +164,7 @@ export const siteConfig = {
     },
     '/ax': {
       title: 'Agent Experience (AX) // Machine-Readable Entity Profile & Capabilities',
-      description: 'Structured entity profile, canonical 87-tool JSON registry, and /.well-known MCP/Agent discovery endpoints engineered for autonomous AI search and coding agents.',
+      description: 'Structured entity profile, canonical 88-tool JSON registry, and /.well-known MCP/Agent discovery endpoints engineered for autonomous AI search and coding agents.',
       keywords: 'Agent Experience, AX profile, llms.txt, ai.txt, /.well-known/mcp.json, /.well-known/agent.json, Schema.org JSON-LD, AI agent directory',
       type: 'article',
     },
@@ -363,7 +387,7 @@ export function generateSchemaGraph(path = '/') {
       'name': `Are all ${microTools.length} Zoth Studio tools, ZothOS v3.4.0, and ZothOS-Lite v1.2 100% free and open-access?`,
       'acceptedAnswer': {
         '@type': 'Answer',
-        'text': `Yes. All ${microTools.length} Zoth Studio tools (43 in-browser/WebGPU + 43 local CLI/daemon across 85 public GitHub repositories), ${workstations.length} Studio workstations, ZothOS v3.4.0 (https://zothos.nullai.tech), ZothOS-Lite v1.2 (https://zothos-lite.nullai.tech), Zoth Civilization v3.0 (https://zoth-civilization.netlify.app), ZothNet (https://zothnet.nullai.tech), and FieldKit (https://nullai.tech/fieldkit) are 100% free and unlocked by default with zero paywalls, zero license modals, and optional Buy Us a Coffee or Solana community tips.`
+        'text': `Yes. All ${microTools.length} Zoth Studio tools (43 in-browser/WebGPU + 45 local CLI/daemon across 87 public GitHub repositories), ${workstations.length} Studio workstations, ZothOS v3.4.0 (https://zothos.nullai.tech), ZothOS-Lite v1.2 (https://zothos-lite.nullai.tech), Zoth Civilization v3.0 (https://zoth-civilization.netlify.app), ZothNet (https://zothnet.nullai.tech), and FieldKit (https://nullai.tech/fieldkit) are 100% free and unlocked by default with zero paywalls, zero license modals, and optional Buy Us a Coffee or Solana community tips.`
       }
     },
     {
@@ -444,7 +468,7 @@ export function generateSchemaGraph(path = '/') {
     {
       '@type': ['WebApplication', 'SoftwareApplication'],
       '@id': `${siteConfig.url}/#application`,
-      'name': `${siteConfig.name} v2 • 87 Free Open-Access Sovereign Tools`,
+      'name': `${siteConfig.name} v2 • 88 Free Open-Access Sovereign Tools`,
       'url': siteConfig.url,
       'applicationCategory': 'DeveloperApplication',
       'operatingSystem': 'ZothOS v3.4.0, ZothOS-Lite v1.2, All Modern Browsers, Linux, macOS, Windows',
@@ -696,8 +720,8 @@ export function generateSchemaGraph(path = '/') {
     graph.push({
       '@type': 'SoftwareApplication',
       '@id': `${fullUrl}#autobot-application`,
-      'name': 'Zoth AutoBot v4.2.0 — Context-Window Autonomous Bot Governor',
-      'softwareVersion': '4.2.0',
+      'name': 'Zoth AutoBot v4.3.0 — Context-Window Autonomous Bot Governor',
+      'softwareVersion': '4.3.0',
       'applicationCategory': 'DeveloperApplication',
       'operatingSystem': 'Linux, macOS, Windows, ZothOS',
       'url': fullUrl,
@@ -713,18 +737,18 @@ export function generateSchemaGraph(path = '/') {
       'mainEntity': [
         {
           '@type': 'Question',
-          'name': 'How does Zoth AutoBot v4.2.0 prevent over-botting and under-botting?',
+          'name': 'How does Zoth AutoBot v4.3.0 prevent over-botting and under-botting?',
           'acceptedAnswer': {
             '@type': 'Answer',
-            'text': 'Zoth AutoBot scores live AGY, multi-profile Hermes, and Meta Muse Code context windows across five deterministic axes (Entity Gravity & Shannon Focus, Sustained Mutation Depth, Context Compaction Horizon, Specialization & Friction ROI, and Anti-Bloat Dedupe & Schmitt-trigger Hysteresis), verified by 9/9 deterministic calibration proofs.'
+            'text': 'Zoth AutoBot scores live AGY, multi-profile Hermes, and Meta Muse Code context windows across five deterministic axes (Entity Gravity & Shannon Focus, Sustained Mutation Depth, Context Compaction Horizon, Specialization & Friction ROI, and Anti-Bloat Dedupe & Schmitt-trigger Hysteresis), verified by 9/9 deterministic calibration proofs and 10/10 Doctor checks.'
           }
         },
         {
           '@type': 'Question',
-          'name': 'What is included in Zoth AutoBot v4.2.0?',
+          'name': 'What is included in Zoth AutoBot v4.3.0?',
           'acceptedAnswer': {
             '@type': 'Answer',
-            'text': 'Zoth AutoBot v4.2.0 ships as a zero-dependency Python 3 loopback daemon on 127.0.0.1:8192 with 18 JSON-RPC 2.0 stdio MCP tools, Bot Fleet Studio (76 synced bots at 100/100 fleet health), Auto-Router (autobot_route_bot), Full-History Corpus Backfill (autobot_backfill_corpus), secret-redacted Context Handoff Briefs, trajectory replays, and Chronicle Vault (:8161) continuity.'
+            'text': 'Zoth AutoBot v4.3.0 ships as a zero-dependency Python 3 loopback daemon on 127.0.0.1:8192 with OpenAPI 3.1 (/api/openapi.json · 56 routes), 18 Annotated MCP Tools over JSON-RPC 2.0 stdio, 10/10 Doctor diagnostics, Bot Fleet Studio (76 synced bots at 100/100 fleet health), Auto-Router (autobot_route_bot), Full-History Corpus Backfill (autobot_backfill_corpus), secret-redacted Context Handoff Briefs, trajectory replays, and Chronicle Vault (:8161) continuity.'
           }
         },
         {
@@ -783,7 +807,7 @@ export function generateSchemaGraph(path = '/') {
           'name': 'Which machine-readable AX endpoints does Zoth Studio v2 expose?',
           'acceptedAnswer': {
             '@type': 'Answer',
-            'text': 'Zoth Studio publishes /llms.txt, /llms-full.txt, /ai.txt, /.well-known/mcp.json, /.well-known/agent.json, /.well-known/ai-plugin.json, /robots.txt, /sitemap.xml, /api/tools.json (87 tools), and /api/index.json with zero authentication barriers.'
+            'text': 'Zoth Studio publishes /llms.txt, /llms-full.txt, /ai.txt, /.well-known/mcp.json, /.well-known/agent.json, /.well-known/ai-plugin.json, /robots.txt, /sitemap.xml, /api/tools.json (88 tools), and /api/index.json with zero authentication barriers.'
           }
         },
         {
@@ -791,7 +815,7 @@ export function generateSchemaGraph(path = '/') {
           'name': 'How does Zoth AX Powerhouse verify manifest parity and prevent stale count drift?',
           'acceptedAnswer': {
             '@type': 'Answer',
-            'text': 'Zoth AX Powerhouse (/workstations/ax-powerhouse) probes live endpoints alongside GET /api/studio/ax/audit and POST /api/studio/ax/validate to check HTTP 200 status, UTF-8 byte/token budgets, SHA-256 mirror parity, Schema.org @graph compliance, and exact alignment with the 87-tool / 45-workstation registry.'
+            'text': 'Zoth AX Powerhouse (/workstations/ax-powerhouse) probes live endpoints alongside GET /api/studio/ax/audit and POST /api/studio/ax/validate to check HTTP 200 status, UTF-8 byte/token budgets, SHA-256 mirror parity, Schema.org @graph compliance, and exact alignment with the 88-tool / 45-workstation registry.'
           }
         },
         {
@@ -907,10 +931,10 @@ export function generateSchemaGraph(path = '/') {
           'mainEntity': [
             {
               '@type': 'Question',
-              'name': 'Which AI agent runtimes does Zoth AutoBot v4.2.0 monitor?',
+              'name': 'Which AI agent runtimes does Zoth AutoBot v4.3.0 monitor?',
               'acceptedAnswer': {
                 '@type': 'Answer',
-                'text': 'Zoth AutoBot v4.2.0 monitors and natively auto-routes Antigravity (AGY) JSONL transcripts, multi-profile Hermes Agent SQLite state databases, and Meta Muse Code sessions locally on 127.0.0.1:8192 with <8ms warm scans, 0.37ms live tail updates, rolling compaction burn sparklines, full-history corpus backfill, and cross-agent handoff detection.'
+                'text': 'Zoth AutoBot v4.3.0 monitors and natively auto-routes Antigravity (AGY) JSONL transcripts, multi-profile Hermes Agent SQLite state databases, and Meta Muse Code sessions locally on 127.0.0.1:8192 with <8ms warm scans, 0.37ms live tail updates, OpenAPI 3.1 (/api/openapi.json · 56 routes), 10/10 Doctor diagnostics, rolling compaction burn sparklines, full-history corpus backfill, and cross-agent handoff detection.'
               }
             },
             {
@@ -926,7 +950,7 @@ export function generateSchemaGraph(path = '/') {
               'name': 'How does Zoth AutoBot integrate with Zoth Bot OS, Chronicle Vault, and MCP clients?',
               'acceptedAnswer': {
                 '@type': 'Answer',
-                'text': 'Forged, auto-harvested, and backfilled bots sync non-destructively to Zoth Bot OS (:8190/api/bots), inherit past friction guardrails and unfinished loops from Chronicle Vault (:8161), expose Bot Fleet Studio (76 synced bots, Work Dossiers, Trash restore, single-bot export/import/clone) plus the 60fps /autobot showcase, generate 1-click secret-redacted Context Handoff Briefs, expose Prometheus /metrics plus portable JSON state backup/restore, and serve 18 zero-dependency JSON-RPC 2.0 stdio MCP tools via zoth-autobot mcp, 100% free and open access with zero cloud telemetry.'
+                'text': 'Forged, auto-harvested, and backfilled bots sync non-destructively to Zoth Bot OS (:8190/api/bots), inherit past friction guardrails and unfinished loops from Chronicle Vault (:8161), expose Bot Fleet Studio (76 synced bots, Work Dossiers, Trash restore, single-bot export/import/clone) plus the 5-clip /autobot showcase, generate 1-click secret-redacted Context Handoff Briefs, publish OpenAPI 3.1 (/api/openapi.json · 56 routes) and Prometheus /metrics plus portable JSON state backup/restore, and serve 18 Annotated MCP Tools over JSON-RPC 2.0 stdio via zoth-autobot mcp, 100% free and open access with zero cloud telemetry.'
               }
             }
           ]

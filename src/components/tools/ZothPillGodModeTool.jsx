@@ -312,6 +312,23 @@ curl -s http://127.0.0.1:9995/active | jq .`;
           <Button
             size="small"
             variant="outlined"
+            component="a"
+            href="http://127.0.0.1:9995/"
+            target="_blank"
+            rel="noopener noreferrer"
+            sx={{
+              fontFamily: mono,
+              fontSize: '0.7rem',
+              fontWeight: 800,
+              color: '#34D399',
+              borderColor: 'rgba(52,211,153,0.4)',
+            }}
+          >
+            Open Hyperfocused App (:9995)
+          </Button>
+          <Button
+            size="small"
+            variant="outlined"
             onClick={() => setHudMode((m) => (m === 'compact-pill' ? 'full-cockpit' : 'compact-pill'))}
             sx={{
               fontFamily: mono,

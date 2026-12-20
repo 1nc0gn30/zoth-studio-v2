@@ -1,7 +1,7 @@
 {
-  "name": "Zoth Studio v2",
-  "short_name": "Zoth Studio",
-  "description": "Air-gapped, zero-egress sovereign development studio for autonomous AI agent pantheons, local LLMs, Lucy Netrunner Oracle, and biomorphic STDP memory matrices.",
+  "name": "Zoth — Local-First AI Workspace by NullAI",
+  "short_name": "Zoth",
+  "description": "Build with AI on your own machine. Start a project in your browser, add local tools and agents, boot a dedicated workstation, or start a temporary USB session.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -15,16 +15,22 @@
   ],
   "icons": [
     {
-      "src": "/brand/ghostbyte-dark.png",
+      "src": "/brand/zoth-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/brand/ghostbyte.png",
+      "src": "/brand/zoth-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    },
+    {
+      "src": "/brand/zoth-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }

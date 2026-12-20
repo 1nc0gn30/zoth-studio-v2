@@ -1,7 +1,7 @@
 {
   "schema": "zoth/tools-static/v1",
-  "generated_at": "2026-12-13T07:30:00.000Z",
-  "tool_count": 87,
+  "generated_at": "2026-12-18T08:40:10.000Z",
+  "tool_count": 88,
   "tools": [
     {
       "id": "zoth-memory-vault",
@@ -1715,12 +1715,12 @@
     {
       "id": "zoth-autobot",
       "name": "Zoth AutoBot",
-      "description": "Context-window Autonomous Bot Governor v4.2.0 (:8192) monitoring Antigravity (AGY), multi-profile Hermes & Meta Muse Code sessions with 134\u00d7 incremental tail parsing, <8ms warm scans, 5-axis Shannon focus, Bot Fleet Studio (76 synced bots, 100/100 fleet health, Workspace Auto-Harvest, single-bot export/import/clone), native 3-runtime Auto-Router, Full-History Corpus Backfill, 1-click sanitized Context Handoff Briefs, trajectory replay, 60fps launch showreel & /autobot showcase, Chronicle Vault continuity, 9/9 deterministic proofs, and 18 stdio MCP tools.",
+      "description": "Context-window Autonomous Bot Governor v4.3.0 (:8192) monitoring Antigravity (AGY), multi-profile Hermes & Meta Muse Code sessions with OpenAPI 3.1 (/api/openapi.json \u00b7 56 routes), 18 Annotated MCP Tools, 10/10 Doctor, 134\u00d7 incremental tail parsing, <8ms warm scans, 5-axis Shannon focus, Bot Fleet Studio (76 synced bots, 100/100 fleet health, Workspace Auto-Harvest, single-bot export/import/clone), native 3-runtime Auto-Router, Full-History Corpus Backfill, 1-click sanitized Context Handoff Briefs, trajectory replay, 5-clip /autobot showcase, Chronicle Vault continuity, and 9/9 deterministic proofs.",
       "category": "Swarm & Core",
       "github": "https://github.com/1nc0gn30/zoth-autobot",
       "published": true,
       "studio_url": "https://zoth.nullai.tech/tools/zoth-autobot/",
-      "version": "4.2.0",
+      "version": "4.3.0",
       "pull": "zoth-autobot --help  # or: git clone https://github.com/1nc0gn30/zoth-autobot.git",
       "execution_type": "local_cli",
       "runtimes": [
@@ -1752,6 +1752,26 @@
       ],
       "port": null,
       "local_url": null
+    },
+    {
+      "id": "zoth-redblue-arena",
+      "name": "Zoth Red/Blue Arena",
+      "description": "Zoth Red/Blue Team Wing (:8162) uniting a zero-upload browser-local PE32/PE32+ & ELF32/ELF64 Binary Dissector (Shannon entropy, mitigations, strings, CAPA-style ATT&CK capabilities), live Sigma YAML & YARA Detection Forge (Splunk SPL, Elastic KQL, Wazuh XML, SQL transpiler + byte-offset scanner), PCAP/PCAPNG & Zeek Flow/Beacon Analyzer (RITA beacon scoring, DNS tunneling entropy, TLS ClientHello MD5 JA3, Sigma/Suricata rule synthesis), interactive 10x30 MITRE ATT&CK Coverage Matrix with Navigator v4.5 JSON export, loopback ZothOS sensor telemetry, and 7-tool stdio MCP server.",
+      "category": "Security & Network",
+      "github": "https://github.com/1nc0gn30/zoth-redblue-arena",
+      "published": true,
+      "studio_url": "https://zoth.nullai.tech/tools/zoth-redblue-arena/",
+      "version": "1.1.0",
+      "pull": "zoth-redblue --help  # or: zoth-redblue serve --port 8162",
+      "execution_type": "local_cli",
+      "runtimes": [
+        "node",
+        "cli",
+        "mcp",
+        "zero-egress"
+      ],
+      "port": 8162,
+      "local_url": "http://127.0.0.1:8162"
     }
   ]
 }
